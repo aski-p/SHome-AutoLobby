@@ -1,1 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.svg"><title>AutoLobby</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#111827}.app{max-width:430px;min-height:100vh;margin:auto;background:white;padding:calc(env(safe-area-inset-top) + 20px) 20px 90px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.tag{font-size:12px;padding:7px 10px;border-radius:99px;background:#eef2ff}.hero{margin:26px 0 16px;padding:24px;border-radius:28px;background:#111827;color:white}.hero h1{font-size:28px;margin:0 0 8px}.hero p{margin:0;color:#cbd5e1;line-height:1.5}.card{border:1px solid #e5e7eb;border-radius:22px;padding:18px;margin:14px 0}.muted{font-size:13px;color:#6b7280;margin-top:5px}.btn{width:100%;border:0;border-radius:16px;padding:15px;margin-top:14px;font-size:16px;font-weight:700;background:#111827;color:white}.secondary{background:#f3f4f6;color:#111827}.switch{width:50px;height:30px;border-radius:30px;background:#d1d5db;padding:3px}.switch.on{background:#22c55e}.knob{width:24px;height:24px;border-radius:50%;background:white;transition:.2s}.on .knob{transform:translateX(20px)}dialog{border:0;border-radius:24px;width:min(390px,90vw);padding:22px}dialog::backdrop{background:#0009}.scan{height:250px;background:#111827;color:white;border-radius:18px;display:grid;place-items:center;text-align:center;overflow:hidden}.scan video{width:100%;height:100%;object-fit:cover}</style></head><body><main class="app"><div class="top"><b>AutoLobby</b><span class="tag">PWA Preview</span></div><div class="hero"><h1>공동현관을 더 간단하게.</h1><p>SHT-5380 계열 로비폰의 QR 등록 흐름을 확인하는 iPhone PWA입니다.</p></div><div class="card"><div class="row"><div><b>등록된 로비폰</b><div class="muted" id="dev">아직 등록되지 않았습니다.</div></div><span>🚪</span></div><button class="btn" onclick="scanner.showModal()">QR로 로비폰 등록</button></div><div class="card"><div class="row"><div><b>자동 문열림</b><div class="muted">실제 BLE 자동열림은 네이티브 iOS 버전에서 연결됩니다.</div></div><div class="switch" id="tog" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div></div><div class="card"><b>상태</b><div class="muted">● PWA 정상 실행 중</div></div><button class="btn secondary" onclick="alert('Safari 공유 버튼 → 홈 화면에 추가 → 추가')">iPhone에 설치하는 방법</button><dialog id="scanner"><h3>로비폰 QR 등록</h3><div class="scan" id="cam">카메라를 로비폰의<br>등록 QR에 맞춰주세요.</div><button class="btn" onclick="camera()">카메라 시작</button><button class="btn secondary" onclick="demo()">테스트 등록</button><button class="btn secondary" onclick="scanner.close()">닫기</button></dialog></main><script>async function camera(){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});cam.innerHTML='<video autoplay playsinline></video>';cam.querySelector('video').srcObject=s}catch(e){alert('카메라 권한을 허용해주세요.')}}function demo(){localStorage.lobby='SHT-5380 · QR 등록 테스트';dev.textContent=localStorage.lobby;scanner.close()}if(localStorage.lobby)dev.textContent=localStorage.lobby;if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js')</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>AutoLobby</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#111827}.app{max-width:430px;min-height:100vh;margin:auto;background:white;padding:calc(env(safe-area-inset-top) + 20px) 20px 90px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.tag{font-size:12px;padding:7px 10px;border-radius:99px;background:#eef2ff}.hero{margin:26px 0 16px;padding:24px;border-radius:28px;background:#111827;color:white}.hero h1{font-size:28px;margin:0 0 8px}.hero p{margin:0;color:#cbd5e1;line-height:1.5}.card{border:1px solid #e5e7eb;border-radius:22px;padding:18px;margin:14px 0}.muted{font-size:13px;color:#6b7280;margin-top:5px;word-break:break-all}.btn{width:100%;border:0;border-radius:16px;padding:15px;margin-top:14px;font-size:16px;font-weight:700;background:#111827;color:white}.secondary{background:#f3f4f6;color:#111827}.switch{width:50px;height:30px;border-radius:30px;background:#d1d5db;padding:3px}.switch.on{background:#22c55e}.knob{width:24px;height:24px;border-radius:50%;background:white;transition:.2s}.on .knob{transform:translateX(20px)}dialog{border:0;border-radius:24px;width:min(390px,92vw);padding:22px}dialog::backdrop{background:#0009}.scan{height:280px;background:#111827;color:white;border-radius:18px;display:grid;place-items:center;text-align:center;overflow:hidden;position:relative}.scan video{width:100%;height:100%;object-fit:cover}.frame{position:absolute;width:190px;height:190px;border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 999px #0003;pointer-events:none}.status{margin-top:12px;padding:10px;border-radius:12px;background:#f3f4f6;font-size:13px;word-break:break-all}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top"><b>AutoLobby</b><span class="tag">PWA QR v2</span></div>
+<div class="hero"><h1>공동현관을 더 간단하게.</h1><p>SHT-5380 계열 로비폰의 QR 등록 데이터를 직접 읽어 저장합니다.</p></div>
+<div class="card"><div class="row"><div><b>등록된 로비폰</b><div class="muted" id="dev">아직 등록되지 않았습니다.</div></div><span>🚪</span></div><button class="btn" onclick="openScanner()">QR로 로비폰 등록</button></div>
+<div class="card"><div class="row"><div><b>자동 문열림</b><div class="muted">BLE 자동열림은 네이티브 iOS 단계에서 연결합니다.</div></div><div class="switch" id="tog" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div></div>
+<div class="card"><b>상태</b><div class="muted" id="appStatus">● PWA 정상 실행 중 · QR 판독 지원</div></div>
+<button class="btn secondary" onclick="alert('Safari 공유 버튼 → 홈 화면에 추가 → 추가')">iPhone에 설치하는 방법</button>
+<dialog id="scanner"><h3>로비폰 QR 등록</h3><div class="scan" id="cam"><span>카메라를 시작해주세요.</span></div><div class="status" id="scanStatus">QR을 화면 중앙에 맞추면 자동 인식합니다.</div><button class="btn" id="startBtn" onclick="camera()">카메라 시작</button><button class="btn secondary" onclick="closeScanner()">닫기</button></dialog>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+let stream=null,raf=null,scanning=false;
+const scanner=document.getElementById('scanner'),cam=document.getElementById('cam'),scanStatus=document.getElementById('scanStatus'),dev=document.getElementById('dev');
+function openScanner(){scanner.showModal();scanStatus.className='status';scanStatus.textContent='QR을 화면 중앙에 맞추면 자동 인식합니다.'}
+function stopCamera(){scanning=false;if(raf)cancelAnimationFrame(raf);raf=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function closeScanner(){stopCamera();scanner.close();cam.innerHTML='<span>카메라를 시작해주세요.</span>'}
+async function camera(){
+ stopCamera();
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  cam.innerHTML='<video autoplay muted playsinline></video><div class="frame"></div>';
+  const video=cam.querySelector('video');video.srcObject=stream;await video.play();scanning=true;
+  scanStatus.className='status';scanStatus.textContent='스캔 중… QR을 중앙 사각형에 맞춰주세요.';
+  scanLoop(video);
+ }catch(e){scanStatus.className='status err';scanStatus.textContent='카메라 실행 실패: '+e.message}
+}
+function scanLoop(video){
+ if(!scanning)return;
+ if(video.readyState>=2){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+  c.width=video.videoWidth;c.height=video.videoHeight;ctx.drawImage(video,0,0,c.width,c.height);
+  const img=ctx.getImageData(0,0,c.width,c.height);
+  if(typeof jsQR==='function'){
+   const code=jsQR(img.data,img.width,img.height,{inversionAttempts:'attemptBoth'});
+   if(code&&code.data){registerQR(code.data);return}
+  } else if('BarcodeDetector' in window){
+   try{const detector=new BarcodeDetector({formats:['qr_code']});detector.detect(c).then(r=>{if(r[0]?.rawValue)registerQR(r[0].rawValue)})}catch(e){}
+  }
+ }
+ raf=requestAnimationFrame(()=>scanLoop(video));
+}
+function registerQR(raw){
+ if(!scanning)return;stopCamera();
+ const value=String(raw||'').trim();
+ localStorage.setItem('lobbyQR',value);localStorage.setItem('lobbyQRTime',new Date().toISOString());
+ dev.textContent=value;
+ scanStatus.className='status ok';scanStatus.textContent='✓ QR 인식 성공\n'+value;
+ cam.innerHTML='<span>✓ 등록 완료</span>';
+ document.getElementById('appStatus').textContent='● QR 등록 완료 · 원문 데이터 저장됨';
+ setTimeout(()=>scanner.close(),1400);
+}
+const saved=localStorage.getItem('lobbyQR');if(saved)dev.textContent=saved;
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+</script>
+</body></html>
