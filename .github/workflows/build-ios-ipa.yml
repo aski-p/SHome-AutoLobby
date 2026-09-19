@@ -13,42 +13,37 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Install XcodeGen
         run: brew install xcodegen
-
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
-
-      - name: Build unsigned app
+      - name: Build device app
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild \
-            -project AutoLobby.xcodeproj \
-            -scheme AutoLobby \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
-
-      - name: Package IPA
+          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Validate and package AltStore IPA
         working-directory: ios
         run: |
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/AutoLobby.app Payload/
-          zip -qry AutoLobby-unsigned.ipa Payload
-          shasum -a 256 AutoLobby-unsigned.ipa > AutoLobby-unsigned.sha256
-
+          set -e
+          APP="build/Build/Products/Release-iphoneos/AutoLobby.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundlePackageType" "$APP/Info.plist"
+          test -f "$APP/AutoLobby"
+          rm -rf Payload AutoLobby.ipa
+          mkdir Payload
+          ditto "$APP" "Payload/AutoLobby.app"
+          /usr/bin/zip -qry -X AutoLobby.ipa Payload
+          unzip -l AutoLobby.ipa | head -40
+          shasum -a 256 AutoLobby.ipa > AutoLobby.sha256
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: AutoLobby-unsigned-ipa
+          name: AutoLobby-AltStore-ipa
           path: |
-            ios/AutoLobby-unsigned.ipa
-            ios/AutoLobby-unsigned.sha256
+            ios/AutoLobby.ipa
+            ios/AutoLobby.sha256
           retention-days: 30
