@@ -8,15 +8,24 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - AutoLobby
+    info:
+      path: AutoLobby/Info.plist
+      properties:
+        CFBundleDisplayName: AutoLobby
+        CFBundleName: AutoLobby
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "2"
+        NSBluetoothAlwaysUsageDescription: "공동현관 로비폰을 감지하기 위해 Bluetooth를 사용합니다."
+        UIBackgroundModes:
+          - bluetooth-central
+        UILaunchScreen: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aski.AutoLobby
+        PRODUCT_BUNDLE_IDENTIFIER: com.aski.autolobby
+        PRODUCT_NAME: AutoLobby
         SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: AutoLobby
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "공동현관 로비폰을 감지하기 위해 Bluetooth를 사용합니다."
-        INFOPLIST_KEY_UIBackgroundModes: "bluetooth-central"
-        TARGETED_DEVICE_FAMILY: "1"
