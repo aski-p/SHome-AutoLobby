@@ -14,10 +14,16 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("등록 QR") {
-                    TextField("예: 6,0104,0125,1,UUID", text: $bluetooth.registration)
-                        .textInputAutocapitalization(.never)
-                    Button("QR 데이터 적용") { bluetooth.applyRegistration() }
+                Section("등록된 로비폰") {
+                    if bluetooth.registration.isEmpty {
+                        TextField("예: 6,0104,0125,1,UUID", text: $bluetooth.registration)
+                            .textInputAutocapitalization(.never)
+                        Button("로비폰 저장") { bluetooth.saveRegistration() }
+                    } else {
+                        Text(bluetooth.registration).font(.caption)
+                        Text("한 번 등록하면 앱을 다시 실행해도 유지됩니다.").font(.caption).foregroundStyle(.secondary)
+                        Button("등록 변경", role: .destructive) { bluetooth.clearRegistration() }
+                    }
                 }
                 Section("BLE 진단") {
                     Toggle("근접 스캔", isOn: $bluetooth.enabled)
@@ -32,7 +38,10 @@ struct ContentView: View {
 }
 
 final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
-    @Published var registration = "6,0104,0125,1,53445348-4F4D-4549-4F54-0016B724FA7B"
+    private let registrationKey = "AutoLobby.registration"
+    private let enabledKey = "AutoLobby.autoScanEnabled"
+
+    @Published var registration = ""
     @Published var targetUUID = ""
     @Published var status = "대기 중"
     @Published var discovered: [String] = []
@@ -41,18 +50,38 @@ final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate
     private var peripheral: CBPeripheral?
 
     override init() {
+        registration = UserDefaults.standard.string(forKey: registrationKey) ?? ""
+        enabled = UserDefaults.standard.bool(forKey: enabledKey)
         super.init()
         central = CBCentralManager(delegate: self, queue: nil, options: [CBCentralManagerOptionRestoreIdentifierKey:"AutoLobbyCentral"])
         applyRegistration()
     }
 
+    func saveRegistration() {
+        registration = registration.trimmingCharacters(in: .whitespacesAndNewlines)
+        UserDefaults.standard.set(registration, forKey: registrationKey)
+        applyRegistration()
+        status = targetUUID.isEmpty ? "QR 형식을 확인하세요." : "로비폰 저장 완료"
+    }
+
+    func clearRegistration() {
+        stop()
+        UserDefaults.standard.removeObject(forKey: registrationKey)
+        registration = ""
+        targetUUID = ""
+        enabled = false
+        UserDefaults.standard.set(false, forKey: enabledKey)
+        status = "등록된 로비폰이 삭제되었습니다."
+    }
+
     func applyRegistration() {
         let parts = registration.split(separator: ",").map(String.init)
         targetUUID = parts.count >= 5 ? parts[4].trimmingCharacters(in: .whitespacesAndNewlines) : ""
-        status = targetUUID.isEmpty ? "QR 형식을 확인하세요." : "QR 등록값 적용됨"
     }
 
     func start() {
+        guard !registration.isEmpty else { enabled = false; status = "먼저 로비폰을 등록하세요."; return }
+        UserDefaults.standard.set(true, forKey: enabledKey)
         guard central.state == .poweredOn else { status = "Bluetooth 준비 대기 중"; return }
         discovered.removeAll()
         status = "주변 BLE 검색 중…"
@@ -60,8 +89,10 @@ final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate
     }
 
     func stop() {
+        UserDefaults.standard.set(false, forKey: enabledKey)
         central.stopScan()
         if let p = peripheral { central.cancelPeripheralConnection(p) }
+        peripheral = nil
         status = "스캔 중지"
     }
 
@@ -77,8 +108,6 @@ final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate
         let line = "\(name) | RSSI \(RSSI) | id \(p.identifier.uuidString) | svc \(services.joined(separator: ","))"
         if !discovered.contains(line) { discovered.insert(line, at: 0); if discovered.count > 30 { discovered.removeLast() } }
 
-        // QR의 마지막 UUID가 BLE service UUID라고 단정하지 않는다.
-        // 광고 서비스 UUID 또는 peripheral identifier와 실제로 일치할 때만 진단 연결한다.
         let needle = targetUUID.uppercased()
         let matchesService = services.contains { $0.uppercased() == needle }
         let matchesPeripheral = p.identifier.uuidString.uppercased() == needle
@@ -104,8 +133,7 @@ final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        let chars = service.characteristics ?? []
-        for c in chars {
+        for c in service.characteristics ?? [] {
             let props = c.properties
             let line = "SERVICE \(service.uuid.uuidString) → CHAR \(c.uuid.uuidString) props=\(props.rawValue)"
             if !discovered.contains(line) { discovered.insert(line, at: 0) }
