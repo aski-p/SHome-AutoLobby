@@ -118,12 +118,26 @@ final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate
         for c in service.characteristics ?? [] {
             let line="SERVICE \(service.uuid.uuidString) → CHAR \(c.uuid.uuidString) props=\(c.properties.rawValue)"
             if !discovered.contains(line) { discovered.insert(line,at:0) }
-            if c.properties.contains(.read) { peripheral.readValue(for:c) }\n            peripheral.discoverDescriptors(for: c)
+            if c.properties.contains(.read) { peripheral.readValue(for:c) }
+            peripheral.discoverDescriptors(for: c)
         }
         status="BLE 진단 완료 · 결과를 캡처하세요"
     }
 
-    func peripheral(_ peripheral:CBPeripheral,didDiscoverDescriptorsFor characteristic:CBCharacteristic,error:Error?) {\n        for d in characteristic.descriptors ?? [] {\n            let line="DESC \\(characteristic.uuid.uuidString) → \\(d.uuid.uuidString)"\n            if !discovered.contains(line) { discovered.insert(line,at:0) }\n            peripheral.readValue(for:d)\n        }\n    }\n\n    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor descriptor:CBDescriptor,error:Error?) {\n        let value = descriptor.value.map { String(describing:$0) } ?? "nil"\n        discovered.insert("DESC READ \\(descriptor.uuid.uuidString): \\(value)",at:0)\n    }\n\n    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor characteristic:CBCharacteristic,error:Error?) {
+    func peripheral(_ peripheral:CBPeripheral,didDiscoverDescriptorsFor characteristic:CBCharacteristic,error:Error?) {
+        for d in characteristic.descriptors ?? [] {
+            let line="DESC \\(characteristic.uuid.uuidString) → \\(d.uuid.uuidString)"
+            if !discovered.contains(line) { discovered.insert(line,at:0) }
+            peripheral.readValue(for:d)
+        }
+    }
+
+    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor descriptor:CBDescriptor,error:Error?) {
+        let value = descriptor.value.map { String(describing:$0) } ?? "nil"
+        discovered.insert("DESC READ \\(descriptor.uuid.uuidString): \\(value)",at:0)
+    }
+
+    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor characteristic:CBCharacteristic,error:Error?) {
         guard let data=characteristic.value else{return}
         let hex=data.map{String(format:"%02X",$0)}.joined()
         discovered.insert("READ \(characteristic.uuid.uuidString): \(hex)",at:0)
