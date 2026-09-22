@@ -496,7 +496,12 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
                 let token = a.token
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
                     guard let self = self, self.active?.token == token else { return }
-                    self.canConfirmPhysicalOpen = a.mode == .manual
+                    self.canConfirmPhysicalOpen = false
+                    if a.mode == .manual {
+                        self.manuallyVerified = true
+                        UserDefaults.standard.set(true, forKey: "AutoLobby.v6.verified")
+                        self.log("MANUAL_VERIFIED 응답 없는 쓰기 전달로 자동 문열림 토글 활성화")
+                    }
                     self.autoFailures = 0
                     self.log("WRITE_QUEUED 응답 없는 쓰기 · 문 개방 미확인")
                     self.finish("요청 전달 · 응답 없는 쓰기이므로 현장에서 개방 확인", failure: false)
@@ -515,7 +520,12 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
             log("WRITE_ERROR \(errorText(error))")
             finish("인증 쓰기 실패 · QR와 오류 로그 확인", failure: true)
         } else {
-            autoFailures = 0; canConfirmPhysicalOpen = a.mode == .manual
+            autoFailures = 0; canConfirmPhysicalOpen = false
+            if a.mode == .manual {
+                manuallyVerified = true
+                UserDefaults.standard.set(true, forKey: "AutoLobby.v6.verified")
+                log("MANUAL_VERIFIED GATT 쓰기 성공으로 자동 문열림 토글 활성화")
+            }
             log("WRITE_ACK GATT 쓰기 성공 · 실제 문 개방은 미확인")
             finish("인증 요청 쓰기 성공 · 실제 문이 열렸는지 확인하세요", failure: false)
         }
