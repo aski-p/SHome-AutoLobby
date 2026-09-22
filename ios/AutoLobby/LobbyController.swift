@@ -518,12 +518,20 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
               characteristic.uuid == CBUUID(string: LobbyProtocol.characteristic) else { return }
         if let error = error {
             let ns = error as NSError
-            if a.mode == .manual && ns.domain == CBATTErrorDomain && ns.code == 2 {
-                manuallyVerified = true
-                canConfirmPhysicalOpen = false
-                UserDefaults.standard.set(true, forKey: "AutoLobby.v6.verified")
-                log("MANUAL_VERIFIED sHome ATT code=2 after auth write · 자동 토글 활성화")
-                finish("수동 인증 전송 완료 · 자동 문열림을 켤 수 있습니다", failure: false)
+            if ns.domain == CBATTErrorDomain && ns.code == 2 {
+                autoFailures = 0
+                if a.mode == .manual {
+                    manuallyVerified = true
+                    canConfirmPhysicalOpen = false
+                    UserDefaults.standard.set(true, forKey: "AutoLobby.v6.verified")
+                    log("MANUAL_VERIFIED sHome ATT code=2 after auth write · 자동 토글 활성화")
+                    finish("수동 인증 전송 완료 · 자동 문열림을 켤 수 있습니다", failure: false)
+                } else if a.mode == .automatic {
+                    log("AUTO_AUTH_OK sHome ATT code=2 after auth write · 실패 카운트 제외")
+                    finish("자동 인증 전송 완료", failure: false)
+                } else {
+                    finish("진단 연결 종료", failure: false)
+                }
                 return
             }
             log("WRITE_ERROR \(errorText(error))")
