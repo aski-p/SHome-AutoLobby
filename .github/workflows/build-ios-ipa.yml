@@ -1,55 +1,82 @@
-name: Build AutoLobby IPA
+name: Build AutoLobby v6 IPA
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ["ios/**", ".github/workflows/build-ios-ipa.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: autolobby-ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - name: Protocol and safety-gate tests
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          swiftc AutoLobby/LobbyProtocol.swift Tests/ProtocolTests.swift -o /tmp/autolobby-protocol-tests
+          /tmp/autolobby-protocol-tests | tee protocol-test.log
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
       - name: Generate project
         working-directory: ios
         run: xcodegen generate
-      - name: Build installable app bundle
+      - name: Build unsigned iPhone app
         working-directory: ios
         run: |
-          set -euxo pipefail
-          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-      - name: Normalize IPA for AltStore
+          set -euo pipefail
+          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log
+      - name: Package and validate IPA
         working-directory: ios
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           APP="build/Build/Products/Release-iphoneos/AutoLobby.app"
-          PLIST="$APP/Info.plist"
-          test -f "$PLIST"
-          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PLIST")
+          plutil -lint "$APP/Info.plist"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           test -f "$APP/$EXEC"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$PLIST"
-          plutil -lint "$PLIST"
-          rm -rf Payload AutoLobby-v5.ipa
+          file "$APP/$EXEC"
+          rm -rf Payload AutoLobby-v6-unsigned.ipa
           mkdir -p Payload
           cp -a "$APP" Payload/AutoLobby.app
           find Payload -name '.DS_Store' -delete
-          COPYFILE_DISABLE=1 zip -r -X AutoLobby-v5.ipa Payload
+          COPYFILE_DISABLE=1 zip -r -X AutoLobby-v6-unsigned.ipa Payload
           python3 - <<'PY'
-          import zipfile, plistlib
-          p='AutoLobby-v5.ipa'
-          with zipfile.ZipFile(p) as z:
-              names=z.namelist()
-              assert 'Payload/AutoLobby.app/Info.plist' in names
+          import zipfile, plistlib, hashlib, json, os
+          name='AutoLobby-v6-unsigned.ipa'
+          with zipfile.ZipFile(name) as z:
               info=plistlib.loads(z.read('Payload/AutoLobby.app/Info.plist'))
-              exe=info['CFBundleExecutable']
-              assert f'Payload/AutoLobby.app/{exe}' in names
+              assert 'Payload/AutoLobby.app/'+info['CFBundleExecutable'] in z.namelist()
+              assert info['CFBundleIdentifier']=='com.aski.autolobby'
               assert info['CFBundlePackageType']=='APPL'
-              print(info['CFBundleIdentifier'], exe, len(names))
+              assert info['CFBundleShortVersionString']=='6.0'
+              assert 'bluetooth-central' in info['UIBackgroundModes']
+              for key in ['NSCameraUsageDescription','NSBluetoothAlwaysUsageDescription','NSLocationWhenInUseUsageDescription','NSLocationAlwaysAndWhenInUseUsageDescription']:
+                  assert info[key]
+          metadata={'commit':os.environ['GITHUB_SHA'],'version':info['CFBundleShortVersionString'],'build':info['CFBundleVersion'],'sha256':hashlib.sha256(open(name,'rb').read()).hexdigest(),'signed':False,'real_door_tested':False}
+          open('BUILD_INFO.json','w').write(json.dumps(metadata,indent=2))
+          print(json.dumps(metadata,indent=2))
           PY
-          shasum -a 256 AutoLobby-v5.ipa
+          zip -r -X AutoLobby-v6-source.zip AutoLobby Tests project.yml
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: AutoLobby-v5-ipa
-          path: ios/AutoLobby-v5.ipa
+          name: AutoLobby-v6-ipa
+          path: |
+            ios/AutoLobby-v6-unsigned.ipa
+            ios/AutoLobby-v6-source.zip
+            ios/BUILD_INFO.json
+            ios/protocol-test.log
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: AutoLobby-v6-build-logs
+          path: |
+            ios/build.log
+            ios/protocol-test.log
+          retention-days: 7
