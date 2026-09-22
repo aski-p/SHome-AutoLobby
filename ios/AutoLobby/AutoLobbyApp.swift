@@ -44,7 +44,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("AutoLobby")
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Text("v6.0").font(.caption).foregroundStyle(.secondary) } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Text("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")).font(.caption).foregroundStyle(.secondary) } }
             .onAppear { model.lifecycle(foreground: true) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { model.lifecycle(foreground: true) }
