@@ -127,8 +127,18 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
             tick?.invalidate(); tick = nil
             pendingManualUntil = nil
             if active?.mode != .automatic { finish("화면을 벗어나 수동/진단 작업 중단", failure: false) }
-            stopRanging()
-            if !automatic { wantsScan = false }
+            // Keep registered beacon monitoring/ranging armed in the background.
+            // iOS decides when the process may run; this does not create a permanent daemon.
+            if automatic {
+                wantsScan = true
+                configureLocation()
+                if let reg = registration {
+                    for id in reg.uuids { startRanging(id) }
+                }
+            } else {
+                stopRanging()
+                wantsScan = false
+            }
         }
         if wantsScan || automatic { scan() } else { central?.stopScan(); scanning = false }
     }
@@ -257,6 +267,8 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
     private func scan() {
         guard let c = central, c.state == .poweredOn, registration != nil, wantsScan || automatic, active == nil else { return }
         c.stopScan()
+        // Service-filtered scans are eligible for CoreBluetooth background discovery.
+        // Foreground keeps broad discovery so an unbound SDSLobby can be paired once.
         let services = foreground ? nil : registration?.uuids.map { CBUUID(nsuuid: $0) }
         c.scanForPeripherals(withServices: services, options: [CBCentralManagerScanOptionAllowDuplicatesKey: foreground])
         scanning = true
@@ -597,12 +609,7 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
     private func startRanging(_ id: UUID) {
         guard automatic, CLLocationManager.isRangingAvailable(), !ranged.contains(id) else { return }
         ranged.insert(id); location?.startRangingBeacons(satisfying: CLBeaconIdentityConstraint(uuid: id))
-        if !foreground {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
-                guard let self = self, !self.foreground else { return }
-                self.location?.stopRangingBeacons(satisfying: CLBeaconIdentityConstraint(uuid: id)); self.ranged.remove(id)
-            }
-        }
+
     }
     private func stopRanging() {
         for id in ranged { location?.stopRangingBeacons(satisfying: CLBeaconIdentityConstraint(uuid: id)) }
@@ -636,6 +643,9 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
         for beacon in valid {
             beaconSamples[beacon.uuid] = (beacon.rssi, Date()); allowAfterDeparture(service: beacon.uuid, rssi: beacon.rssi)
         }
+        // A location wake-up may arrive before CoreBluetooth reports a fresh discovery.
+        // Re-arm the service-filtered BLE scan whenever a registered beacon is ranged.
+        if !valid.isEmpty { wantsScan = true; ensureCentral(); scan() }
         guard active == nil, let beacon = valid.first,
               LobbyProtocol.shouldOpen(rssi: beacon.rssi, threshold: Int(threshold), enabled: automatic, busy: busy,
                     blocked: oncePerApproach && blocked.contains(beacon.uuid), now: Date(), nextAllowed: nextAllowed),
