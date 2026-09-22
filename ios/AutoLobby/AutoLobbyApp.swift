@@ -1,145 +1,69 @@
 import SwiftUI
 import CoreBluetooth
 
-@main
-struct AutoLobbyApp: App {
-    var body: some Scene { WindowGroup { ContentView() } }
-}
+@main struct AutoLobbyApp: App { var body: some Scene { WindowGroup { ContentView() } } }
 
 struct ContentView: View {
-    @StateObject private var bluetooth = LobbyBluetooth()
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("등록된 로비폰") {
-                    TextField("예: 6,0104,0125,1,UUID", text: $bluetooth.registration)
-                        .textInputAutocapitalization(.never)
-                    Button("로비폰 저장") { bluetooth.saveRegistration() }
-                    if !bluetooth.targetUUID.isEmpty {
-                        Text("저장됨: \(bluetooth.targetUUID)").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Section("BLE 진단") {
-                    Toggle("근접 스캔", isOn: $bluetooth.enabled)
-                        .onChange(of: bluetooth.enabled) { _, on in on ? bluetooth.start() : bluetooth.stop() }
-                    Text(bluetooth.status)
-                    ForEach(bluetooth.discovered, id: \.self) { Text($0).font(.caption.monospaced()) }
-                }
-            }
-            .navigationTitle("AutoLobby BLE")
-        }
+ @StateObject private var ble = LobbyObserver()
+ var body: some View {
+  NavigationStack {
+   Form {
+    Section("등록된 로비폰") {
+     TextField("6,0104,0125,1,UUID", text:$ble.registration).textInputAutocapitalization(.never)
+     Button("로비폰 저장"){ ble.save() }
+     if !ble.targetUUID.isEmpty { Text("Service: \(ble.targetUUID)").font(.caption) }
     }
+    Section("관찰 모드") {
+     Toggle("광고 패킷 관찰",isOn:$ble.observing).onChange(of:ble.observing){_,on in on ? ble.startObserve() : ble.stop()}
+     Text(ble.status)
+     Text("공식 앱으로 문을 열기 전 관찰을 켜고, 문이 열린 뒤 로그를 캡처하세요. 이 모드는 로비폰에 연결하거나 데이터를 쓰지 않습니다.").font(.caption).foregroundStyle(.secondary)
+     Button("로그 지우기"){ ble.logs.removeAll() }
+    }
+    Section("관찰 로그") {
+     ForEach(ble.logs,id:\.self){ Text($0).font(.caption.monospaced()).textSelection(.enabled) }
+    }
+   }.navigationTitle("AutoLobby Observer")
+  }
+ }
 }
 
-final class LobbyBluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
-    private let registrationKey = "AutoLobby.registration"
-    @Published var registration: String
-    @Published var targetUUID = ""
-    @Published var status = "앱 정상 실행 · 스캔을 켜세요"
-    @Published var discovered: [String] = []
-    @Published var enabled = false
-    private var central: CBCentralManager?
-    private var peripheral: CBPeripheral?
+final class LobbyObserver:NSObject,ObservableObject,CBCentralManagerDelegate {
+ private let key="AutoLobby.registration"
+ @Published var registration:String
+ @Published var targetUUID=""
+ @Published var observing=false
+ @Published var status="대기 중"
+ @Published var logs:[String]=[]
+ private var central:CBCentralManager?
+ private var lastSignature=""
+ private var lastLog=Date.distantPast
 
-    override init() {
-        self.registration = UserDefaults.standard.string(forKey: registrationKey) ?? ""
-        super.init()
-        parseRegistration()
-    }
-
-    private func ensureCentral() {
-        guard central == nil else { return }
-        central = CBCentralManager(delegate: self, queue: .main)
-    }
-
-    func saveRegistration() {
-        registration = registration.trimmingCharacters(in: .whitespacesAndNewlines)
-        UserDefaults.standard.set(registration, forKey: registrationKey)
-        parseRegistration()
-        status = targetUUID.isEmpty ? "QR 형식을 확인하세요." : "로비폰 저장 완료"
-    }
-
-    private func parseRegistration() {
-        let parts = registration.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-        targetUUID = parts.count >= 5 ? parts[4].trimmingCharacters(in: .whitespacesAndNewlines) : ""
-    }
-
-    func start() {
-        guard !registration.isEmpty else { enabled=false; status="먼저 로비폰을 등록하세요."; return }
-        ensureCentral()
-        guard let central else { return }
-        guard central.state == .poweredOn else { status="Bluetooth 권한/전원 준비 중…"; return }
-        discovered.removeAll()
-        status="주변 BLE 검색 중…"
-        central.scanForPeripherals(withServices:nil, options:[CBCentralManagerScanOptionAllowDuplicatesKey:true])
-    }
-
-    func stop() {
-        central?.stopScan()
-        if let p=peripheral { central?.cancelPeripheralConnection(p) }
-        peripheral=nil
-        status="스캔 중지"
-    }
-
-    func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        switch central.state {
-        case .poweredOn:
-            status="Bluetooth 준비 완료"
-            if enabled { start() }
-        case .unauthorized: status="Bluetooth 권한을 허용해주세요."
-        case .poweredOff: status="Bluetooth를 켜주세요."
-        default: status="Bluetooth 준비 중…"
-        }
-    }
-
-    func centralManager(_ central:CBCentralManager,didDiscover p:CBPeripheral,advertisementData:[String:Any],rssi RSSI:NSNumber) {
-        let services=(advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID])?.map(\.uuidString) ?? []
-        let name=p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? "(이름 없음)"
-        let line="\(name) | RSSI \(RSSI) | id \(p.identifier.uuidString) | svc \(services.joined(separator:","))"
-        if !discovered.contains(line) { discovered.insert(line,at:0); if discovered.count>40 { discovered.removeLast() } }
-        let needle=targetUUID.uppercased()
-        guard !needle.isEmpty else { return }
-        if peripheral == nil && (services.contains{$0.uppercased()==needle} || p.identifier.uuidString.uppercased()==needle) {
-            peripheral=p; p.delegate=self; status="후보 장치 발견 · 연결 중"; central.stopScan(); central.connect(p)
-        }
-    }
-
-    func centralManager(_ central:CBCentralManager,didConnect p:CBPeripheral) {
-        status="연결됨 · 서비스 조회 중"; p.discoverServices(nil)
-    }
-
-    func peripheral(_ peripheral:CBPeripheral,didDiscoverServices error:Error?) {
-        if let error { status="서비스 오류: \(error.localizedDescription)"; return }
-        peripheral.services?.forEach{ peripheral.discoverCharacteristics(nil,for:$0) }
-        status="서비스 발견 · characteristic 조회 중"
-    }
-
-    func peripheral(_ peripheral:CBPeripheral,didDiscoverCharacteristicsFor service:CBService,error:Error?) {
-        for c in service.characteristics ?? [] {
-            let line="SERVICE \(service.uuid.uuidString) → CHAR \(c.uuid.uuidString) props=\(c.properties.rawValue)"
-            if !discovered.contains(line) { discovered.insert(line,at:0) }
-            if c.properties.contains(.read) { peripheral.readValue(for:c) }
-            peripheral.discoverDescriptors(for: c)
-        }
-        status="BLE 진단 완료 · 결과를 캡처하세요"
-    }
-
-    func peripheral(_ peripheral:CBPeripheral,didDiscoverDescriptorsFor characteristic:CBCharacteristic,error:Error?) {
-        for d in characteristic.descriptors ?? [] {
-            let line="DESC \\(characteristic.uuid.uuidString) → \\(d.uuid.uuidString)"
-            if !discovered.contains(line) { discovered.insert(line,at:0) }
-            peripheral.readValue(for:d)
-        }
-    }
-
-    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor descriptor:CBDescriptor,error:Error?) {
-        let value = descriptor.value.map { String(describing:$0) } ?? "nil"
-        discovered.insert("DESC READ \\(descriptor.uuid.uuidString): \\(value)",at:0)
-    }
-
-    func peripheral(_ peripheral:CBPeripheral,didUpdateValueFor characteristic:CBCharacteristic,error:Error?) {
-        guard let data=characteristic.value else{return}
-        let hex=data.map{String(format:"%02X",$0)}.joined()
-        discovered.insert("READ \(characteristic.uuid.uuidString): \(hex)",at:0)
-    }
+ override init(){
+  registration=UserDefaults.standard.string(forKey:key) ?? "6,0104,0125,1,53445348-4F4D-4549-4F54-0016B724FA7B"
+  super.init(); parse()
+ }
+ func save(){ registration=registration.trimmingCharacters(in:.whitespacesAndNewlines); UserDefaults.standard.set(registration,forKey:key); parse(); status="저장 완료" }
+ func parse(){ let p=registration.split(separator:",",omittingEmptySubsequences:false).map(String.init); targetUUID=p.count>=5 ? p[4].trimmingCharacters(in:.whitespacesAndNewlines).uppercased() : "" }
+ func ensure(){ if central==nil { central=CBCentralManager(delegate:self,queue:.main) } }
+ func startObserve(){ ensure(); guard let c=central else{return}; if c.state == .poweredOn { scan() } else { status="Bluetooth 준비 중…" } }
+ func scan(){ guard let c=central else{return}; logs.removeAll(); status="관찰 중 · 공식 sHomeLobby로 정상 문열림을 실행하세요"; c.scanForPeripherals(withServices:nil,options:[CBCentralManagerScanOptionAllowDuplicatesKey:true]) }
+ func stop(){ central?.stopScan(); status="관찰 중지" }
+ func centralManagerDidUpdateState(_ central:CBCentralManager){ if central.state == .poweredOn && observing { scan() } else if central.state == .unauthorized { status="Bluetooth 권한 필요" } }
+ func centralManager(_ central:CBCentralManager,didDiscover p:CBPeripheral,advertisementData:[String:Any],rssi RSSI:NSNumber){
+  let svcs=(advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID])?.map{$0.uuidString.uppercased()} ?? []
+  let name=p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
+  let isTarget=svcs.contains(targetUUID) || name.lowercased().contains("sdslobby")
+  guard isTarget else{return}
+  let mfg=(advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data)?.hex ?? "-"
+  let svcData=(advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID:Data])?.map{"\($0.key.uuidString)=\($0.value.hex)"}.sorted().joined(separator:";") ?? "-"
+  let connectable=(advertisementData[CBAdvertisementDataIsConnectable] as? NSNumber)?.boolValue ?? false
+  let signature="rssi=\(RSSI)|mfg=\(mfg)|svc=\(svcData)|con=\(connectable)"
+  let now=Date()
+  guard signature != lastSignature || now.timeIntervalSince(lastLog)>2 else{return}
+  lastSignature=signature; lastLog=now
+  let f=DateFormatter(); f.dateFormat="HH:mm:ss.SSS"
+  let line="\(f.string(from:now)) SDSLobby RSSI=\(RSSI) CONNECT=\(connectable) MFG=\(mfg) SERVICE_DATA=\(svcData)"
+  logs.insert(line,at:0); if logs.count>100 { logs.removeLast() }
+ }
 }
+extension Data { var hex:String { map{String(format:"%02X",$0)}.joined() } }
