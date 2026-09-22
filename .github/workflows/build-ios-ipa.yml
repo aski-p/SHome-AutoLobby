@@ -1,49 +1,55 @@
-name: Build unsigned AutoLobby IPA
-
+name: Build AutoLobby IPA
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "ios/**"
-      - ".github/workflows/build-ios-ipa.yml"
-
+    paths: ["ios/**", ".github/workflows/build-ios-ipa.yml"]
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate Xcode project
+      - run: brew install xcodegen
+      - name: Generate project
         working-directory: ios
         run: xcodegen generate
-      - name: Build device app
+      - name: Build installable app bundle
         working-directory: ios
         run: |
-          set -o pipefail
-          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-      - name: Validate and package AltStore IPA
+          set -euxo pipefail
+          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Normalize IPA for AltStore
         working-directory: ios
         run: |
-          set -e
+          set -euxo pipefail
           APP="build/Build/Products/Release-iphoneos/AutoLobby.app"
-          test -d "$APP"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundlePackageType" "$APP/Info.plist"
-          test -f "$APP/AutoLobby"
-          rm -rf Payload AutoLobby.ipa
-          mkdir Payload
-          ditto "$APP" "Payload/AutoLobby.app"
-          /usr/bin/zip -qry -X AutoLobby.ipa Payload
-          unzip -l AutoLobby.ipa | head -40
-          shasum -a 256 AutoLobby.ipa > AutoLobby.sha256
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
+          PLIST="$APP/Info.plist"
+          test -f "$PLIST"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PLIST")
+          test -f "$APP/$EXEC"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$PLIST"
+          plutil -lint "$PLIST"
+          rm -rf Payload AutoLobby-v5.ipa
+          mkdir -p Payload
+          cp -a "$APP" Payload/AutoLobby.app
+          find Payload -name '.DS_Store' -delete
+          COPYFILE_DISABLE=1 zip -r -X AutoLobby-v5.ipa Payload
+          python3 - <<'PY'
+          import zipfile, plistlib
+          p='AutoLobby-v5.ipa'
+          with zipfile.ZipFile(p) as z:
+              names=z.namelist()
+              assert 'Payload/AutoLobby.app/Info.plist' in names
+              info=plistlib.loads(z.read('Payload/AutoLobby.app/Info.plist'))
+              exe=info['CFBundleExecutable']
+              assert f'Payload/AutoLobby.app/{exe}' in names
+              assert info['CFBundlePackageType']=='APPL'
+              print(info['CFBundleIdentifier'], exe, len(names))
+          PY
+          shasum -a 256 AutoLobby-v5.ipa
+      - uses: actions/upload-artifact@v4
         with:
-          name: AutoLobby-AltStore-ipa
-          path: |
-            ios/AutoLobby.ipa
-            ios/AutoLobby.sha256
+          name: AutoLobby-v5-ipa
+          path: ios/AutoLobby-v5.ipa
           retention-days: 30
