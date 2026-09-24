@@ -73,6 +73,7 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
     private var lastRSSILog: [UUID: Date] = [:]
     private var nextAllowed = Date.distantPast
     private var autoFailures = 0
+    private var restoredNeedsFreshProximity = false
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private let regionPrefix = "AutoLobby.v6."
 
@@ -381,8 +382,9 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
         for p in dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? [] {
             p.delegate = self; c.cancelPeripheralConnection(p)
         }
+        restoredNeedsFreshProximity = true
         log("RESTORED 이전 쓰기 재전송 금지 · 새 근접 신호 필요")
-        wantsScan = automatic
+        wantsScan = false
     }
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
         guard let reg = registration, LobbyProtocol.validRSSI(rssi.intValue), active == nil else { return }
@@ -621,7 +623,20 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
     }
     func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
         guard automatic, let r = region as? CLBeaconRegion, registration?.uuids.contains(r.uuid) == true else { return }
-        log("BEACON_ENTER 등록 영역"); wantsScan = true; ensureCentral(); scan(); startRanging(r.uuid)
+        log("BEACON_ENTER 등록 영역")
+        // A region-entry callback is a fresh proximity event. After restoration, use it to
+        // re-arm discovery, but never replay a stale write/connection from restored state.
+        restoredNeedsFreshProximity = false
+        wantsScan = true
+        ensureCentral()
+        if let c = central, c.state == .poweredOn {
+            c.stopScan()
+            c.scanForPeripherals(withServices: [CBUUID(nsuuid: r.uuid)], options: nil)
+            scanning = true
+            status = "새 근접 신호 · 등록 로비폰 재검색 중"
+            log("RESTORE_REARM fresh BEACON_ENTER · service-filter scan")
+        }
+        startRanging(r.uuid)
     }
     func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
         guard automatic, let r = region as? CLBeaconRegion, registration?.uuids.contains(r.uuid) == true else { return }
@@ -645,7 +660,16 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
         }
         // A location wake-up may arrive before CoreBluetooth reports a fresh discovery.
         // Re-arm the service-filtered BLE scan whenever a registered beacon is ranged.
-        if !valid.isEmpty { wantsScan = true; ensureCentral(); scan() }
+        if !valid.isEmpty {
+            if restoredNeedsFreshProximity {
+                restoredNeedsFreshProximity = false
+                log("RESTORE_REARM fresh ranging · service-filter scan")
+            }
+            wantsScan = true; ensureCentral()
+            if let c = central, c.state == .poweredOn, let id = valid.first?.uuid {
+                c.stopScan(); c.scanForPeripherals(withServices: [CBUUID(nsuuid: id)], options: nil); scanning = true
+            } else { scan() }
+        }
         guard active == nil, let beacon = valid.first,
               LobbyProtocol.shouldOpen(rssi: beacon.rssi, threshold: Int(threshold), enabled: automatic, busy: busy,
                     blocked: oncePerApproach && blocked.contains(beacon.uuid), now: Date(), nextAllowed: nextAllowed),
