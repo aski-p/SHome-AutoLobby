@@ -53,7 +53,7 @@ jobs:
               assert 'Payload/AutoLobby.app/'+info['CFBundleExecutable'] in z.namelist()
               assert info['CFBundleIdentifier']=='com.aski.autolobby'
               assert info['CFBundlePackageType']=='APPL'
-              assert info['CFBundleShortVersionString']=='6.1'
+              assert info['CFBundleShortVersionString']=='6.2'
               assert 'bluetooth-central' in info['UIBackgroundModes']
               for key in ['NSCameraUsageDescription','NSBluetoothAlwaysUsageDescription','NSLocationWhenInUseUsageDescription','NSLocationAlwaysAndWhenInUseUsageDescription']:
                   assert info[key]
