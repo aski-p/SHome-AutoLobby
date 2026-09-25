@@ -71,6 +71,7 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
     private var beaconSamples: [UUID: (Int, Date)] = [:]
     private var ranged: Set<UUID> = []
     private var lastRSSILog: [UUID: Date] = [:]
+    private var lastSeenService: [UUID: Date] = [:]
     private var nextAllowed = Date.distantPast
     private var autoFailures = 0
     private var restoredNeedsFreshProximity = false
@@ -396,7 +397,19 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
         let bound = bindings[p.identifier.uuidString].flatMap(UUID.init(uuidString:)).flatMap { reg.uuids.contains($0) ? $0 : nil }
         let service = advertised ?? bound
         guard service != nil || (foreground && name.lowercased().contains("sdslobby")) else { return }
-        if let service = service { allowAfterDeparture(service: service, rssi: rssi.intValue) }
+        if let service = service {
+            // BLE rediscovery after a meaningful absence is itself a fresh approach signal.
+            // This avoids depending solely on CoreLocation region-enter delivery.
+            let previous = lastSeenService[service]
+            lastSeenService[service] = Date()
+            if let previous, Date().timeIntervalSince(previous) >= 45 {
+                if blocked.remove(service) != nil { persistBlocked() }
+                farSince[service] = nil
+                restoredNeedsFreshProximity = false
+                log("REARM BLE 재발견 · 45초 이상 신호 공백")
+            }
+            allowAfterDeparture(service: service, rssi: rssi.intValue)
+        }
         let candidate = NearbyLobby(peripheral: p, name: name, rssi: rssi.intValue, seen: Date(), service: service)
         candidates[p.identifier] = candidate
         nearby = candidates.values.filter { Date().timeIntervalSince($0.seen) < 6 }.sorted { $0.rssi > $1.rssi }
@@ -649,14 +662,22 @@ final class LobbyController: NSObject, ObservableObject, CBCentralManagerDelegat
         location?.stopRangingBeacons(satisfying: CLBeaconIdentityConstraint(uuid: r.uuid)); ranged.remove(r.uuid)
     }
     private func rearmRegion(_ id: UUID) {
-        beaconSamples[id] = nil; farSince[id] = nil
+        beaconSamples[id] = nil; farSince[id] = nil; lastSeenService[id] = nil
         if blocked.remove(id) != nil { persistBlocked(); log("REARM 비콘 영역 이탈") }
     }
     func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying constraint: CLBeaconIdentityConstraint) {
         guard automatic, let reg = registration else { return }
         let valid = beacons.filter { reg.uuids.contains($0.uuid) && LobbyProtocol.validRSSI($0.rssi) }.sorted { $0.rssi > $1.rssi }
         for beacon in valid {
-            beaconSamples[beacon.uuid] = (beacon.rssi, Date()); allowAfterDeparture(service: beacon.uuid, rssi: beacon.rssi)
+            let old = beaconSamples[beacon.uuid]
+            beaconSamples[beacon.uuid] = (beacon.rssi, Date())
+            if let old, Date().timeIntervalSince(old.1) >= 45 {
+                if blocked.remove(beacon.uuid) != nil { persistBlocked() }
+                farSince[beacon.uuid] = nil
+                restoredNeedsFreshProximity = false
+                log("REARM 비콘 재발견 · 45초 이상 신호 공백")
+            }
+            allowAfterDeparture(service: beacon.uuid, rssi: beacon.rssi)
         }
         // A location wake-up may arrive before CoreBluetooth reports a fresh discovery.
         // Re-arm the service-filtered BLE scan whenever a registered beacon is ranged.
