@@ -1,6 +1,56 @@
 import XCTest
 
 final class KoreanInterfaceTests: XCTestCase {
+    func testEmptyPreviewExplainsThatNoCodeHasBeenGenerated() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let empty = app.staticTexts["아직 생성된 코드가 없습니다."]
+        for _ in 0..<15 {
+            if empty.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(empty.exists)
+        XCTAssertFalse(app.staticTexts["1~16,384바이트의 코드를 선택한 뒤 승인하세요."].exists)
+        attach(app, name: "05-Empty-generation-explained")
+    }
+
+    func testGenerationFailureIsVisibleWithoutFindingBottomStatus() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let mode = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "연결 방식")).firstMatch
+        for _ in 0..<6 {
+            if mode.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(mode.exists)
+        mode.tap()
+        app.buttons["기존 API 서버"].tap()
+        let prompt = app.textViews["AI에 보낼 질문"]
+        for _ in 0..<15 {
+            if prompt.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(prompt.exists)
+        prompt.tap()
+        prompt.typeText("Write a hello function")
+        let generate = app.buttons["코드 생성"]
+        for _ in 0..<5 {
+            if generate.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(generate.isEnabled)
+        generate.tap() // Empty relay origin fails locally, before credentials/network/BLE.
+        let alert = app.alerts["코드 생성 실패"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["https://로 시작하는 서버 주소만 입력하세요. 로그인 정보나 추가 경로는 넣지 마세요."].exists)
+        attach(app, name: "06-Generation-error-shown-immediately")
+        alert.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["generationErrorMessage"].exists)
+        XCTAssertFalse(app.buttons["approveCodeButton"].isEnabled)
+    }
+
     private func attach(_ app: XCUIApplication, name: String) {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = name

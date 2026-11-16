@@ -2,6 +2,20 @@ import XCTest
 @testable import Nature80Client
 
 final class ChatGPTClientTests: XCTestCase {
+    func testHTTPFailureShowsStatusWithoutEchoingProviderDetailOrCredentials() {
+        let body = Data(#"{"detail":"fixture-secret-token and private prompt"}"#.utf8)
+        let message = ChatGPTClient.failure(status: 503, data: body).localizedDescription
+        XCTAssertTrue(message.contains("HTTP 503"))
+        XCTAssertFalse(message.contains("fixture-secret-token"))
+        XCTAssertFalse(message.contains("private prompt"))
+        let invalid = Data(#"{"error":{"code":"unsupported_parameter","param":"temperature","message":"private prompt"}}"#.utf8)
+        let invalidMessage = ChatGPTClient.failure(status: 400, data: invalid).localizedDescription
+        XCTAssertTrue(invalidMessage.contains("HTTP 400"))
+        XCTAssertTrue(invalidMessage.contains("unsupported_parameter"))
+        XCTAssertTrue(invalidMessage.contains("temperature"))
+        XCTAssertFalse(invalidMessage.contains("private prompt"))
+    }
+
     func testOAuthRequestUsesOfficialStreamWithoutUnsupportedParameters() throws {
         let req = try ChatGPTClient.request(accessToken: "test-only-token", model: "account-model", prompt: "synthetic question", language: "python")
         XCTAssertEqual(req.url?.absoluteString, "https://api.openai.com/v1/responses")
