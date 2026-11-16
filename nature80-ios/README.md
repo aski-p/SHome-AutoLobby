@@ -1,8 +1,8 @@
-# iPhone client source — unbuilt prototype
+# iPhone client — cloud-built unsigned prototype
 
 SwiftUI / iOS 17, CoreBluetooth and CryptoKit source for the **new experimental development-board protocol** in [../docs/ble-protocol.md](../docs/ble-protocol.md). This is not an identified stock Nature80 service, and does not establish that a Nature80 can be modified or connected this way.
 
-**Status: source and grammar/configuration checks only.** This Windows environment has no Swift compiler, Xcode, iOS simulator or XcodeGen. The app has not been typechecked, built, signed or run. XCTest files are authored, **not executed**. No API, Bluetooth or HID action was performed during implementation.
+**Updated status, 2026-11-16: GitHub macOS build passed and all nine simulator XCTest cases passed.** The unsigned iPhone Release IPA was generated and downloaded. See [cloud-build report](../docs/ios-cloud-build-report.md) and [successful Actions run](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43843940755). Signing, real iPhone installation, live provider calls and physical BLE/HID behavior remain untested. The initial Windows-only grammar checks below preceded this actual cloud build.
 
 ## Build on a Mac
 
@@ -17,7 +17,7 @@ SwiftUI / iOS 17, CoreBluetooth and CryptoKit source for the **new experimental 
      -destination 'platform=iOS Simulator,id=<AVAILABLE-SIMULATOR-UUID>' test
    ```
 
-These are future verification instructions, not a report that these commands passed. Bluetooth needs a real iPhone and an independently approved development board; simulator tests cover pure logic, not radio/security/HID correctness.
+These commands reproduce the cloud validation on a local Mac. The adapted workflow is in `../.github/workflows/build-ios-ipa.yml`; it ran XcodeGen, simulator XCTest and an unsigned iphoneos Release build. Bluetooth needs a real iPhone and an independently approved development board; simulator tests cover pure logic, not radio/security/HID correctness.
 
 ## API configuration and privacy
 

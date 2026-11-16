@@ -1,0 +1,17 @@
+{
+  "commit": "ffa3de64a3d536e33ec4d6b86ef19949644c4b21",
+  "run_id": "43843940755",
+  "bundle_id": "org.nature80.experimental.client",
+  "version": "0.1.0",
+  "sha256": "9572d8f33074587b23c713f662c2b18c56efb19720f2466ac8b676612fd81f0c",
+  "signed": false,
+  "simulator_tests_run": true,
+  "real_iPhone_tested": false,
+  "Nature80_hardware_tested": false,
+  "live_API_tested": false,
+  "downloaded_artifact_sha256": "c7f102af148b2c71d153ec8473633076447c61f2fde1ed8fdd1525d917a4238b",
+  "artifact_zip_bytes": 288751,
+  "ipa_bytes": 190522,
+  "binary_magic": "cffaedfe",
+  "bundle_display_name": "Code Keyboard Lab"
+}
