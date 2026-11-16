@@ -12,7 +12,9 @@ enum ChatGPTClient {
         var request = URLRequest(url: URL(string: "https://api.openai.com/v1/models")!)
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await OpenAIHTTP.data(for: request, limit: 1_048_576)
-        guard response.statusCode == 200 else { throw failure(status: response.statusCode, data: data) }
+        guard response.statusCode == 200 else {
+            throw failure(status: response.statusCode, data: data, requestID: response.value(forHTTPHeaderField: "x-request-id"))
+        }
         return try parseModels(data)
     }
 
@@ -67,7 +69,7 @@ enum ChatGPTClient {
                 guard body.count < 65536 else { break }
                 body.append(byte)
             }
-            throw failure(status: http.statusCode, data: body)
+            throw failure(status: http.statusCode, data: body, requestID: http.value(forHTTPHeaderField: "x-request-id"))
         }
         guard http.value(forHTTPHeaderField: "Content-Type")?.lowercased().hasPrefix("text/event-stream") == true else {
             throw ClientError.invalid("ChatGPT 서버가 필요한 스트리밍 응답을 반환하지 않았습니다.")
@@ -81,14 +83,32 @@ enum ChatGPTClient {
         return GenerationResponse(blocks: try CodeFenceParser.extract(code), provider: .gpt, model: model, demo: false)
     }
 
-    static func failure(status: Int, data: Data) -> ClientError {
-        var code: String?
-        if let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let error = root["error"] as? [String: Any] { code = error["code"] as? String }
-        return failure(code: code, status: status)
+    static func failure(status: Int, data: Data, requestID: String? = nil) -> ClientError {
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let error = root?["error"] as? [String: Any]
+        let code = error?["code"] as? String
+        var details = ["HTTP \(status)"]
+        if let code = safeDiagnostic(code) { details.append("코드: \(code)") }
+        if let parameter = safeDiagnostic(error?["param"] as? String) { details.append("항목: \(parameter)") }
+        if let requestID = safeDiagnostic(requestID) { details.append("요청 ID: \(requestID)") }
+        if error == nil, root?["detail"] != nil { details.append("응답 형식: detail") }
+        // Never expose error.message/detail, headers, request bodies, URLs or tokens.
+        return .invalid(failureReason(code: code, status: status).localizedDescription + "\n" + details.joined(separator: " · "))
     }
 
     static func failure(code: String?, status: Int = 0) -> ClientError {
+        let reason = failureReason(code: code, status: status).localizedDescription
+        guard let code = safeDiagnostic(code) else { return .invalid(reason) }
+        return .invalid(reason + "\n스트림 오류 코드: " + code)
+    }
+
+    private static func safeDiagnostic(_ value: String?) -> String? {
+        guard let value, !value.isEmpty, value.utf8.count <= 128,
+              value.range(of: #"^[A-Za-z0-9][A-Za-z0-9_.\[\]-]*$"#, options: .regularExpression) != nil else { return nil }
+        return value
+    }
+
+    private static func failureReason(code: String?, status: Int) -> ClientError {
         switch code {
         case "subscription_sharing_usage_limit_exceeded":
             return .invalid("ChatGPT 구독 또는 이 앱의 사용 한도에 도달했습니다. ‘사용량 관리’에서 확인하세요. 자동 재시도하지 않습니다.")
@@ -99,9 +119,11 @@ enum ChatGPTClient {
         case "subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable":
             return .invalid("ChatGPT 구독 사용 상태를 일시적으로 확인할 수 없습니다. 로그인 정보를 유지했습니다. 잠시 뒤 다시 시도하세요.")
         default:
+            if status == 400 { return .invalid("ChatGPT가 요청 형식 또는 선택한 모델의 옵션을 지원하지 않았습니다. 아래 오류 코드와 항목을 확인하세요.") }
             if status == 401 { return .invalid("ChatGPT 인증을 확인하지 못했습니다. 계정 상태를 확인하고 다시 로그인하세요.") }
             if status == 403 { return .invalid("이 계정 또는 지역에서 요청이 허용되지 않았습니다. ChatGPT의 권한 설정을 확인하세요.") }
             if status == 429 { return .invalid("ChatGPT 요청 또는 사용 한도에 도달했습니다. ‘사용량 관리’에서 확인하세요.") }
+            if status == 503 { return .invalid("ChatGPT 구독 추론 경로를 일시적으로 사용할 수 없습니다. 로그인은 유지됩니다. 잠시 뒤 직접 다시 시도하세요.") }
             return .invalid("ChatGPT 요청을 완료하지 못했습니다. 로그인 정보는 유지됩니다. 계정 상태와 연결을 확인하세요.")
         }
     }

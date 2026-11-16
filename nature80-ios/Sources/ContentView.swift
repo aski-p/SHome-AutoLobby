@@ -9,6 +9,8 @@ struct ContentView: View {
     @State private var showsUsageGuide = false
     @AppStorage("chatgptPlanWelcomeShown") private var welcomeShown = false
     @State private var showsPlanWelcome = false
+    @State private var showsGenerationError = false
+    @FocusState private var promptIsFocused: Bool
     private let languages = ["auto", "python", "typescript", "java", "swift", "javascript", "c", "cpp", "rust", "go"]
     private let languageNames = ["auto": "자동", "python": "Python", "typescript": "TypeScript", "java": "Java", "swift": "Swift", "javascript": "JavaScript", "c": "C", "cpp": "C++", "rust": "Rust", "go": "Go"]
 
@@ -36,8 +38,14 @@ struct ContentView: View {
                 transferSection
                 Section("현재 상태") { Text(model.message).font(.callout).textSelection(.enabled) }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("코드 키보드")
             .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("입력 완료") { promptIsFocused = false }
+                        .accessibilityIdentifier("dismissPromptKeyboardButton")
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("사용법") { showsUsageGuide = true }.accessibilityIdentifier("usageGuideButton")
                 }
@@ -48,6 +56,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showsUsageGuide) { UsageGuideView() }
             .onChange(of: auth.selectedAccountID) { _, _ in model.authenticationChanged() }
+            .onChange(of: model.generationFailureID) { _, _ in showsGenerationError = true }
             .onChange(of: auth.isConnected) { _, connected in
                 if !connected { model.authenticationChanged() }
                 if connected && !welcomeShown { showsPlanWelcome = true }
@@ -187,20 +196,40 @@ struct ContentView: View {
             }.disabled(model.isGenerating || model.phase.isActive)
             Text("원하는 코드를 한글로 설명하세요. 예: ‘숫자 목록을 정렬하는 Python 함수를 만들어줘’.").font(.footnote)
             TextEditor(text: $model.prompt).frame(minHeight: 100)
+                .focused($promptIsFocused)
                 .accessibilityLabel("AI에 보낼 질문").disabled(model.isGenerating || model.phase.isActive)
             HStack {
-                Button(model.isGenerating ? "코드 생성 중…" : "코드 생성") { model.generate() }
-                    .disabled(model.isGenerating || model.phase.isActive || model.prompt.isEmpty
+                Button(model.isGenerating ? "코드 생성 중…" : "코드 생성") { promptIsFocused = false; model.generate() }
+                    .accessibilityIdentifier("generateCodeButton")
+                    .disabled(model.isGenerating || model.phase.isActive || model.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                               || (model.connectionMode == .subscription && (model.provider != .gpt || !auth.isConnected || auth.selectedModel.isEmpty)))
                 Spacer()
                 if model.isGenerating { Button("생성 취소", role: .destructive) { model.cancelGeneration() } }
             }
+            if model.isGenerating {
+                ProgressView("완료된 코드 응답을 기다리고 있습니다…")
+            }
+            if let error = model.generationError {
+                Text(error)
+                    .font(.callout).foregroundStyle(.red).textSelection(.enabled)
+                    .accessibilityIdentifier("generationErrorMessage")
+            } else {
+                Text(model.generationStatus).font(.callout).textSelection(.enabled)
+                    .accessibilityIdentifier("generationStatusMessage")
+            }
             if !model.modelName.isEmpty { Text(model.modelName).font(.caption) }
         }
+        .alert("코드 생성 실패", isPresented: $showsGenerationError) {
+                Button("확인") { } // Dismissing the alert preserves the inline reason.
+            } message: { Text(model.generationError ?? model.generationStatus) }
     }
 
     private var previewSection: some View {
         Section("4. 코드 선택·수정·승인") {
+            if model.blocks.isEmpty && model.preview.isEmpty {
+                Text("아직 생성된 코드가 없습니다.").font(.headline)
+                Text("위의 코드 생성 영역에서 진행 상태와 실패 이유를 확인하세요. 실제 생성이 완료되어야 코드가 표시됩니다.").font(.callout)
+            }
             if model.isMockPreview {
                 Label("미리보기 전용 · 전송할 수 없습니다", systemImage: "eye").font(.headline).foregroundStyle(.orange)
             }
@@ -217,7 +246,9 @@ struct ContentView: View {
                 .textInputAutocapitalization(.never).autocorrectionDisabled().frame(minHeight: 240)
                 .accessibilityLabel("전송 전 확인할 코드").disabled(model.phase.isActive || model.isGenerating)
             Text("\(model.preview.utf8.count) / 16,384바이트. 현재 키보드 전송은 영문 ASCII 문자·줄바꿈·탭만 지원합니다. 코드를 수정하거나 선택을 바꾸면 승인이 취소됩니다.").font(.footnote)
-            if let validation = model.validationMessage { Text(validation).font(.footnote).foregroundStyle(.red) }
+            if (!model.blocks.isEmpty || !model.preview.isEmpty), let validation = model.validationMessage {
+                Text(validation).font(.footnote).foregroundStyle(.red)
+            }
             Text("PC 입력 언어를 영어(미국)로 바꾸고 한글 입력과 Caps Lock을 끄세요. 편집기의 커서 위치를 확인하고 자동 괄호·자동 들여쓰기·자동 서식을 끄세요. 입력 결과는 직접 비교해야 합니다.").font(.callout)
             Toggle("코드·커서·영문 입력·Caps Lock 꺼짐·편집기 설정을 확인했습니다", isOn: $model.reviewedSetup)
                 .disabled(model.phase.isActive || model.isGenerating || model.isMockPreview)

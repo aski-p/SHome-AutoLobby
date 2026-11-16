@@ -35,7 +35,8 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertTrue(prompt.exists)
         prompt.tap()
         prompt.typeText("Write a hello function")
-        let generate = app.buttons["코드 생성"]
+        app.buttons["dismissPromptKeyboardButton"].tap()
+        let generate = app.buttons["generateCodeButton"]
         for _ in 0..<5 {
             if generate.isHittable { break }
             app.swipeUp()

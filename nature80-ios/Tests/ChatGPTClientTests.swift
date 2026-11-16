@@ -14,6 +14,13 @@ final class ChatGPTClientTests: XCTestCase {
         XCTAssertTrue(invalidMessage.contains("unsupported_parameter"))
         XCTAssertTrue(invalidMessage.contains("temperature"))
         XCTAssertFalse(invalidMessage.contains("private prompt"))
+        let withID = ChatGPTClient.failure(status: 503, data: body, requestID: "req_fixture_123").localizedDescription
+        XCTAssertTrue(withID.contains("req_fixture_123"))
+        let unsafe = Data(#"{"error":{"code":"unsafe\nfield","param":"not a field","message":"fixture-secret"}}"#.utf8)
+        let safeMessage = ChatGPTClient.failure(status: 400, data: unsafe, requestID: "https://private.invalid/token").localizedDescription
+        XCTAssertFalse(safeMessage.contains("unsafe"))
+        XCTAssertFalse(safeMessage.contains("fixture-secret"))
+        XCTAssertFalse(safeMessage.contains("private.invalid"))
     }
 
     func testOAuthRequestUsesOfficialStreamWithoutUnsupportedParameters() throws {

@@ -47,6 +47,9 @@ final class ClientModel: ObservableObject {
     @Published private(set) var approval: ApprovedCode?
     @Published private(set) var phase = TransferPhase.idle
     @Published private(set) var isGenerating = false
+    @Published private(set) var generationStatus = "질문을 입력하고 코드 생성을 누르세요."
+    @Published private(set) var generationError: String?
+    @Published private(set) var generationFailureID: UUID?
     @Published private(set) var isBusy = false
     @Published private(set) var isMockPreview = false
     @Published private(set) var sentBytes = 0
@@ -56,6 +59,7 @@ final class ClientModel: ObservableObject {
     @Published private(set) var modelName = ""
 
     private var generationTask: Task<Void, Never>?
+    private var generationCancellationReason = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다."
     private var operationTask: Task<Void, Never>?
     private var operationID: UUID?
     private var keepaliveTask: Task<Void, Never>?
@@ -109,6 +113,8 @@ final class ClientModel: ObservableObject {
         phase = .idle
         modelName = "오프라인 예제 · AI 호출 없음"
         message = "예제 미리보기입니다. 승인하거나 키보드로 전송할 수 없습니다. 새 코드는 ChatGPT 로그인 또는 기존 API 서버 연결 후 생성하세요."
+        generationError = nil
+        generationStatus = message
     }
 
     func generate() {
@@ -120,12 +126,16 @@ final class ClientModel: ObservableObject {
         let selectedMode = connectionMode
         let accountID = auth.selectedAccountID
         let question = prompt
+        generationError = nil
+        generationCancellationReason = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다."
         isGenerating = true
         message = selectedMode == .subscription ? "ChatGPT 구독으로 코드 생성을 요청하고 있습니다…" : "서버에 코드 생성을 요청하고 있습니다…"
+        generationStatus = message
         generationTask = Task { [weak self] in
             guard let self else { return }
             defer { self.isGenerating = false; self.generationTask = nil }
             do {
+                try Task.checkCancellation()
                 let result: GenerationResponse
                 if selectedMode == .subscription {
                     guard selectedProvider == .gpt else {
@@ -152,14 +162,24 @@ final class ClientModel: ObservableObject {
                 }
                 try self.acceptGeneratedResponse(result)
             } catch is CancellationError {
-                self.message = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다."
+                self.message = self.generationCancellationReason
+                self.generationStatus = self.message
             } catch {
-                self.message = ClientError.userMessage(for: error)
+                if Task.isCancelled {
+                    self.message = self.generationCancellationReason
+                    self.generationStatus = self.message
+                } else {
+                    self.message = ClientError.userMessage(for: error)
+                    self.generationStatus = self.message
+                    self.generationError = self.message
+                    self.generationFailureID = UUID()
+                }
             }
         }
     }
 
-    func cancelGeneration() {
+    func cancelGeneration(reason: String = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다.") {
+        if isGenerating { generationCancellationReason = reason }
         generationTask?.cancel()
         invalidateApproval()
     }
@@ -185,6 +205,8 @@ final class ClientModel: ObservableObject {
         message = isMockPreview
             ? "서버가 반환한 예제 미리보기입니다. 승인과 전송을 사용할 수 없습니다. 새 코드를 생성하려면 실제 AI 서버를 설정하세요."
             : "코드 블록만 표시했습니다. 하나를 선택해 검토·수정하고 PC 편집기 설정을 확인한 뒤 승인하세요."
+        generationError = nil
+        generationStatus = message
     }
 
     func approve() {
@@ -328,6 +350,9 @@ final class ClientModel: ObservableObject {
     }
 
     func becameInactive() {
+        if isGenerating {
+            generationCancellationReason = "앱이 비활성화되어 코드 생성을 취소했습니다. 앱 화면을 열어 둔 상태에서 다시 생성하세요."
+        }
         generationTask?.cancel()
         stop(reason: "앱을 벗어나 연결과 승인을 취소했습니다. 수신 장치는 입력을 멈추고 모든 키를 해제해야 합니다.")
     }
