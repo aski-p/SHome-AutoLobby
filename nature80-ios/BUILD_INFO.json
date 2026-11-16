@@ -1,17 +1,15 @@
 {
-  "commit": "ffa3de64a3d536e33ec4d6b86ef19949644c4b21",
-  "run_id": "43843940755",
+  "commit": "d043828bee1811a9434413b439e10f07a90018b9",
+  "run_id": "43847155972",
   "bundle_id": "org.nature80.experimental.client",
-  "version": "0.1.0",
-  "sha256": "9572d8f33074587b23c713f662c2b18c56efb19720f2466ac8b676612fd81f0c",
+  "version": "0.1.1",
+  "sha256": "d1c94203742bf1bd5cb93ddec6b8f872296c159b9542e7d3cd4cdff95fd4fddb",
   "signed": false,
   "simulator_tests_run": true,
   "real_iPhone_tested": false,
   "Nature80_hardware_tested": false,
   "live_API_tested": false,
-  "downloaded_artifact_sha256": "c7f102af148b2c71d153ec8473633076447c61f2fde1ed8fdd1525d917a4238b",
-  "artifact_zip_bytes": 288751,
-  "ipa_bytes": 190522,
-  "binary_magic": "cffaedfe",
-  "bundle_display_name": "Code Keyboard Lab"
+  "display_name": "코드 키보드",
+  "ipa_bytes": 206364,
+  "artifact_sha256": "a1e29e2550293636e3dc46873c43f9b88593df8682e904aafc51f97ef70ccea3"
 }

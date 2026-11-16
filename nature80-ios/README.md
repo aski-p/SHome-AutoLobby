@@ -1,5 +1,10 @@
 # iPhone client — cloud-built unsigned prototype
 
+**최신 한글판0.1.1:** 화면·안내·오류를 한글화하고 앱 안에 ‘사용법’을 추가했습니다.
+단위 테스트10개·UI 테스트1개 및 iPhone Release 빌드가 통과했습니다.
+[한글 사용법](../docs/ios-korean-guide.md) · [한글판 빌드 기록](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43847155972).
+아래의 nine-test checkpoint는 이전0.1.0 빌드 기록입니다. 실물 BLE/HID/API 검증은 별도입니다.
+
 SwiftUI / iOS 17, CoreBluetooth and CryptoKit source for the **new experimental development-board protocol** in [../docs/ble-protocol.md](../docs/ble-protocol.md). This is not an identified stock Nature80 service, and does not establish that a Nature80 can be modified or connected this way.
 
 **Updated status, 2026-11-16: GitHub macOS build passed and all nine simulator XCTest cases passed.** The unsigned iPhone Release IPA was generated and downloaded. See [cloud-build report](../docs/ios-cloud-build-report.md) and [successful Actions run](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43843940755). Signing, real iPhone installation, live provider calls and physical BLE/HID behavior remain untested. The initial Windows-only grammar checks below preceded this actual cloud build.

@@ -42,9 +42,10 @@ SideStore에서 새 IPA를 같은 계정으로 설치해 업데이트한다. 앱
 LF·TAB만 지원한다. 한글 주석·문자열을 포함한 코드는 전송을 거부한다.
 완료 상태는 HID 보고서 전송을 뜻하며 IDE 반영 정확도는 사용자가 비교한다.
 
-## 검증 계획
+## 실제 검증 결과
 
-기존 protocol/approval XCTest와 한글 오류 처리 시험, 한글 첫 화면·사용법
-열기·오프라인 예제의 승인 차단 UI 시험을 GitHub macOS에서 실행한다.
-실제 iPhone용 IPA를 다시 빌드하며 simulator 화면을 증거로 보존한다.
-실물 Nature80/BLE/HID/API 실호출 검증은 별도다.
+GitHub macOS에서 단위 테스트10개와 UI 테스트1개가 모두 통과했다.
+한글 첫 화면·사용법 열기·오프라인 예제의 승인 차단을 실제 시뮬레이터에서
+확인하고 화면3장을 보존·검토했다. iPhone용 Release IPA 빌드도 성공했다.
+[빌드 실행](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43847155972).
+실물 Nature80/BLE/HID/API 실호출 검증과 새 버전의 실제 iPhone 설치 검증은 별도다.
