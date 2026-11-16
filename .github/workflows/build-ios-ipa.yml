@@ -1,82 +1,100 @@
-name: Build AutoLobby v6 IPA
+name: Build Nature80 iPhone IPA
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ["ios/**", ".github/workflows/build-ios-ipa.yml"]
+    branches: [codex/nature80-ai-keyboard]
+    paths: ["nature80-ios/**", ".github/workflows/build-ios-ipa.yml"]
+
 permissions:
   contents: read
+
 concurrency:
-  group: autolobby-ios-${{ github.ref }}
+  group: nature80-ios-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: nature80-ios
     steps:
       - uses: actions/checkout@v4
-      - name: Protocol and safety-gate tests
-        working-directory: ios
+      - name: Record build environment
         run: |
-          set -euo pipefail
-          swiftc AutoLobby/LobbyProtocol.swift Tests/ProtocolTests.swift -o /tmp/autolobby-protocol-tests
-          /tmp/autolobby-protocol-tests | tee protocol-test.log
+          mkdir -p artifacts
+          xcodebuild -version | tee artifacts/xcode-version.txt
+          swift --version | tee artifacts/swift-version.txt
       - name: Install XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
-      - name: Generate project
-        working-directory: ios
+      - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build unsigned iPhone app
-        working-directory: ios
+      - name: Select available iPhone simulator
+        id: simulator
         run: |
-          set -euo pipefail
-          xcodebuild -project AutoLobby.xcodeproj -scheme AutoLobby -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log
-      - name: Package and validate IPA
-        working-directory: ios
-        run: |
-          set -euo pipefail
-          APP="build/Build/Products/Release-iphoneos/AutoLobby.app"
-          plutil -lint "$APP/Info.plist"
-          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
-          test -f "$APP/$EXEC"
-          file "$APP/$EXEC"
-          rm -rf Payload AutoLobby-v6-unsigned.ipa
-          mkdir -p Payload
-          cp -a "$APP" Payload/AutoLobby.app
-          find Payload -name '.DS_Store' -delete
-          COPYFILE_DISABLE=1 zip -r -X AutoLobby-v6-unsigned.ipa Payload
+          xcrun simctl list devices available -j > artifacts/simulators.json
           python3 - <<'PY'
-          import zipfile, plistlib, hashlib, json, os
-          name='AutoLobby-v6-unsigned.ipa'
-          with zipfile.ZipFile(name) as z:
-              info=plistlib.loads(z.read('Payload/AutoLobby.app/Info.plist'))
-              assert 'Payload/AutoLobby.app/'+info['CFBundleExecutable'] in z.namelist()
-              assert info['CFBundleIdentifier']=='com.aski.autolobby'
+          import json, os
+          devices=json.load(open('artifacts/simulators.json'))['devices']
+          candidates=[d for runtime, entries in devices.items() if 'iOS' in runtime
+                      for d in entries if d.get('isAvailable') and 'iPhone' in d['name']]
+          if not candidates: raise SystemExit('No available iPhone simulator')
+          chosen=candidates[0]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('udid='+chosen['udid']+'\n')
+          print('Selected simulator:',chosen['name'],chosen['udid'])
+          PY
+      - name: Compile and run iPhone simulator XCTest
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project Nature80Client.xcodeproj -scheme Nature80Client \
+            -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -derivedDataPath build-simulator -resultBundlePath artifacts/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO test 2>&1 | tee artifacts/xctest.log
+      - name: Build unsigned iPhone arm64 Release app
+        run: |
+          set -euo pipefail
+          xcodebuild -project Nature80Client.xcodeproj -scheme Nature80Client \
+            -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos \
+            -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee artifacts/build.log
+      - name: Package and inspect IPA
+        run: |
+          set -euo pipefail
+          APP=build-device/Build/Products/Release-iphoneos/Nature80Client.app
+          plutil -lint "$APP/Info.plist"
+          mkdir -p Payload
+          cp -a "$APP" Payload/Nature80Client.app
+          COPYFILE_DISABLE=1 zip -r -X artifacts/Nature80Client-unsigned.ipa Payload
+          python3 - <<'PY'
+          import hashlib, json, os, plistlib, zipfile
+          from pathlib import Path
+          ipa=Path('artifacts/Nature80Client-unsigned.ipa')
+          with zipfile.ZipFile(ipa) as z:
+              prefix='Payload/Nature80Client.app/'
+              info=plistlib.loads(z.read(prefix+'Info.plist'))
+              assert info['CFBundleIdentifier']=='org.nature80.experimental.client'
               assert info['CFBundlePackageType']=='APPL'
-              assert info['CFBundleShortVersionString']=='6.3'
-              assert 'bluetooth-central' in info['UIBackgroundModes']
-              for key in ['NSCameraUsageDescription','NSBluetoothAlwaysUsageDescription','NSLocationWhenInUseUsageDescription','NSLocationAlwaysAndWhenInUseUsageDescription']:
-                  assert info[key]
-          metadata={'commit':os.environ['GITHUB_SHA'],'version':info['CFBundleShortVersionString'],'build':info['CFBundleVersion'],'sha256':hashlib.sha256(open(name,'rb').read()).hexdigest(),'signed':False,'real_door_tested':False}
-          open('BUILD_INFO.json','w').write(json.dumps(metadata,indent=2))
+              assert prefix+info['CFBundleExecutable'] in z.namelist()
+              assert info['NSBluetoothAlwaysUsageDescription']
+              assert not info['NSAppTransportSecurity']['NSAllowsArbitraryLoads']
+              assert 'UIBackgroundModes' not in info
+              assert not any(n.endswith('embedded.mobileprovision') for n in z.namelist())
+          metadata={'commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],
+              'bundle_id':info['CFBundleIdentifier'],'version':info['CFBundleShortVersionString'],
+              'sha256':hashlib.sha256(ipa.read_bytes()).hexdigest(),'signed':False,
+              'simulator_tests_run':True,'real_iPhone_tested':False,
+              'Nature80_hardware_tested':False,'live_API_tested':False}
+          Path('artifacts/BUILD_INFO.json').write_text(json.dumps(metadata,indent=2))
           print(json.dumps(metadata,indent=2))
           PY
-          zip -r -X AutoLobby-v6-source.zip AutoLobby Tests project.yml
+          zip -r -X artifacts/Nature80Client-source.zip Sources Tests Info.plist project.yml
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
-          name: AutoLobby-v6-ipa
-          path: |
-            ios/AutoLobby-v6-unsigned.ipa
-            ios/AutoLobby-v6-source.zip
-            ios/BUILD_INFO.json
-            ios/protocol-test.log
+          name: Nature80-iPhone-${{ github.run_number }}
+          path: nature80-ios/artifacts/
           retention-days: 30
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: AutoLobby-v6-build-logs
-          path: |
-            ios/build.log
-            ios/protocol-test.log
-          retention-days: 7
