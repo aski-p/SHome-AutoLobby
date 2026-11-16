@@ -1,0 +1,502 @@
+{
+  "retrieved_at_utc": "2026-11-16T09:26:29.632505+00:00",
+  "safety": "HTTP downloads and byte-only parsing; no downloaded executable executed and no device access",
+  "scope": {
+    "target": "IQUNIX Nature80 Original Tri-Mode",
+    "device_communication_performed": false,
+    "vendor_executable_launched": false,
+    "hid_writes_performed": false,
+    "firmware_flashing_performed": false,
+    "verdict_ko": "미확인",
+    "verdict_reason_ko": "원본 PCB 전용 전체 소스, 핀맵, 부트로더 계약, 정상 이미지 복구 경로를 확보하지 못함. 불가능 판정 아님."
+  },
+  "classification": {
+    "latest_zip": "Manufacturer configuration software installer; not established as target keyboard firmware",
+    "drive_2023_installer": "Shared manufacturer app linked under Aura and other board rows; Original-specific compatibility unverified",
+    "nature80_json": {
+      "source_row": "Nature 80 Aura",
+      "name": "N80",
+      "vid": "0xc815",
+      "pid": "0x0001",
+      "logical_matrix": {
+        "rows": 6,
+        "cols": 17
+      },
+      "gpio_pinmap_present": false,
+      "is_flashable_firmware": false,
+      "matches_prior_report_vid_pid": true
+    },
+    "public_teardown": {
+      "article_date": "2024-05-31",
+      "article_calls_product_aura": true,
+      "nrf52833_marking_visually_observed_in_public_sample": true,
+      "users_physical_mcu_verified": false,
+      "usb_mcu_role_verified": false,
+      "pinmap_verified": false
+    }
+  },
+  "qmk_api_check": {
+    "source_url": "https://api.qmk.fm/v1/keyboards",
+    "snapshot": "evidence/vendor/qmk-keyboards.json",
+    "entry_count": 3763,
+    "case_insensitive_name_terms_absent": [
+      "iqunix",
+      "nature80",
+      "nature_80"
+    ],
+    "caveat": "Does not establish absence of aliases, forks, private sources, or independent ports."
+  },
+  "protocol_analysis": {
+    "decoded_original_32byte_protocol": false,
+    "official_update_ui_observed": true,
+    "arbitrary_firmware_acceptance_verified": false,
+    "recovery_verified": false,
+    "usb_ble_simultaneous_custom_gatt_verified": false,
+    "import_disassembly_exploration": "evidence/vendor/protocol-static.json",
+    "disassembly_caveat": "Some context starts are not aligned to known function boundaries; do not treat as protocol specification or sendable report examples."
+  },
+  "search_scope": {
+    "date": "2026-11-16",
+    "queries": [
+      "IQUNIX Nature80 nRF52833 teardown PCB firmware",
+      "Nature80 tri mode firmware github QMK source",
+      "Nature80 firmware github",
+      "Nature 80 original QMK",
+      "Nature80 SWD",
+      "Nature80 bootloader",
+      "Nature80 固件 源码",
+      "Nature80 刷机"
+    ],
+    "verified_target_firmware_source_recovery_success_case_found": false,
+    "negative_result_is_proof_of_impossibility": false,
+    "excluded_other_board_example": "https://github.com/C0FFEEC0DE/qmk_firmware_neo_ergo/blob/wireless/keyboards/neo/neo80_trimode/readme.md"
+  },
+  "analysis_tools": {
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "py7zr": "1.1.4",
+    "pefile": "2024.8.26",
+    "note": "Packages installed locally in evidence/vendor/analysis-tools. Only archive parsing and PE byte parsing performed."
+  },
+  "full_manifest": {
+    "path": "evidence/vendor/manifest-full.json",
+    "size_bytes": 6730304,
+    "sha256": "deddf47c828d42fc83dcf49d3a3153f6fee7c88f1153b83bb240795b6f1f4c19",
+    "contains": "Complete archive member names/sizes/CRC, all PE imports/resources/debug paths and observed strings, extracted file hashes, verification results"
+  },
+  "artifacts": [
+    {
+      "path": "evidence\\vendor\\product.html",
+      "source_url": "https://iqunix.com/pages/iqunix-super-nature-80",
+      "final_url": "https://iqunix.com/pages/iqunix-super-nature-80",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 645815,
+      "sha256": "47cc57b03230d8eae3342a4cecd9b15e32dec7251c6f5065aaafd9734f84a6c1",
+      "magic_hex": "3c21646f63747970652068746d6c3e3c"
+    },
+    {
+      "path": "evidence\\vendor\\downloads.html",
+      "source_url": "https://iqunix.com/pages/iqunix-super-custom-keyboard-kit-user-guide",
+      "final_url": "https://iqunix.com/pages/iqunix-super-custom-keyboard-kit-user-guide",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 585310,
+      "sha256": "17b06781bc48112dabaf600bf52324719b37db0b21d2495bb2b5a66e3b950816",
+      "magic_hex": "3c21646f63747970652068746d6c3e3c"
+    },
+    {
+      "path": "evidence\\vendor\\manual.html",
+      "source_url": "https://docs.iqunix.com/NATURE80_manuals",
+      "final_url": "https://docs.iqunix.com/NATURE80_manuals",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 20062,
+      "sha256": "44aa0381abe440937a70b17ab407ea42ce4d4421a85d843f1ea28048b3af6533",
+      "magic_hex": "3c21646f63747970652068746d6c3e0a"
+    },
+    {
+      "path": "evidence\\vendor\\teardown.html",
+      "source_url": "https://www.sohu.com/a/782784271_120120774",
+      "final_url": "https://www.sohu.com/a/782784271_120120774",
+      "content_type": "text/html;charset=UTF-8",
+      "content_disposition": null,
+      "size_bytes": 67686,
+      "sha256": "338611186282ffe96580f91512029369ba31f4ecc19c27c42878af75c8f2cb8f",
+      "magic_hex": "3c21444f43545950452068746d6c3e0a"
+    },
+    {
+      "path": "evidence\\vendor\\IQUNIX_20260106.zip",
+      "source_url": "https://support-assets.iqunix.com/IQUNIX_20260106.zip",
+      "final_url": "https://support-assets.iqunix.com/IQUNIX_20260106.zip",
+      "content_type": "application/zip",
+      "content_disposition": null,
+      "size_bytes": 26721974,
+      "sha256": "0a0ac3445e043d69e20d92a1a8c055528959e55c9714e45f7eb72641196f5bb6",
+      "magic_hex": "504b0304140000000800484b265c3804",
+      "archive_member_count": 1
+    },
+    {
+      "path": "evidence\\vendor\\IQUNIX_Software_20231129.download",
+      "source_url": "https://drive.google.com/uc?export=download&id=1fkALu585IRCMctK49KhwwV5XQi0QDBAJ",
+      "final_url": "https://drive.usercontent.google.com/download?id=1fkALu585IRCMctK49KhwwV5XQi0QDBAJ&export=download",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 2590,
+      "sha256": "f866151d01589e0d93309048a0798e56b6c13f43e9d26d49bdf241464718eb87",
+      "magic_hex": "3c21444f43545950452068746d6c3e3c"
+    },
+    {
+      "path": "evidence\\vendor\\Nature80.download",
+      "source_url": "https://drive.google.com/uc?export=download&id=1Lp--fJJpUqlbO1s9dtH2By3lqg8efT_L",
+      "final_url": "https://drive.usercontent.google.com/download?id=1Lp--fJJpUqlbO1s9dtH2By3lqg8efT_L&export=download",
+      "content_type": "application/octet-stream",
+      "content_disposition": "attachment; filename=\"Nature 80.json\"",
+      "size_bytes": 4087,
+      "sha256": "b5a7f0e1e95a75abf37894a4be3ca2133ab7d153c0cfa5fccbf56c25faece078",
+      "magic_hex": "7b0d0a20202020226e616d65223a2022"
+    },
+    {
+      "source_url": "https://drive.usercontent.google.com/download?id=1fkALu585IRCMctK49KhwwV5XQi0QDBAJ&export=download&confirm=t&uuid=ecb14e33-b094-47e8-8e79-98c9fa1a7d77",
+      "final_url": "https://drive.usercontent.google.com/download?id=1fkALu585IRCMctK49KhwwV5XQi0QDBAJ&export=download&confirm=t&uuid=ecb14e33-b094-47e8-8e79-98c9fa1a7d77",
+      "content_type": "application/octet-stream",
+      "path": "evidence/vendor/IQUNIX_Software_20231129.exe.data",
+      "size_bytes": 41698824,
+      "sha256": "2788adf50a1467f04401f90fa5418804e616b1dae9cabc4eb2e6574d6310eee9",
+      "magic_hex": "4d5a90000300000004000000ffff0000"
+    },
+    {
+      "path": "evidence/vendor/IQUNIX_20260106.exe.data",
+      "derived_from": "evidence/vendor/IQUNIX_20260106.zip#IQUNIX.exe",
+      "size_bytes": 26749887,
+      "sha256": "365b70a346790b8046ad63d1729872d3571c86792f0671d32a5ad27ecf4b2ecc"
+    },
+    {
+      "path": "evidence/vendor/teardown-nrf52833.jpeg",
+      "source_url": "https://q8.itc.cn/images01/20240531/c5ce3007c9884793961603b663fc22d6.jpeg",
+      "article_url": "https://www.sohu.com/a/782784271_120120774",
+      "board_qualification": "Article calls reviewed board Nature80 Aura; applicability to Original unverified",
+      "content_type": "image/jpeg",
+      "size_bytes": 289362,
+      "sha256": "6a7ce64d96f495a54f20af4fb4ac856e36a893b16c8c591aa7873337849e0391"
+    },
+    {
+      "path": "evidence/vendor/teardown-pcb.jpeg",
+      "source_url": "https://q0.itc.cn/images01/20240531/c2433167b21d40cfb2f9dea5873b480a.jpeg",
+      "article_url": "https://www.sohu.com/a/782784271_120120774",
+      "board_qualification": "Article calls reviewed board Nature80 Aura; applicability to Original unverified",
+      "content_type": "image/jpeg",
+      "size_bytes": 208699,
+      "sha256": "4d6b6f36685454d662aee51d48fb24b189e815ccc260c4ce08fe4ac2da6fd1b9"
+    },
+    {
+      "path": "evidence\\vendor\\qmk-keyboards.json",
+      "source_url": "https://api.qmk.fm/v1/keyboards",
+      "final_url": "https://api.qmk.fm/v1/keyboards",
+      "content_type": "application/json",
+      "content_disposition": null,
+      "size_bytes": 78038,
+      "sha256": "961bf4389d9fadeb377f1b5962b85893ced592a6b0a77ca3aa3253136c97d15f",
+      "magic_hex": "5b22305f73697874792f62617365222c"
+    },
+    {
+      "path": "evidence\\vendor\\aura-guide.html",
+      "source_url": "https://iqunix.com/blogs/news/nature-80-aura-user-guide",
+      "final_url": "https://iqunix.com/blogs/news/nature-80-aura-user-guide",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 602975,
+      "sha256": "9eb4a48786f0eccd75866c3773ac5dd54fb1eec113f729d96956c850fd53a957",
+      "magic_hex": "3c21646f63747970652068746d6c3e3c"
+    },
+    {
+      "path": "evidence\\vendor\\qmk-rawhid.html",
+      "source_url": "https://docs.qmk.fm/features/rawhid",
+      "final_url": "https://docs.qmk.fm/features/rawhid",
+      "content_type": "text/html; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 127393,
+      "sha256": "bc0f7cf313681aca1e54c8fdde001570eb09513ed95b106a6c05f8625ff3fe5a",
+      "magic_hex": "3c21444f43545950452068746d6c3e0a"
+    },
+    {
+      "path": "evidence\\vendor\\neo80-comparison.md",
+      "source_url": "https://raw.githubusercontent.com/C0FFEEC0DE/qmk_firmware_neo_ergo/wireless/keyboards/neo/neo80_trimode/readme.md",
+      "final_url": "https://raw.githubusercontent.com/C0FFEEC0DE/qmk_firmware_neo_ergo/wireless/keyboards/neo/neo80_trimode/readme.md",
+      "content_type": "text/plain; charset=utf-8",
+      "content_disposition": null,
+      "size_bytes": 1995,
+      "sha256": "75f8b3196b53f31dd9cc5c4272873b9fc48da4ee4b60ebbcce008cbecd6010be",
+      "magic_hex": "23204e656f3830205472692d6d6f6465"
+    }
+  ],
+  "static_analysis": [
+    {
+      "label": "20260106",
+      "installer_path": "evidence\\vendor\\IQUNIX_20260106.exe.data",
+      "embedded_7z_offset": 470612,
+      "embedded_7z_size": 25019596,
+      "embedded_7z_sha256": "63d6489d0bb155e4178da1637ecd2d9f5fb4fc22ec07696ad1c4f52acfab0884",
+      "separate_named_firmware_members": [],
+      "archive_member_count_including_directories": 14891,
+      "regular_file_count": 14792,
+      "archive_member_inventory": "manifest-full.json#static_analysis[label=20260106].archive_members",
+      "extracted_file_count": 63,
+      "installer_pe": {
+        "machine": "0x14c",
+        "markers": [
+          "Nullsoft"
+        ],
+        "resource_types": [
+          "RT_ICON",
+          "RT_DIALOG",
+          "RT_GROUP_ICON",
+          "RT_VERSION",
+          "RT_MANIFEST"
+        ],
+        "debug_pdb_paths": []
+      },
+      "main_application": {
+        "path": "evidence\\vendor\\unpacked-20260106\\IQUNIX.exe.data",
+        "size_bytes": 3408384,
+        "sha256": "11f84d6a12fc4717c299374006d8930ace3b93916d5b58d653c09c9ed52f5cae",
+        "pe": {
+          "machine": "0x14c",
+          "resource_types": [
+            "RT_ICON",
+            "RT_MENU",
+            "RT_DIALOG",
+            "RT_STRING",
+            "RT_ACCELERATOR",
+            "RT_GROUP_ICON",
+            "RT_MANIFEST"
+          ],
+          "debug_pdb_paths": [
+            "G:\\LYH\\银色风暴\\Code\\Output\\NeoUsb.pdb"
+          ],
+          "version_info": [],
+          "selected_imports": [
+            {
+              "dll": "HID.DLL",
+              "symbols": [
+                "HidD_SetOutputReport",
+                "HidD_GetHidGuid",
+                "HidD_GetPreparsedData",
+                "HidD_GetAttributes",
+                "HidP_GetCaps",
+                "HidP_GetSpecificButtonCaps",
+                "HidP_GetSpecificValueCaps",
+                "HidP_MaxUsageListLength",
+                "HidP_GetUsages",
+                "HidP_GetUsageValue",
+                "HidP_GetScaledUsageValue"
+              ]
+            }
+          ]
+        },
+        "important_strings": [
+          {
+            "encoding": "ascii",
+            "offset": 2810368,
+            "text": "NATURE80"
+          },
+          {
+            "encoding": "ascii",
+            "offset": 3005958,
+            "text": "HidD_SetOutputReport"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2736788,
+            "text": "http://acrox.eevision.com/api/"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2769580,
+            "text": "firmware_update_btn"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2772936,
+            "text": "ARGB_SEN80"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2773024,
+            "text": "NATURE80"
+          }
+        ]
+      },
+      "xml_evidence": [
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\lan_cn.xml",
+          "line": 417,
+          "text": "<Text id=\"UpdateTiShiText\"\t\t\t\t\t\t\t\tvalue=\"即将进行更新，请检查您的硬件装置是否为有线状态，若硬件装置在无线状态，请接上电脑，以避免升级出错；更新时，请勿关闭更新界面或退出软件，请勿关闭电脑。\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\lan_cn.xml",
+          "line": 592,
+          "text": "<Text id=\"setwnd_firmware_update_text\"\t\t \t\t\t\t\tvalue=\"硬件版本\" />"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\lan_en.xml",
+          "line": 406,
+          "text": "<Text id=\"UpdateTiShiText\"\t\t\t\t\t\t\t\tvalue=\"Please check whether your hardware device is wired. If the hardware device is wireless, please connect to the computer to avoid upgrade errors.When updating, do not close the update interface or exit the software, do not close the computer。\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\lan_en.xml",
+          "line": 554,
+          "text": "<Text id=\"setwnd_firmware_update_text\"\t\t \t\t\t\t\tvalue=\"Firmware version\" />"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\SetWndUI.xml",
+          "line": 18,
+          "text": "<Label  valign=\"center\" text=\"setwnd_firmware_update_text\" textcolor=\"#FFa9b1c5\" font=\"2\" width=\"1205\" height=\"30\"  resourcetext=\"true\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20260106\\Skin\\SetWndUI.xml",
+          "line": 19,
+          "text": "<Button name=\"firmware_update_btn\" width=\"169\" height=\"33\" font=\"12\" text=\"setwnd_detection_update_text\" textcolor=\"#FFFFFFFF\" resourcetext=\"true\" padding=\"15,12,0,0\" textpadding=\"3,0,0,0\""
+        }
+      ]
+    },
+    {
+      "label": "20231129",
+      "installer_path": "evidence\\vendor\\IQUNIX_Software_20231129.exe.data",
+      "embedded_7z_offset": 470611,
+      "embedded_7z_size": 39956497,
+      "embedded_7z_sha256": "b9a8558dbc7082162080d491535a8461f4eea57950d52b469b7942a92eb3a09e",
+      "separate_named_firmware_members": [],
+      "archive_member_count_including_directories": 15263,
+      "regular_file_count": 15146,
+      "archive_member_inventory": "manifest-full.json#static_analysis[label=20231129].archive_members",
+      "extracted_file_count": 63,
+      "installer_pe": {
+        "machine": "0x14c",
+        "markers": [
+          "Nullsoft"
+        ],
+        "resource_types": [
+          "RT_ICON",
+          "RT_DIALOG",
+          "RT_GROUP_ICON",
+          "RT_VERSION",
+          "RT_MANIFEST"
+        ],
+        "debug_pdb_paths": []
+      },
+      "main_application": {
+        "path": "evidence\\vendor\\unpacked-20231129\\IQUNIX.exe.data",
+        "size_bytes": 3406504,
+        "sha256": "984b59225917e4d8ad6556607069d45eae2a941200342e3c5f2aca8ac3be5f5c",
+        "pe": {
+          "machine": "0x14c",
+          "resource_types": [
+            "RT_ICON",
+            "RT_MENU",
+            "RT_DIALOG",
+            "RT_STRING",
+            "RT_ACCELERATOR",
+            "RT_GROUP_ICON",
+            "RT_MANIFEST"
+          ],
+          "debug_pdb_paths": [
+            "E:\\cjl\\银色风暴\\银色风暴new\\PC驱动测试版源程序_Y3_1A_010_B_银色风暴_IQUNIX-52833三模_中英文_52833+VS12L17A2+52820_V0108_20231019\\Code\\Output\\NeoUsb.pdb"
+          ],
+          "version_info": [],
+          "selected_imports": [
+            {
+              "dll": "HID.DLL",
+              "symbols": [
+                "HidD_SetOutputReport",
+                "HidD_GetHidGuid",
+                "HidD_GetPreparsedData",
+                "HidD_GetAttributes",
+                "HidP_GetCaps",
+                "HidP_GetSpecificButtonCaps",
+                "HidP_GetSpecificValueCaps",
+                "HidP_MaxUsageListLength",
+                "HidP_GetUsages",
+                "HidP_GetUsageValue",
+                "HidP_GetScaledUsageValue"
+              ]
+            }
+          ]
+        },
+        "important_strings": [
+          {
+            "encoding": "ascii",
+            "offset": 2797944,
+            "text": "NATURE80"
+          },
+          {
+            "encoding": "ascii",
+            "offset": 2888435,
+            "text": "_IQUNIX-52833"
+          },
+          {
+            "encoding": "ascii",
+            "offset": 2992774,
+            "text": "HidD_SetOutputReport"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2724496,
+            "text": "http://acrox.eevision.com/api/"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2757288,
+            "text": "firmware_update_btn"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2760568,
+            "text": "ARGB_SEN80"
+          },
+          {
+            "encoding": "utf16le",
+            "offset": 2760656,
+            "text": "NATURE80"
+          }
+        ]
+      },
+      "xml_evidence": [
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\lan_cn.xml",
+          "line": 417,
+          "text": "<Text id=\"UpdateTiShiText\"\t\t\t\t\t\t\t\tvalue=\"即将进行更新，请检查您的硬件装置是否为有线状态，若硬件装置在无线状态，请接上电脑，以避免升级出错；更新时，请勿关闭更新界面或退出软件，请勿关闭电脑。\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\lan_cn.xml",
+          "line": 590,
+          "text": "<Text id=\"setwnd_firmware_update_text\"\t\t \t\t\t\t\tvalue=\"硬件版本\" />"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\lan_en.xml",
+          "line": 406,
+          "text": "<Text id=\"UpdateTiShiText\"\t\t\t\t\t\t\t\tvalue=\"Please check whether your hardware device is wired. If the hardware device is wireless, please connect to the computer to avoid upgrade errors.When updating, do not close the update interface or exit the software, do not close the computer。\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\lan_en.xml",
+          "line": 551,
+          "text": "<Text id=\"setwnd_firmware_update_text\"\t\t \t\t\t\t\tvalue=\"Firmware version\" />"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\SetWndUI.xml",
+          "line": 18,
+          "text": "<Label  valign=\"center\" text=\"setwnd_firmware_update_text\" textcolor=\"#FFa9b1c5\" font=\"2\" width=\"1205\" height=\"30\"  resourcetext=\"true\"/>"
+        },
+        {
+          "path": "evidence\\vendor\\unpacked-20231129\\Skin\\SetWndUI.xml",
+          "line": 19,
+          "text": "<Button name=\"firmware_update_btn\" width=\"169\" height=\"33\" font=\"12\" text=\"setwnd_detection_update_text\" textcolor=\"#FFFFFFFF\" resourcetext=\"true\" padding=\"15,12,0,0\" textpadding=\"3,0,0,0\""
+        }
+      ]
+    }
+  ],
+  "verification_summary": {
+    "artifact_hash_checks": 15,
+    "extracted_file_hash_checks": 126,
+    "all_recorded_checks_passed": true
+  }
+}

@@ -1,0 +1,22 @@
+mainmenu "Experimental independent development board"
+source "Kconfig.zephyr"
+config NK_ENABLE_DEV_HARDWARE
+    bool "Enable experimental dev-board radio, buttons and storage"
+    default n
+    help
+      Default firmware returns without starting any application peripherals.
+      Use only on a separately approved nRF52840 DK, never a Nature80.
+config NK_ENABLE_USB_TYPING
+    bool "Enable real USB HID reports on development board"
+    depends on NK_ENABLE_DEV_HARDWARE
+    default n
+config NK_USB_IDENTITY_ASSIGNED
+    bool "VID/PID are assigned or explicitly authorized for this development board"
+    depends on NK_ENABLE_USB_TYPING
+    default n
+config NK_USB_ASSIGNED_VID
+    hex "Your authorized USB vendor ID"
+    default 0
+config NK_USB_ASSIGNED_PID
+    hex "Your assigned development product ID"
+    default 0

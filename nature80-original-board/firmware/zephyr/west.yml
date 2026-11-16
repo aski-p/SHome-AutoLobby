@@ -1,0 +1,9 @@
+manifest:
+  version: "0.12"
+  projects:
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: v3.7.0
+      import: true
+  self:
+    path: nature80-dev-firmware

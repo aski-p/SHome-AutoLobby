@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-11-16T14:28:19.187791+00:00",
+  "host": "thinkstationpgx-11d3",
+  "scope": "sysfs cached descriptors only; no device node open or USB/HID writes",
+  "usb": [
+    {
+      "path": "/sys/bus/usb/devices/5-1",
+      "idVendor": "c815",
+      "idProduct": "0001",
+      "product": "IQUNIX N80 Mechanical Keyboard",
+      "manufacturer": "MM",
+      "bcdDevice": "0100",
+      "version": "2.00",
+      "bNumInterfaces": "3",
+      "busnum": "5",
+      "devnum": "4",
+      "descriptors_hex": "120100020000004015c8010000010102000109025b00030100a0fa09040000010301010009211101000122440007058103080001090401000203000000092111010001222200070582032000010705020320000109040200010300000009211101000122b60007058303200001"
+    }
+  ],
+  "hid": [
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0009",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.2/0003:C815:0001.0009",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input2\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "05010902a10185020901a100050919012908150025019508750181020501093009311581257f95027508810609381581257f950175088106050c0a38021581257f950175088106c0c005010980a101850319012ab700150126b700950175108100c0050c0901a101850419012aa002150126a002950175108100c005010906a1018506050719e029e7150025019508750181020507190029ef1500250195f075018102050819012905950575019102950175039101c0",
+      "hidraw_sysfs": [
+        "/sys/bus/hid/devices/0003:C815:0001.0009/hidraw/hidraw5"
+      ]
+    },
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0007",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.0/0003:C815:0001.0007",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input0\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "05010906a101050719e029e7150025019508750181029501750881010507190029ff150026ff0095067508810005081901290515002501950575019102950175039101c0",
+      "hidraw_sysfs": [
+        "/sys/bus/hid/devices/0003:C815:0001.0007/hidraw/hidraw3"
+      ]
+    },
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0008",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.1/0003:C815:0001.0008",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input1\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "0660ff0961a1010962150026ff009520750881020963150026ff00952075089102c0",
+      "hidraw_sysfs": [
+        "/sys/bus/hid/devices/0003:C815:0001.0008/hidraw/hidraw4"
+      ]
+    }
+  ],
+  "tools": {
+    "cc": "/usr/bin/cc",
+    "cmake": "/usr/bin/cmake",
+    "python3": "/usr/bin/python3",
+    "west": null,
+    "arm-none-eabi-gcc": null
+  }
+}

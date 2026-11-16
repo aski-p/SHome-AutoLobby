@@ -1,0 +1,117 @@
+{
+  "timestamp": "2026-11-16T14:34:33.544550+00:00",
+  "host": "thinkstationpgx-11d3",
+  "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+  "scope": "host-only C policy/engine tests; no USB/BLE device access or provider calls",
+  "checks": [
+    {
+      "name": "strict-compile",
+      "command": [
+        "cc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-Ifirmware/include",
+        "-Ifirmware/nature80",
+        "firmware/nature80/n80_hid_policy.c",
+        "firmware/nature80/test_hid_policy.c",
+        "firmware/src/nk_engine.c",
+        "firmware/src/nk_sha256.c",
+        "-o",
+        "/tmp/n80-astra-host-teje_uf6/policy"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "strict-run",
+      "command": [
+        "/tmp/n80-astra-host-teje_uf6/policy"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: physical precedence, modifier preservation, STOP, no auto-resume, 97 engine characters\nHost sizeof(nk_engine)=16808; sizeof(n80_hid_policy)=17 (not target ABI)\n",
+      "stderr": ""
+    },
+    {
+      "name": "sanitizer-compile",
+      "command": [
+        "cc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-Ifirmware/include",
+        "-Ifirmware/nature80",
+        "firmware/nature80/n80_hid_policy.c",
+        "firmware/nature80/test_hid_policy.c",
+        "firmware/src/nk_engine.c",
+        "firmware/src/nk_sha256.c",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-o",
+        "/tmp/n80-astra-host-teje_uf6/policy-asan"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "sanitizer-run",
+      "command": [
+        "/tmp/n80-astra-host-teje_uf6/policy-asan"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: physical precedence, modifier preservation, STOP, no auto-resume, 97 engine characters\nHost sizeof(nk_engine)=16808; sizeof(n80_hid_policy)=17 (not target ABI)\n",
+      "stderr": ""
+    },
+    {
+      "name": "cmake-configure",
+      "command": [
+        "cmake",
+        "-S",
+        "firmware",
+        "-B",
+        "/tmp/n80-astra-host-teje_uf6/cmake-build"
+      ],
+      "returncode": 0,
+      "stdout": "-- The C compiler identification is GNU 13.3.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: /tmp/n80-astra-host-teje_uf6/cmake-build\n",
+      "stderr": ""
+    },
+    {
+      "name": "cmake-build",
+      "command": [
+        "cmake",
+        "--build",
+        "/tmp/n80-astra-host-teje_uf6/cmake-build"
+      ],
+      "returncode": 0,
+      "stdout": "[ 11%] Building C object CMakeFiles/nk_engine.dir/src/nk_engine.c.o\n[ 22%] Building C object CMakeFiles/nk_engine.dir/src/nk_sha256.c.o\n[ 33%] Linking C static library libnk_engine.a\n[ 33%] Built target nk_engine\n[ 44%] Building C object CMakeFiles/test_engine.dir/tests/test_engine.c.o\n[ 55%] Linking C executable test_engine\n[ 55%] Built target test_engine\n[ 66%] Building C object CMakeFiles/n80_hid_policy.dir/nature80/n80_hid_policy.c.o\n[ 77%] Linking C static library libn80_hid_policy.a\n[ 77%] Built target n80_hid_policy\n[ 88%] Building C object CMakeFiles/test_nature80_policy.dir/nature80/test_hid_policy.c.o\n[100%] Linking C executable test_nature80_policy\n[100%] Built target test_nature80_policy\n",
+      "stderr": ""
+    },
+    {
+      "name": "ctest",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "/tmp/n80-astra-host-teje_uf6/cmake-build",
+        "--output-on-failure"
+      ],
+      "returncode": 0,
+      "stdout": "Internal ctest changing into directory: /tmp/n80-astra-host-teje_uf6/cmake-build\nTest project /tmp/n80-astra-host-teje_uf6/cmake-build\n    Start 1: safety_protocol\n1/2 Test #1: safety_protocol ..................   Passed    0.00 sec\n    Start 2: nature80_physical_ai_policy\n2/2 Test #2: nature80_physical_ai_policy ......   Passed    0.00 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.01 sec\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "firmware/nature80/README.md": "873c4192b27efa30a879e60206e730e4f5188df075768bd3ab83228d3c3a6f6a",
+    "firmware/nature80/n80_hid_policy.c": "9dcbb637826548475d0c31004a0cd9f53a0b27182649439867f6cb33e437dcff",
+    "firmware/nature80/n80_hid_policy.h": "8acd8455d28a731d60cb373452db0ac0372247b52078aac62385b92cb7e27b1f",
+    "firmware/nature80/test_hid_policy.c": "bb4239290096571c476fb8291a881055dbd648696375810ba88b1e7592dec05b"
+  },
+  "all_checks_passed": true,
+  "Nature80_hardware_execution": "NOT RUN"
+}

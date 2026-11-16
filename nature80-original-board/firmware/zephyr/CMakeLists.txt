@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20.5)
+find_package(Zephyr 3.7.0 EXACT REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(nature80_dev_board C)
+target_include_directories(app PRIVATE ../include)
+target_sources(app PRIVATE src/main.c ../src/nk_engine.c ../src/nk_sha256.c)

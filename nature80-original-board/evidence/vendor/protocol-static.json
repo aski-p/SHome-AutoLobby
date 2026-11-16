@@ -1,0 +1,6124 @@
+[
+  {
+    "label": "20231129",
+    "debug_pdb_paths": [
+      "E:\\cjl\\银色风暴\\银色风暴new\\PC驱动测试版源程序_Y3_1A_010_B_银色风暴_IQUNIX-52833三模_中英文_52833+VS12L17A2+52820_V0108_20231019\\Code\\Output\\NeoUsb.pdb"
+    ],
+    "import_call_sites": [
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612202,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x49633d",
+            "mnemonic": "cwde",
+            "operands": ""
+          },
+          {
+            "va": "0x49633e",
+            "mnemonic": "add",
+            "operands": "ecx, 1"
+          },
+          {
+            "va": "0x496341",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x68], ecx"
+          },
+          {
+            "va": "0x496344",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x68], 7"
+          },
+          {
+            "va": "0x496348",
+            "mnemonic": "jge",
+            "operands": "0x49635a"
+          },
+          {
+            "va": "0x49634a",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x68]"
+          },
+          {
+            "va": "0x49634d",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x68]"
+          },
+          {
+            "va": "0x496350",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x40]"
+          },
+          {
+            "va": "0x496354",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x496358",
+            "mnemonic": "jmp",
+            "operands": "0x49633b"
+          },
+          {
+            "va": "0x49635a",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x49635c",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x49635f",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x496360",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x496363",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x496369",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x49636a",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x496370",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x496372",
+            "mnemonic": "je",
+            "operands": "0x49637a"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612296,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x49639b",
+            "mnemonic": "xchg",
+            "operands": "esp, eax"
+          },
+          {
+            "va": "0x49639c",
+            "mnemonic": "add",
+            "operands": "ecx, 1"
+          },
+          {
+            "va": "0x49639f",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x6c], ecx"
+          },
+          {
+            "va": "0x4963a2",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x6c], 6"
+          },
+          {
+            "va": "0x4963a6",
+            "mnemonic": "jge",
+            "operands": "0x4963b8"
+          },
+          {
+            "va": "0x4963a8",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x6c]"
+          },
+          {
+            "va": "0x4963ab",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x6c]"
+          },
+          {
+            "va": "0x4963ae",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x39]"
+          },
+          {
+            "va": "0x4963b2",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x4963b6",
+            "mnemonic": "jmp",
+            "operands": "0x496399"
+          },
+          {
+            "va": "0x4963b8",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x4963ba",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x4963bd",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4963be",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x4963c1",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x4963c7",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4963c8",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x4963ce",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4963d0",
+            "mnemonic": "je",
+            "operands": "0x4963d8"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612403,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496406",
+            "mnemonic": "nop",
+            "operands": ""
+          },
+          {
+            "va": "0x496407",
+            "mnemonic": "add",
+            "operands": "edx, 1"
+          },
+          {
+            "va": "0x49640a",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x70], edx"
+          },
+          {
+            "va": "0x49640d",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x70], 7"
+          },
+          {
+            "va": "0x496411",
+            "mnemonic": "jge",
+            "operands": "0x496423"
+          },
+          {
+            "va": "0x496413",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x70]"
+          },
+          {
+            "va": "0x496416",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x70]"
+          },
+          {
+            "va": "0x496419",
+            "mnemonic": "mov",
+            "operands": "dl, byte ptr [ebp + ecx - 0x40]"
+          },
+          {
+            "va": "0x49641d",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + eax - 0xc], dl"
+          },
+          {
+            "va": "0x496421",
+            "mnemonic": "jmp",
+            "operands": "0x496404"
+          },
+          {
+            "va": "0x496423",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x496425",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x10]"
+          },
+          {
+            "va": "0x496428",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x496429",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x49642c",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ecx + 0x8bc]"
+          },
+          {
+            "va": "0x496432",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x496433",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x496439",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x49643b",
+            "mnemonic": "je",
+            "operands": "0x496443"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612497,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496464",
+            "mnemonic": "mov",
+            "operands": "word ptr [ebx + 0x558901c2], es"
+          },
+          {
+            "va": "0x49646a",
+            "mnemonic": "mov",
+            "operands": "word ptr [ebx + 0x7d068c7d], es"
+          },
+          {
+            "va": "0x496470",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x4d8b8c45], cl"
+          },
+          {
+            "va": "0x496476",
+            "mnemonic": "mov",
+            "operands": "word ptr [edx - 0x7738f2ac], cs"
+          },
+          {
+            "va": "0x49647c",
+            "mnemonic": "push",
+            "operands": "esp"
+          },
+          {
+            "va": "0x49647d",
+            "mnemonic": "add",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x496482",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74af0fbb], ecx"
+          },
+          {
+            "va": "0x496488",
+            "mnemonic": "dec",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x496489",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc918b"
+          },
+          {
+            "va": "0x49648e",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x496490",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x496491",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x496497",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x496499",
+            "mnemonic": "je",
+            "operands": "0x4964a1"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612604,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4964cf",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebx + 0x458901c0], al"
+          },
+          {
+            "va": "0x4964d5",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebx + 0x7d07887d], al"
+          },
+          {
+            "va": "0x4964db",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x558b884d], cl"
+          },
+          {
+            "va": "0x4964e1",
+            "mnemonic": "mov",
+            "operands": "byte ptr [edx - 0x772feabc], cl"
+          },
+          {
+            "va": "0x4964e7",
+            "mnemonic": "inc",
+            "operands": "esp"
+          },
+          {
+            "va": "0x4964e8",
+            "mnemonic": "or",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x4964ed",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74ae0fb3], ecx"
+          },
+          {
+            "va": "0x4964f3",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4964f4",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc828b"
+          },
+          {
+            "va": "0x4964f9",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4964fb",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4964fc",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x496502",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x496504",
+            "mnemonic": "je",
+            "operands": "0x49650c"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612698,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x49652d",
+            "mnemonic": "test",
+            "operands": "byte ptr [ebx + 0x458901c0], al"
+          },
+          {
+            "va": "0x496533",
+            "mnemonic": "test",
+            "operands": "byte ptr [ebx + 0x7d06847d], al"
+          },
+          {
+            "va": "0x496539",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x558b844d], cl"
+          },
+          {
+            "va": "0x49653f",
+            "mnemonic": "test",
+            "operands": "byte ptr [edx - 0x7728eabc], cl"
+          },
+          {
+            "va": "0x496545",
+            "mnemonic": "inc",
+            "operands": "esp"
+          },
+          {
+            "va": "0x496546",
+            "mnemonic": "or",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x49654b",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74ae0fb3], ecx"
+          },
+          {
+            "va": "0x496551",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x496552",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc828b"
+          },
+          {
+            "va": "0x496557",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x496559",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x49655a",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x496560",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x496562",
+            "mnemonic": "je",
+            "operands": "0x49656a"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612805,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496598",
+            "mnemonic": "add",
+            "operands": "byte ptr [ebx + 0x4d8901c1], 0x80"
+          },
+          {
+            "va": "0x49659f",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x80], 7"
+          },
+          {
+            "va": "0x4965a3",
+            "mnemonic": "jge",
+            "operands": "0x4965b5"
+          },
+          {
+            "va": "0x4965a5",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x80]"
+          },
+          {
+            "va": "0x4965a8",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x80]"
+          },
+          {
+            "va": "0x4965ab",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x30]"
+          },
+          {
+            "va": "0x4965af",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x4965b3",
+            "mnemonic": "jmp",
+            "operands": "0x496596"
+          },
+          {
+            "va": "0x4965b5",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x4965b7",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x4965ba",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4965bb",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x4965be",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x4965c4",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4965c5",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653960]"
+          },
+          {
+            "va": "0x4965cb",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4965cd",
+            "mnemonic": "je",
+            "operands": "0x4965d5"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 612917,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496608",
+            "mnemonic": "jl",
+            "operands": "0x496609"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 613042,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496685",
+            "mnemonic": "js",
+            "operands": "0x496686"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 613154,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4966f5",
+            "mnemonic": "je",
+            "operands": "0x4966f6"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 613279,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x496772",
+            "mnemonic": "jo",
+            "operands": "0x496773"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 613391,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4967e2",
+            "mnemonic": "insb",
+            "operands": "byte ptr es:[edi], dx"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 846274,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4cf595",
+            "mnemonic": "rol",
+            "operands": "byte ptr [edx], 0"
+          },
+          {
+            "va": "0x4cf598",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx - 0x793807bb], cl"
+          },
+          {
+            "va": "0x4cf59e",
+            "mnemonic": "int3",
+            "operands": ""
+          },
+          {
+            "va": "0x4cf59f",
+            "mnemonic": "add",
+            "operands": "al, byte ptr [eax]"
+          },
+          {
+            "va": "0x4cf5a1",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx], al"
+          },
+          {
+            "va": "0x4cf5a3",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4cf5a5",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx + 0x110ff045], cl"
+          },
+          {
+            "va": "0x4cf5ab",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4cf5ac",
+            "mnemonic": "loopne",
+            "operands": "0x4cf533"
+          },
+          {
+            "va": "0x4cf5ae",
+            "mnemonic": "push",
+            "operands": "dword ptr [edx + eax - 0x77]"
+          },
+          {
+            "va": "0x4cf5b2",
+            "mnemonic": "pop",
+            "operands": "ds"
+          },
+          {
+            "va": "0x4cf5b3",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x4cf5b6",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf5b7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4cf5b9",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4cf5bc",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4cf5bf",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 0x1c]"
+          },
+          {
+            "va": "0x4cf5c2",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x4cf5c8",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4cf5ca",
+            "mnemonic": "jne",
+            "operands": "0x4cf5d9"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 970088,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ed93b",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653bac]"
+          },
+          {
+            "va": "0x4ed941",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ed942",
+            "mnemonic": "call",
+            "operands": "0x4f4c3d"
+          },
+          {
+            "va": "0x4ed947",
+            "mnemonic": "pop",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4ed948",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4ed949",
+            "mnemonic": "ret",
+            "operands": "0x10"
+          },
+          {
+            "va": "0x4ed94c",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4ed94d",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x4ed94f",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4ed950",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4ed951",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ed954",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x4ed955",
+            "mnemonic": "mov",
+            "operands": "edi, ecx"
+          },
+          {
+            "va": "0x4ed957",
+            "mnemonic": "test",
+            "operands": "esi, esi"
+          },
+          {
+            "va": "0x4ed959",
+            "mnemonic": "je",
+            "operands": "0x4ed986"
+          },
+          {
+            "va": "0x4ed95b",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4ed95d",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x4ed960",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ed961",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4ed962",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ed965",
+            "mnemonic": "push",
+            "operands": "dword ptr [edi + 4]"
+          },
+          {
+            "va": "0x4ed968",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x4ed96e",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4ed970",
+            "mnemonic": "jne",
+            "operands": "0x4ed981"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2272245,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62b7c8",
+            "mnemonic": "push",
+            "operands": "5"
+          },
+          {
+            "va": "0x62b7ca",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62b7cb",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x62b7cd",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62b7d0",
+            "mnemonic": "inc",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62b7d1",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62b7d2",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62b7d3",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x38]"
+          },
+          {
+            "va": "0x62b7d6",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b88]"
+          },
+          {
+            "va": "0x62b7dc",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x34], eax"
+          },
+          {
+            "va": "0x62b7df",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62b7e1",
+            "mnemonic": "je",
+            "operands": "0x62b878"
+          },
+          {
+            "va": "0x62b7e7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62b7e9",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x20]"
+          },
+          {
+            "va": "0x62b7ec",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62b7ed",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62b7ee",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x14]"
+          },
+          {
+            "va": "0x62b7f1",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62b7f2",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x28]"
+          },
+          {
+            "va": "0x62b7f5",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x62b7fb",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62b7fd",
+            "mnemonic": "je",
+            "operands": "0x62b870"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2272302,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62b801",
+            "mnemonic": "or",
+            "operands": "byte ptr [ebx], ch"
+          },
+          {
+            "va": "0x62b803",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x62b804",
+            "mnemonic": "rol",
+            "operands": "byte ptr [ebx], 1"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2272777,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62b9dc",
+            "mnemonic": "pop",
+            "operands": "es"
+          },
+          {
+            "va": "0x62b9dd",
+            "mnemonic": "or",
+            "operands": "eax, 0x8d078847"
+          },
+          {
+            "va": "0x62b9e2",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x62b9e3",
+            "mnemonic": "sti",
+            "operands": ""
+          },
+          {
+            "va": "0x62b9e4",
+            "mnemonic": "inc",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62b9e5",
+            "mnemonic": "cmp",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62b9e7",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62b9ed",
+            "mnemonic": "jb",
+            "operands": "0x62b9cd"
+          },
+          {
+            "va": "0x62b9ef",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62b9f5",
+            "mnemonic": "sub",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62b9f7",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x140c]"
+          },
+          {
+            "va": "0x62b9fd",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62b9ff",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62ba00",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62ba01",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62ba07",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62ba08",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62ba09",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x62ba0f",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62ba11",
+            "mnemonic": "je",
+            "operands": "0x62ba32"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2273015,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62baca",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 6]"
+          },
+          {
+            "va": "0x62bacd",
+            "mnemonic": "add",
+            "operands": "edi, 2"
+          },
+          {
+            "va": "0x62bad0",
+            "mnemonic": "cmp",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62bad2",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62bad8",
+            "mnemonic": "jb",
+            "operands": "0x62baab"
+          },
+          {
+            "va": "0x62bada",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62bae0",
+            "mnemonic": "sub",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62bae2",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x140c]"
+          },
+          {
+            "va": "0x62bae8",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62baea",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62baeb",
+            "mnemonic": "and",
+            "operands": "edi, 0xfffffffe"
+          },
+          {
+            "va": "0x62baee",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62baf4",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62baf5",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62baf6",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62baf7",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x62bafd",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62baff",
+            "mnemonic": "je",
+            "operands": "0x62bb20"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2273308,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62bbef",
+            "mnemonic": "adc",
+            "operands": "eax, 0x653b88"
+          },
+          {
+            "va": "0x62bbf4",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x62bbf7",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x1418], eax"
+          },
+          {
+            "va": "0x62bbfd",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62bbff",
+            "mnemonic": "je",
+            "operands": "0x62bc4d"
+          },
+          {
+            "va": "0x62bc01",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62bc03",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x1410]"
+          },
+          {
+            "va": "0x62bc09",
+            "mnemonic": "sub",
+            "operands": "eax, ebx"
+          },
+          {
+            "va": "0x62bc0b",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62bc0c",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62bc0d",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62bc13",
+            "mnemonic": "add",
+            "operands": "eax, ebx"
+          },
+          {
+            "va": "0x62bc15",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62bc16",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x1414]"
+          },
+          {
+            "va": "0x62bc1c",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b98]"
+          },
+          {
+            "va": "0x62bc22",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62bc24",
+            "mnemonic": "je",
+            "operands": "0x62bc4d"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2273989,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": []
+      },
+      {
+        "import": "ReadFile",
+        "offset": 543178,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x48559d",
+            "mnemonic": "rol",
+            "operands": "dword ptr [ecx], 0x51"
+          },
+          {
+            "va": "0x4855a0",
+            "mnemonic": "call",
+            "operands": "0x4ddaae"
+          },
+          {
+            "va": "0x4855a5",
+            "mnemonic": "add",
+            "operands": "esp, 4"
+          },
+          {
+            "va": "0x4855a8",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x18], eax"
+          },
+          {
+            "va": "0x4855ab",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x18]"
+          },
+          {
+            "va": "0x4855ae",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 4], edx"
+          },
+          {
+            "va": "0x4855b1",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x10], 0"
+          },
+          {
+            "va": "0x4855b8",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4855ba",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x10]"
+          },
+          {
+            "va": "0x4855bd",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4855be",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x4855c1",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4855c2",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 4]"
+          },
+          {
+            "va": "0x4855c5",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4855c6",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 8]"
+          },
+          {
+            "va": "0x4855c9",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4855ca",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x4855d0",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4855d2",
+            "mnemonic": "jne",
+            "operands": "0x4855f4"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 846082,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4cf4d5",
+            "mnemonic": "mov",
+            "operands": "esp, 0x89000002"
+          },
+          {
+            "va": "0x4cf4da",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4cf4db",
+            "mnemonic": "clc",
+            "operands": ""
+          },
+          {
+            "va": "0x4cf4dc",
+            "mnemonic": "mov",
+            "operands": "dword ptr [esi + 0x2c8], 1"
+          },
+          {
+            "va": "0x4cf4e6",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x10], eax"
+          },
+          {
+            "va": "0x4cf4e9",
+            "mnemonic": "movups",
+            "operands": "xmmword ptr [ebp - 0x20], xmm0"
+          },
+          {
+            "va": "0x4cf4ed",
+            "mnemonic": "test",
+            "operands": "edi, edi"
+          },
+          {
+            "va": "0x4cf4ef",
+            "mnemonic": "je",
+            "operands": "0x4cf4f3"
+          },
+          {
+            "va": "0x4cf4f1",
+            "mnemonic": "mov",
+            "operands": "dword ptr [edi], ebx"
+          },
+          {
+            "va": "0x4cf4f3",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x4cf4f6",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf4f7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4cf4f9",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4cf4fc",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4cf4ff",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 0x1c]"
+          },
+          {
+            "va": "0x4cf502",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x4cf508",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4cf50a",
+            "mnemonic": "jne",
+            "operands": "0x4cf519"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 969670,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ed799",
+            "mnemonic": "int",
+            "operands": "0x5b"
+          },
+          {
+            "va": "0x4ed79b",
+            "mnemonic": "call",
+            "operands": "0x60ddc1"
+          },
+          {
+            "va": "0x4ed7a0",
+            "mnemonic": "mov",
+            "operands": "esp, ebp"
+          },
+          {
+            "va": "0x4ed7a2",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4ed7a3",
+            "mnemonic": "ret",
+            "operands": "0xc"
+          },
+          {
+            "va": "0x4ed7a6",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4ed7a7",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x4ed7a9",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4ed7aa",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp + 0xc], 0"
+          },
+          {
+            "va": "0x4ed7ae",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4ed7af",
+            "mnemonic": "mov",
+            "operands": "esi, ecx"
+          },
+          {
+            "va": "0x4ed7b1",
+            "mnemonic": "jne",
+            "operands": "0x4ed7b7"
+          },
+          {
+            "va": "0x4ed7b3",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4ed7b5",
+            "mnemonic": "jmp",
+            "operands": "0x4ed7e2"
+          },
+          {
+            "va": "0x4ed7b7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4ed7b9",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x4ed7bc",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ed7bd",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ed7c0",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ed7c3",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 4]"
+          },
+          {
+            "va": "0x4ed7c6",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x4ed7cc",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4ed7ce",
+            "mnemonic": "jne",
+            "operands": "0x4ed7df"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2222128,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x61f403",
+            "mnemonic": "cmp",
+            "operands": "edx, dword ptr [ecx + edi + 0x20]"
+          },
+          {
+            "va": "0x61f407",
+            "mnemonic": "jne",
+            "operands": "0x61f4ee"
+          },
+          {
+            "va": "0x61f40d",
+            "mnemonic": "cmp",
+            "operands": "eax, dword ptr [ecx + edi + 0x24]"
+          },
+          {
+            "va": "0x61f411",
+            "mnemonic": "jne",
+            "operands": "0x61f4ee"
+          },
+          {
+            "va": "0x61f417",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x61f419",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1010]"
+          },
+          {
+            "va": "0x61f41f",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x61f420",
+            "mnemonic": "push",
+            "operands": "0x1000"
+          },
+          {
+            "va": "0x61f425",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1004]"
+          },
+          {
+            "va": "0x61f42b",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x61f42c",
+            "mnemonic": "push",
+            "operands": "dword ptr [ecx + edi + 0x18]"
+          },
+          {
+            "va": "0x61f430",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x61f436",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2276682,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62c91d",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x62c91e",
+            "mnemonic": "add",
+            "operands": "al, dh"
+          },
+          {
+            "va": "0x62c920",
+            "mnemonic": "push",
+            "operands": "es"
+          },
+          {
+            "va": "0x62c921",
+            "mnemonic": "or",
+            "operands": "al, byte ptr [ebx - 0x16b9fd40]"
+          },
+          {
+            "va": "0x62c927",
+            "mnemonic": "xchg",
+            "operands": "ebx, eax"
+          },
+          {
+            "va": "0x62c928",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62c92a",
+            "mnemonic": "add",
+            "operands": "dh, al"
+          },
+          {
+            "va": "0x62c92c",
+            "mnemonic": "push",
+            "operands": "es"
+          },
+          {
+            "va": "0x62c92d",
+            "mnemonic": "or",
+            "operands": "eax, 0xe9404346"
+          },
+          {
+            "va": "0x62c932",
+            "mnemonic": "mov",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62c934",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62c936",
+            "mnemonic": "inc",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x62c937",
+            "mnemonic": "inc",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62c938",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62c93a",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0xc], eax"
+          },
+          {
+            "va": "0x62c93d",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62c940",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62c941",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x62c943",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 1]"
+          },
+          {
+            "va": "0x62c946",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62c947",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x62c94a",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x62c950",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62c952",
+            "mnemonic": "je",
+            "operands": "0x62c9b1"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2277074,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62caa5",
+            "mnemonic": "add",
+            "operands": "byte ptr [edx + 0xd], ch"
+          },
+          {
+            "va": "0x62caa8",
+            "mnemonic": "pop",
+            "operands": "edx"
+          },
+          {
+            "va": "0x62caa9",
+            "mnemonic": "mov",
+            "operands": "word ptr [esi], dx"
+          },
+          {
+            "va": "0x62caac",
+            "mnemonic": "add",
+            "operands": "ebx, 2"
+          },
+          {
+            "va": "0x62caaf",
+            "mnemonic": "add",
+            "operands": "esi, 2"
+          },
+          {
+            "va": "0x62cab2",
+            "mnemonic": "add",
+            "operands": "eax, 2"
+          },
+          {
+            "va": "0x62cab5",
+            "mnemonic": "jmp",
+            "operands": "0x62cb76"
+          },
+          {
+            "va": "0x62caba",
+            "mnemonic": "add",
+            "operands": "eax, 2"
+          },
+          {
+            "va": "0x62cabd",
+            "mnemonic": "add",
+            "operands": "ebx, 2"
+          },
+          {
+            "va": "0x62cac0",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62cac2",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0xc], eax"
+          },
+          {
+            "va": "0x62cac5",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62cac8",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62cac9",
+            "mnemonic": "push",
+            "operands": "2"
+          },
+          {
+            "va": "0x62cacb",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x62cace",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62cacf",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x62cad2",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x62cad8",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2278798,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62d161",
+            "mnemonic": "call",
+            "operands": "0x629525"
+          },
+          {
+            "va": "0x62d166",
+            "mnemonic": "pop",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62d167",
+            "mnemonic": "mov",
+            "operands": "eax, edi"
+          },
+          {
+            "va": "0x62d169",
+            "mnemonic": "pop",
+            "operands": "esi"
+          },
+          {
+            "va": "0x62d16a",
+            "mnemonic": "jmp",
+            "operands": "0x62d245"
+          },
+          {
+            "va": "0x62d16f",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x20]"
+          },
+          {
+            "va": "0x62d172",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x62d175",
+            "mnemonic": "lea",
+            "operands": "edi, [edi + eax*2]"
+          },
+          {
+            "va": "0x62d178",
+            "mnemonic": "jmp",
+            "operands": "0x62d1a3"
+          },
+          {
+            "va": "0x62d17a",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp - 0x14], 0"
+          },
+          {
+            "va": "0x62d17e",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62d180",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x62d183",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62d184",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x62d187",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62d188",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 8]"
+          },
+          {
+            "va": "0x62d18b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x1c]"
+          },
+          {
+            "va": "0x62d18e",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b68]"
+          },
+          {
+            "va": "0x62d194",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62d196",
+            "mnemonic": "je",
+            "operands": "0x62d1f2"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 437647,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x46b962",
+            "mnemonic": "add",
+            "operands": "byte ptr [edx + 3], ch"
+          },
+          {
+            "va": "0x46b965",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x46b967",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x46b969",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x46b96b",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x13c]"
+          },
+          {
+            "va": "0x46b971",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x46b972",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x138]"
+          },
+          {
+            "va": "0x46b978",
+            "mnemonic": "add",
+            "operands": "ecx, 0x2324"
+          },
+          {
+            "va": "0x46b97e",
+            "mnemonic": "call",
+            "operands": "0x480ff0"
+          },
+          {
+            "va": "0x46b983",
+            "mnemonic": "add",
+            "operands": "eax, 0x18"
+          },
+          {
+            "va": "0x46b986",
+            "mnemonic": "mov",
+            "operands": "ecx, eax"
+          },
+          {
+            "va": "0x46b988",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653160]"
+          },
+          {
+            "va": "0x46b98e",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x46b98f",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 543092,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x485547",
+            "mnemonic": "dec",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x485548",
+            "mnemonic": "hlt",
+            "operands": ""
+          },
+          {
+            "va": "0x485549",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x48554c",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x48554d",
+            "mnemonic": "push",
+            "operands": "0x104"
+          },
+          {
+            "va": "0x485552",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x485555",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x485556",
+            "mnemonic": "call",
+            "operands": "0x622f7e"
+          },
+          {
+            "va": "0x48555b",
+            "mnemonic": "add",
+            "operands": "esp, 0xc"
+          },
+          {
+            "va": "0x48555e",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x485560",
+            "mnemonic": "push",
+            "operands": "0x80"
+          },
+          {
+            "va": "0x485565",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x485567",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x485569",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x48556b",
+            "mnemonic": "push",
+            "operands": "0x80000000"
+          },
+          {
+            "va": "0x485570",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x485573",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x485574",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x48557a",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 8], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 845792,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4cf3b3",
+            "mnemonic": "and",
+            "operands": "eax, 0x40000000"
+          },
+          {
+            "va": "0x4cf3b8",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf3b9",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4cf3bb",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x18], eax"
+          },
+          {
+            "va": "0x4cf3be",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x4cf3c0",
+            "mnemonic": "sete",
+            "operands": "al"
+          },
+          {
+            "va": "0x4cf3c3",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4cf3c5",
+            "mnemonic": "lea",
+            "operands": "eax, [eax*2 + 1]"
+          },
+          {
+            "va": "0x4cf3cc",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf3cd",
+            "mnemonic": "mov",
+            "operands": "eax, ecx"
+          },
+          {
+            "va": "0x4cf3cf",
+            "mnemonic": "or",
+            "operands": "eax, 0x40000000"
+          },
+          {
+            "va": "0x4cf3d4",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x10], 0"
+          },
+          {
+            "va": "0x4cf3d8",
+            "mnemonic": "cmove",
+            "operands": "eax, ecx"
+          },
+          {
+            "va": "0x4cf3db",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf3dc",
+            "mnemonic": "lea",
+            "operands": "eax, [esi + 0x20]"
+          },
+          {
+            "va": "0x4cf3df",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4cf3e0",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x4cf3e6",
+            "mnemonic": "mov",
+            "operands": "dword ptr [esi + 0x1c], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 968715,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ed3de",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x4ed3e1",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x4ed3e4",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ed3e7",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ed3ea",
+            "mnemonic": "call",
+            "operands": "0x60e60f"
+          },
+          {
+            "va": "0x4ed3ef",
+            "mnemonic": "call",
+            "operands": "edi"
+          },
+          {
+            "va": "0x4ed3f1",
+            "mnemonic": "jmp",
+            "operands": "0x4ed416"
+          },
+          {
+            "va": "0x4ed3f3",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 4], ebx"
+          },
+          {
+            "va": "0x4ed3f6",
+            "mnemonic": "je",
+            "operands": "0x4ed413"
+          },
+          {
+            "va": "0x4ed3f8",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x4ed3f9",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x1c]"
+          },
+          {
+            "va": "0x4ed3fc",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x18]"
+          },
+          {
+            "va": "0x4ed3ff",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x4ed402",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x4ed405",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ed408",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ed40b",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x4ed411",
+            "mnemonic": "jmp",
+            "operands": "0x4ed416"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 969566,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ed731",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4ed733",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], cl"
+          },
+          {
+            "va": "0x4ed735",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp - 0x214]"
+          },
+          {
+            "va": "0x4ed73b",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4ed73d",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ed73e",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4ed73f",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x10], 0"
+          },
+          {
+            "va": "0x4ed743",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x220]"
+          },
+          {
+            "va": "0x4ed749",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ed74a",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4ed74b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x210]"
+          },
+          {
+            "va": "0x4ed751",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x4ed752",
+            "mnemonic": "je",
+            "operands": "0x4ed75e"
+          },
+          {
+            "va": "0x4ed754",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [esi + 0x10]"
+          },
+          {
+            "va": "0x4ed757",
+            "mnemonic": "call",
+            "operands": "0x4ed3a0"
+          },
+          {
+            "va": "0x4ed75c",
+            "mnemonic": "jmp",
+            "operands": "0x4ed764"
+          },
+          {
+            "va": "0x4ed75e",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x4ed764",
+            "mnemonic": "cmp",
+            "operands": "eax, -1"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 1136390,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x5162d9",
+            "mnemonic": "call",
+            "operands": "0x623f9b"
+          },
+          {
+            "va": "0x5162de",
+            "mnemonic": "add",
+            "operands": "esp, 0x18"
+          },
+          {
+            "va": "0x5162e1",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0xa28]"
+          },
+          {
+            "va": "0x5162e7",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0xa2c]"
+          },
+          {
+            "va": "0x5162ed",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x5162ee",
+            "mnemonic": "call",
+            "operands": "0x422da0"
+          },
+          {
+            "va": "0x5162f3",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp + 0xc], 0"
+          },
+          {
+            "va": "0x5162f7",
+            "mnemonic": "jbe",
+            "operands": "0x51633d"
+          },
+          {
+            "va": "0x5162f9",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5162fa",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5162fb",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x5162fd",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5162fe",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x516300",
+            "mnemonic": "push",
+            "operands": "0x80000000"
+          },
+          {
+            "va": "0x516305",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x516306",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x51630c",
+            "mnemonic": "mov",
+            "operands": "edi, eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 1399762,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x5567a5",
+            "mnemonic": "jne",
+            "operands": "0x55678f"
+          },
+          {
+            "va": "0x5567a7",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x5567a8",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5567a9",
+            "mnemonic": "push",
+            "operands": "0x665874"
+          },
+          {
+            "va": "0x5567ae",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x5567af",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653a1c]"
+          },
+          {
+            "va": "0x5567b5",
+            "mnemonic": "push",
+            "operands": "-1"
+          },
+          {
+            "va": "0x5567b7",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x14]"
+          },
+          {
+            "va": "0x5567ba",
+            "mnemonic": "call",
+            "operands": "0x4de774"
+          },
+          {
+            "va": "0x5567bf",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5567c0",
+            "mnemonic": "push",
+            "operands": "0x4000100"
+          },
+          {
+            "va": "0x5567c5",
+            "mnemonic": "push",
+            "operands": "2"
+          },
+          {
+            "va": "0x5567c7",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5567c8",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5567c9",
+            "mnemonic": "mov",
+            "operands": "edi, dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x5567cc",
+            "mnemonic": "push",
+            "operands": "0xc0000000"
+          },
+          {
+            "va": "0x5567d1",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5567d2",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x5567d8",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x1c], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 2319514,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x63706d",
+            "mnemonic": "jmp",
+            "operands": "0x636f2d"
+          },
+          {
+            "va": "0x637072",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x637073",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x637074",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x637075",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x637076",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x637077",
+            "mnemonic": "call",
+            "operands": "0x616794"
+          },
+          {
+            "va": "0x63707c",
+            "mnemonic": "int3",
+            "operands": ""
+          },
+          {
+            "va": "0x63707d",
+            "mnemonic": "mov",
+            "operands": "edi, edi"
+          },
+          {
+            "va": "0x63707f",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x637080",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x637082",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp + 0x20]"
+          },
+          {
+            "va": "0x637085",
+            "mnemonic": "or",
+            "operands": "eax, dword ptr [ebp + 0x24]"
+          },
+          {
+            "va": "0x637088",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x63708a",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x63708b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x18]"
+          },
+          {
+            "va": "0x63708e",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x637091",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x1c]"
+          },
+          {
+            "va": "0x637094",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x637097",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x63709a",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          },
+          {
+            "va": "0x6370a0",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x6370a1",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x6370a2",
+            "mnemonic": "mov",
+            "operands": "edi, edi"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 2323651,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x638096",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x638098",
+            "mnemonic": "jne",
+            "operands": "0x62fc5e"
+          },
+          {
+            "va": "0x63809e",
+            "mnemonic": "lea",
+            "operands": "ecx, [0x68c630]"
+          },
+          {
+            "va": "0x6380a4",
+            "mnemonic": "mov",
+            "operands": "edx, 0x1b"
+          },
+          {
+            "va": "0x6380a9",
+            "mnemonic": "call",
+            "operands": "0x62fd67"
+          },
+          {
+            "va": "0x6380ae",
+            "mnemonic": "pop",
+            "operands": "edx"
+          },
+          {
+            "va": "0x6380af",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x6380b0",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x6380b2",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x6380b3",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x6380b4",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x6380b6",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x6380b7",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x6380b9",
+            "mnemonic": "push",
+            "operands": "0x40000000"
+          },
+          {
+            "va": "0x6380be",
+            "mnemonic": "push",
+            "operands": "0x68c638"
+          },
+          {
+            "va": "0x6380c3",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653b9c]"
+          }
+        ]
+      },
+      {
+        "import": "HidP_GetCaps",
+        "offset": 843077,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ce918",
+            "mnemonic": "push",
+            "operands": "0x84006539"
+          },
+          {
+            "va": "0x4ce91d",
+            "mnemonic": "ror",
+            "operands": "byte ptr [edi], 0x84"
+          },
+          {
+            "va": "0x4ce920",
+            "mnemonic": "je",
+            "operands": "0x4ce929"
+          },
+          {
+            "va": "0x4ce922",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4ce924",
+            "mnemonic": "lea",
+            "operands": "eax, [edi + 0x26c]"
+          },
+          {
+            "va": "0x4ce92a",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ce92b",
+            "mnemonic": "push",
+            "operands": "dword ptr [edi + 0x1c]"
+          },
+          {
+            "va": "0x4ce92e",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x65396c]"
+          },
+          {
+            "va": "0x4ce934",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4ce936",
+            "mnemonic": "je",
+            "operands": "0x4cf098"
+          },
+          {
+            "va": "0x4ce93c",
+            "mnemonic": "lea",
+            "operands": "eax, [edi + 0x22c]"
+          },
+          {
+            "va": "0x4ce942",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ce943",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebx]"
+          },
+          {
+            "va": "0x4ce945",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x653970]"
+          },
+          {
+            "va": "0x4ce94b",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "20260106",
+    "debug_pdb_paths": [
+      "G:\\LYH\\银色风暴\\Code\\Output\\NeoUsb.pdb"
+    ],
+    "import_call_sites": [
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 619514,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x497fcd",
+            "mnemonic": "cwde",
+            "operands": ""
+          },
+          {
+            "va": "0x497fce",
+            "mnemonic": "add",
+            "operands": "ecx, 1"
+          },
+          {
+            "va": "0x497fd1",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x68], ecx"
+          },
+          {
+            "va": "0x497fd4",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x68], 7"
+          },
+          {
+            "va": "0x497fd8",
+            "mnemonic": "jge",
+            "operands": "0x497fea"
+          },
+          {
+            "va": "0x497fda",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x68]"
+          },
+          {
+            "va": "0x497fdd",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x68]"
+          },
+          {
+            "va": "0x497fe0",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x40]"
+          },
+          {
+            "va": "0x497fe4",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x497fe8",
+            "mnemonic": "jmp",
+            "operands": "0x497fcb"
+          },
+          {
+            "va": "0x497fea",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x497fec",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x497fef",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x497ff0",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x497ff3",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x497ff9",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x497ffa",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x498000",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x498002",
+            "mnemonic": "je",
+            "operands": "0x49800a"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 619608,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x49802b",
+            "mnemonic": "xchg",
+            "operands": "esp, eax"
+          },
+          {
+            "va": "0x49802c",
+            "mnemonic": "add",
+            "operands": "ecx, 1"
+          },
+          {
+            "va": "0x49802f",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x6c], ecx"
+          },
+          {
+            "va": "0x498032",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x6c], 6"
+          },
+          {
+            "va": "0x498036",
+            "mnemonic": "jge",
+            "operands": "0x498048"
+          },
+          {
+            "va": "0x498038",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x6c]"
+          },
+          {
+            "va": "0x49803b",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x6c]"
+          },
+          {
+            "va": "0x49803e",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x39]"
+          },
+          {
+            "va": "0x498042",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x498046",
+            "mnemonic": "jmp",
+            "operands": "0x498029"
+          },
+          {
+            "va": "0x498048",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x49804a",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x49804d",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x49804e",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x498051",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x498057",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x498058",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x49805e",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x498060",
+            "mnemonic": "je",
+            "operands": "0x498068"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 619715,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498096",
+            "mnemonic": "nop",
+            "operands": ""
+          },
+          {
+            "va": "0x498097",
+            "mnemonic": "add",
+            "operands": "edx, 1"
+          },
+          {
+            "va": "0x49809a",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x70], edx"
+          },
+          {
+            "va": "0x49809d",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x70], 7"
+          },
+          {
+            "va": "0x4980a1",
+            "mnemonic": "jge",
+            "operands": "0x4980b3"
+          },
+          {
+            "va": "0x4980a3",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x70]"
+          },
+          {
+            "va": "0x4980a6",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x70]"
+          },
+          {
+            "va": "0x4980a9",
+            "mnemonic": "mov",
+            "operands": "dl, byte ptr [ebp + ecx - 0x40]"
+          },
+          {
+            "va": "0x4980ad",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + eax - 0xc], dl"
+          },
+          {
+            "va": "0x4980b1",
+            "mnemonic": "jmp",
+            "operands": "0x498094"
+          },
+          {
+            "va": "0x4980b3",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x4980b5",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x10]"
+          },
+          {
+            "va": "0x4980b8",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4980b9",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x4980bc",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ecx + 0x8bc]"
+          },
+          {
+            "va": "0x4980c2",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4980c3",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x4980c9",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4980cb",
+            "mnemonic": "je",
+            "operands": "0x4980d3"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 619809,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4980f4",
+            "mnemonic": "mov",
+            "operands": "word ptr [ebx + 0x558901c2], es"
+          },
+          {
+            "va": "0x4980fa",
+            "mnemonic": "mov",
+            "operands": "word ptr [ebx + 0x7d068c7d], es"
+          },
+          {
+            "va": "0x498100",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x4d8b8c45], cl"
+          },
+          {
+            "va": "0x498106",
+            "mnemonic": "mov",
+            "operands": "word ptr [edx - 0x7738f2ac], cs"
+          },
+          {
+            "va": "0x49810c",
+            "mnemonic": "push",
+            "operands": "esp"
+          },
+          {
+            "va": "0x49810d",
+            "mnemonic": "add",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x498112",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74af0fbb], ecx"
+          },
+          {
+            "va": "0x498118",
+            "mnemonic": "dec",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x498119",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc918b"
+          },
+          {
+            "va": "0x49811e",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x498120",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x498121",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x498127",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x498129",
+            "mnemonic": "je",
+            "operands": "0x498131"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 619916,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x49815f",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebx + 0x458901c0], al"
+          },
+          {
+            "va": "0x498165",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebx + 0x7d07887d], al"
+          },
+          {
+            "va": "0x49816b",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x558b884d], cl"
+          },
+          {
+            "va": "0x498171",
+            "mnemonic": "mov",
+            "operands": "byte ptr [edx - 0x772feabc], cl"
+          },
+          {
+            "va": "0x498177",
+            "mnemonic": "inc",
+            "operands": "esp"
+          },
+          {
+            "va": "0x498178",
+            "mnemonic": "or",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x49817d",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74ae0fb3], ecx"
+          },
+          {
+            "va": "0x498183",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x498184",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc828b"
+          },
+          {
+            "va": "0x498189",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x49818b",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x49818c",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x498192",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x498194",
+            "mnemonic": "je",
+            "operands": "0x49819c"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620010,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4981bd",
+            "mnemonic": "test",
+            "operands": "byte ptr [ebx + 0x458901c0], al"
+          },
+          {
+            "va": "0x4981c3",
+            "mnemonic": "test",
+            "operands": "byte ptr [ebx + 0x7d06847d], al"
+          },
+          {
+            "va": "0x4981c9",
+            "mnemonic": "adc",
+            "operands": "byte ptr [ebx + 0x558b844d], cl"
+          },
+          {
+            "va": "0x4981cf",
+            "mnemonic": "test",
+            "operands": "byte ptr [edx - 0x7728eabc], cl"
+          },
+          {
+            "va": "0x4981d5",
+            "mnemonic": "inc",
+            "operands": "esp"
+          },
+          {
+            "va": "0x4981d6",
+            "mnemonic": "or",
+            "operands": "eax, 0x6ae1ebf4"
+          },
+          {
+            "va": "0x4981db",
+            "mnemonic": "adc",
+            "operands": "dword ptr [ebp - 0x74ae0fb3], ecx"
+          },
+          {
+            "va": "0x4981e1",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4981e2",
+            "mnemonic": "mov",
+            "operands": "eax, 0x8bc828b"
+          },
+          {
+            "va": "0x4981e7",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4981e9",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4981ea",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x4981f0",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4981f2",
+            "mnemonic": "je",
+            "operands": "0x4981fa"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620117,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498228",
+            "mnemonic": "add",
+            "operands": "byte ptr [ebx + 0x4d8901c1], 0x80"
+          },
+          {
+            "va": "0x49822f",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp - 0x80], 7"
+          },
+          {
+            "va": "0x498233",
+            "mnemonic": "jge",
+            "operands": "0x498245"
+          },
+          {
+            "va": "0x498235",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x80]"
+          },
+          {
+            "va": "0x498238",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x80]"
+          },
+          {
+            "va": "0x49823b",
+            "mnemonic": "mov",
+            "operands": "cl, byte ptr [ebp + eax - 0x30]"
+          },
+          {
+            "va": "0x49823f",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp + edx - 0xc], cl"
+          },
+          {
+            "va": "0x498243",
+            "mnemonic": "jmp",
+            "operands": "0x498226"
+          },
+          {
+            "va": "0x498245",
+            "mnemonic": "push",
+            "operands": "0x11"
+          },
+          {
+            "va": "0x498247",
+            "mnemonic": "lea",
+            "operands": "edx, [ebp - 0x10]"
+          },
+          {
+            "va": "0x49824a",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x49824b",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x48]"
+          },
+          {
+            "va": "0x49824e",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [eax + 0x8bc]"
+          },
+          {
+            "va": "0x498254",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x498255",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655960]"
+          },
+          {
+            "va": "0x49825b",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x49825d",
+            "mnemonic": "je",
+            "operands": "0x498265"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620229,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498298",
+            "mnemonic": "jl",
+            "operands": "0x498299"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620354,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498315",
+            "mnemonic": "js",
+            "operands": "0x498316"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620466,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498385",
+            "mnemonic": "je",
+            "operands": "0x498386"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620591,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498402",
+            "mnemonic": "jo",
+            "operands": "0x498403"
+          }
+        ]
+      },
+      {
+        "import": "HidD_SetOutputReport",
+        "offset": 620703,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x498472",
+            "mnemonic": "insb",
+            "operands": "byte ptr es:[edi], dx"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 855410,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4d1945",
+            "mnemonic": "rol",
+            "operands": "byte ptr [edx], 0"
+          },
+          {
+            "va": "0x4d1948",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx - 0x793807bb], cl"
+          },
+          {
+            "va": "0x4d194e",
+            "mnemonic": "int3",
+            "operands": ""
+          },
+          {
+            "va": "0x4d194f",
+            "mnemonic": "add",
+            "operands": "al, byte ptr [eax]"
+          },
+          {
+            "va": "0x4d1951",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx], al"
+          },
+          {
+            "va": "0x4d1953",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4d1955",
+            "mnemonic": "add",
+            "operands": "byte ptr [ecx + 0x110ff045], cl"
+          },
+          {
+            "va": "0x4d195b",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4d195c",
+            "mnemonic": "loopne",
+            "operands": "0x4d18e3"
+          },
+          {
+            "va": "0x4d195e",
+            "mnemonic": "push",
+            "operands": "dword ptr [edx + eax - 0x77]"
+          },
+          {
+            "va": "0x4d1962",
+            "mnemonic": "pop",
+            "operands": "ds"
+          },
+          {
+            "va": "0x4d1963",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x4d1966",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d1967",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4d1969",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4d196c",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4d196f",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 0x1c]"
+          },
+          {
+            "va": "0x4d1972",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x4d1978",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4d197a",
+            "mnemonic": "jne",
+            "operands": "0x4d1989"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 978902,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4efba9",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655bac]"
+          },
+          {
+            "va": "0x4efbaf",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4efbb0",
+            "mnemonic": "call",
+            "operands": "0x4f6f79"
+          },
+          {
+            "va": "0x4efbb5",
+            "mnemonic": "pop",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4efbb6",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4efbb7",
+            "mnemonic": "ret",
+            "operands": "0x10"
+          },
+          {
+            "va": "0x4efbba",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4efbbb",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x4efbbd",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4efbbe",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4efbbf",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4efbc2",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x4efbc3",
+            "mnemonic": "mov",
+            "operands": "edi, ecx"
+          },
+          {
+            "va": "0x4efbc5",
+            "mnemonic": "test",
+            "operands": "esi, esi"
+          },
+          {
+            "va": "0x4efbc7",
+            "mnemonic": "je",
+            "operands": "0x4efbf4"
+          },
+          {
+            "va": "0x4efbc9",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4efbcb",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x4efbce",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4efbcf",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4efbd0",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4efbd3",
+            "mnemonic": "push",
+            "operands": "dword ptr [edi + 4]"
+          },
+          {
+            "va": "0x4efbd6",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x4efbdc",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4efbde",
+            "mnemonic": "jne",
+            "operands": "0x4efbef"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2280978,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62d9e5",
+            "mnemonic": "push",
+            "operands": "5"
+          },
+          {
+            "va": "0x62d9e7",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62d9e8",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x62d9ea",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62d9ed",
+            "mnemonic": "inc",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62d9ee",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62d9ef",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62d9f0",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x38]"
+          },
+          {
+            "va": "0x62d9f3",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b88]"
+          },
+          {
+            "va": "0x62d9f9",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x34], eax"
+          },
+          {
+            "va": "0x62d9fc",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62d9fe",
+            "mnemonic": "je",
+            "operands": "0x62da95"
+          },
+          {
+            "va": "0x62da04",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62da06",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x20]"
+          },
+          {
+            "va": "0x62da09",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62da0a",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62da0b",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x14]"
+          },
+          {
+            "va": "0x62da0e",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62da0f",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x28]"
+          },
+          {
+            "va": "0x62da12",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x62da18",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62da1a",
+            "mnemonic": "je",
+            "operands": "0x62da8d"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2281035,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62da1e",
+            "mnemonic": "or",
+            "operands": "byte ptr [ebx], ch"
+          },
+          {
+            "va": "0x62da20",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x62da21",
+            "mnemonic": "rol",
+            "operands": "byte ptr [ebx], 1"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2281510,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62dbf9",
+            "mnemonic": "pop",
+            "operands": "es"
+          },
+          {
+            "va": "0x62dbfa",
+            "mnemonic": "or",
+            "operands": "eax, 0x8d078847"
+          },
+          {
+            "va": "0x62dbff",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x62dc00",
+            "mnemonic": "sti",
+            "operands": ""
+          },
+          {
+            "va": "0x62dc01",
+            "mnemonic": "inc",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62dc02",
+            "mnemonic": "cmp",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62dc04",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62dc0a",
+            "mnemonic": "jb",
+            "operands": "0x62dbea"
+          },
+          {
+            "va": "0x62dc0c",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62dc12",
+            "mnemonic": "sub",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62dc14",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x140c]"
+          },
+          {
+            "va": "0x62dc1a",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62dc1c",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62dc1d",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62dc1e",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62dc24",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62dc25",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62dc26",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x62dc2c",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62dc2e",
+            "mnemonic": "je",
+            "operands": "0x62dc4f"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2281748,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62dce7",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 6]"
+          },
+          {
+            "va": "0x62dcea",
+            "mnemonic": "add",
+            "operands": "edi, 2"
+          },
+          {
+            "va": "0x62dced",
+            "mnemonic": "cmp",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62dcef",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62dcf5",
+            "mnemonic": "jb",
+            "operands": "0x62dcc8"
+          },
+          {
+            "va": "0x62dcf7",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62dcfd",
+            "mnemonic": "sub",
+            "operands": "edi, eax"
+          },
+          {
+            "va": "0x62dcff",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x140c]"
+          },
+          {
+            "va": "0x62dd05",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62dd07",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62dd08",
+            "mnemonic": "and",
+            "operands": "edi, 0xfffffffe"
+          },
+          {
+            "va": "0x62dd0b",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1404]"
+          },
+          {
+            "va": "0x62dd11",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x62dd12",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62dd13",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62dd14",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x62dd1a",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62dd1c",
+            "mnemonic": "je",
+            "operands": "0x62dd3d"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2282041,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62de0c",
+            "mnemonic": "adc",
+            "operands": "eax, 0x655b88"
+          },
+          {
+            "va": "0x62de11",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x62de14",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x1418], eax"
+          },
+          {
+            "va": "0x62de1a",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62de1c",
+            "mnemonic": "je",
+            "operands": "0x62de6a"
+          },
+          {
+            "va": "0x62de1e",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62de20",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x1410]"
+          },
+          {
+            "va": "0x62de26",
+            "mnemonic": "sub",
+            "operands": "eax, ebx"
+          },
+          {
+            "va": "0x62de28",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62de29",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62de2a",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1408]"
+          },
+          {
+            "va": "0x62de30",
+            "mnemonic": "add",
+            "operands": "eax, ebx"
+          },
+          {
+            "va": "0x62de32",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62de33",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x1414]"
+          },
+          {
+            "va": "0x62de39",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b98]"
+          },
+          {
+            "va": "0x62de3f",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62de41",
+            "mnemonic": "je",
+            "operands": "0x62de6a"
+          }
+        ]
+      },
+      {
+        "import": "WriteFile",
+        "offset": 2282722,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": []
+      },
+      {
+        "import": "ReadFile",
+        "offset": 550474,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x48721d",
+            "mnemonic": "rol",
+            "operands": "dword ptr [ecx], 0x51"
+          },
+          {
+            "va": "0x487220",
+            "mnemonic": "call",
+            "operands": "0x4dfe59"
+          },
+          {
+            "va": "0x487225",
+            "mnemonic": "add",
+            "operands": "esp, 4"
+          },
+          {
+            "va": "0x487228",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x18], eax"
+          },
+          {
+            "va": "0x48722b",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x18]"
+          },
+          {
+            "va": "0x48722e",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 4], edx"
+          },
+          {
+            "va": "0x487231",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x10], 0"
+          },
+          {
+            "va": "0x487238",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x48723a",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x10]"
+          },
+          {
+            "va": "0x48723d",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x48723e",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x487241",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x487242",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 4]"
+          },
+          {
+            "va": "0x487245",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x487246",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 8]"
+          },
+          {
+            "va": "0x487249",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x48724a",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x487250",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x487252",
+            "mnemonic": "jne",
+            "operands": "0x487274"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 855218,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4d1885",
+            "mnemonic": "mov",
+            "operands": "esp, 0x89000002"
+          },
+          {
+            "va": "0x4d188a",
+            "mnemonic": "inc",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4d188b",
+            "mnemonic": "clc",
+            "operands": ""
+          },
+          {
+            "va": "0x4d188c",
+            "mnemonic": "mov",
+            "operands": "dword ptr [esi + 0x2c8], 1"
+          },
+          {
+            "va": "0x4d1896",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x10], eax"
+          },
+          {
+            "va": "0x4d1899",
+            "mnemonic": "movups",
+            "operands": "xmmword ptr [ebp - 0x20], xmm0"
+          },
+          {
+            "va": "0x4d189d",
+            "mnemonic": "test",
+            "operands": "edi, edi"
+          },
+          {
+            "va": "0x4d189f",
+            "mnemonic": "je",
+            "operands": "0x4d18a3"
+          },
+          {
+            "va": "0x4d18a1",
+            "mnemonic": "mov",
+            "operands": "dword ptr [edi], ebx"
+          },
+          {
+            "va": "0x4d18a3",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x4d18a6",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d18a7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4d18a9",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4d18ac",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4d18af",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 0x1c]"
+          },
+          {
+            "va": "0x4d18b2",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x4d18b8",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4d18ba",
+            "mnemonic": "jne",
+            "operands": "0x4d18c9"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 978484,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4efa07",
+            "mnemonic": "int",
+            "operands": "0x5b"
+          },
+          {
+            "va": "0x4efa09",
+            "mnemonic": "call",
+            "operands": "0x610065"
+          },
+          {
+            "va": "0x4efa0e",
+            "mnemonic": "mov",
+            "operands": "esp, ebp"
+          },
+          {
+            "va": "0x4efa10",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4efa11",
+            "mnemonic": "ret",
+            "operands": "0xc"
+          },
+          {
+            "va": "0x4efa14",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4efa15",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x4efa17",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4efa18",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp + 0xc], 0"
+          },
+          {
+            "va": "0x4efa1c",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x4efa1d",
+            "mnemonic": "mov",
+            "operands": "esi, ecx"
+          },
+          {
+            "va": "0x4efa1f",
+            "mnemonic": "jne",
+            "operands": "0x4efa25"
+          },
+          {
+            "va": "0x4efa21",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4efa23",
+            "mnemonic": "jmp",
+            "operands": "0x4efa50"
+          },
+          {
+            "va": "0x4efa25",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4efa27",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x4efa2a",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4efa2b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4efa2e",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4efa31",
+            "mnemonic": "push",
+            "operands": "dword ptr [esi + 4]"
+          },
+          {
+            "va": "0x4efa34",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x4efa3a",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4efa3c",
+            "mnemonic": "jne",
+            "operands": "0x4efa4d"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2230863,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x621622",
+            "mnemonic": "cmp",
+            "operands": "edx, dword ptr [ecx + edi + 0x20]"
+          },
+          {
+            "va": "0x621626",
+            "mnemonic": "jne",
+            "operands": "0x62170d"
+          },
+          {
+            "va": "0x62162c",
+            "mnemonic": "cmp",
+            "operands": "eax, dword ptr [ecx + edi + 0x24]"
+          },
+          {
+            "va": "0x621630",
+            "mnemonic": "jne",
+            "operands": "0x62170d"
+          },
+          {
+            "va": "0x621636",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x621638",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1010]"
+          },
+          {
+            "va": "0x62163e",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62163f",
+            "mnemonic": "push",
+            "operands": "0x1000"
+          },
+          {
+            "va": "0x621644",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x1004]"
+          },
+          {
+            "va": "0x62164a",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62164b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ecx + edi + 0x18]"
+          },
+          {
+            "va": "0x62164f",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x621655",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2285415,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62eb3a",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x62eb3b",
+            "mnemonic": "add",
+            "operands": "al, dh"
+          },
+          {
+            "va": "0x62eb3d",
+            "mnemonic": "push",
+            "operands": "es"
+          },
+          {
+            "va": "0x62eb3e",
+            "mnemonic": "or",
+            "operands": "al, byte ptr [ebx - 0x16b9fd40]"
+          },
+          {
+            "va": "0x62eb44",
+            "mnemonic": "xchg",
+            "operands": "ebx, eax"
+          },
+          {
+            "va": "0x62eb45",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62eb47",
+            "mnemonic": "add",
+            "operands": "dh, al"
+          },
+          {
+            "va": "0x62eb49",
+            "mnemonic": "push",
+            "operands": "es"
+          },
+          {
+            "va": "0x62eb4a",
+            "mnemonic": "or",
+            "operands": "eax, 0xe9404346"
+          },
+          {
+            "va": "0x62eb4f",
+            "mnemonic": "mov",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62eb51",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x62eb53",
+            "mnemonic": "inc",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x62eb54",
+            "mnemonic": "inc",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62eb55",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62eb57",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0xc], eax"
+          },
+          {
+            "va": "0x62eb5a",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62eb5d",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62eb5e",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x62eb60",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 1]"
+          },
+          {
+            "va": "0x62eb63",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62eb64",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x62eb67",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x62eb6d",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62eb6f",
+            "mnemonic": "je",
+            "operands": "0x62ebce"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2285807,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62ecc2",
+            "mnemonic": "add",
+            "operands": "byte ptr [edx + 0xd], ch"
+          },
+          {
+            "va": "0x62ecc5",
+            "mnemonic": "pop",
+            "operands": "edx"
+          },
+          {
+            "va": "0x62ecc6",
+            "mnemonic": "mov",
+            "operands": "word ptr [esi], dx"
+          },
+          {
+            "va": "0x62ecc9",
+            "mnemonic": "add",
+            "operands": "ebx, 2"
+          },
+          {
+            "va": "0x62eccc",
+            "mnemonic": "add",
+            "operands": "esi, 2"
+          },
+          {
+            "va": "0x62eccf",
+            "mnemonic": "add",
+            "operands": "eax, 2"
+          },
+          {
+            "va": "0x62ecd2",
+            "mnemonic": "jmp",
+            "operands": "0x62ed93"
+          },
+          {
+            "va": "0x62ecd7",
+            "mnemonic": "add",
+            "operands": "eax, 2"
+          },
+          {
+            "va": "0x62ecda",
+            "mnemonic": "add",
+            "operands": "ebx, 2"
+          },
+          {
+            "va": "0x62ecdd",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62ecdf",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0xc], eax"
+          },
+          {
+            "va": "0x62ece2",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x18]"
+          },
+          {
+            "va": "0x62ece5",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62ece6",
+            "mnemonic": "push",
+            "operands": "2"
+          },
+          {
+            "va": "0x62ece8",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 4]"
+          },
+          {
+            "va": "0x62eceb",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62ecec",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x62ecef",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x62ecf5",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      },
+      {
+        "import": "ReadFile",
+        "offset": 2287531,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x62f37e",
+            "mnemonic": "call",
+            "operands": "0x62b745"
+          },
+          {
+            "va": "0x62f383",
+            "mnemonic": "pop",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x62f384",
+            "mnemonic": "mov",
+            "operands": "eax, edi"
+          },
+          {
+            "va": "0x62f386",
+            "mnemonic": "pop",
+            "operands": "esi"
+          },
+          {
+            "va": "0x62f387",
+            "mnemonic": "jmp",
+            "operands": "0x62f462"
+          },
+          {
+            "va": "0x62f38c",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0x20]"
+          },
+          {
+            "va": "0x62f38f",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x62f392",
+            "mnemonic": "lea",
+            "operands": "edi, [edi + eax*2]"
+          },
+          {
+            "va": "0x62f395",
+            "mnemonic": "jmp",
+            "operands": "0x62f3c0"
+          },
+          {
+            "va": "0x62f397",
+            "mnemonic": "mov",
+            "operands": "byte ptr [ebp - 0x14], 0"
+          },
+          {
+            "va": "0x62f39b",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x62f39d",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x20]"
+          },
+          {
+            "va": "0x62f3a0",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62f3a1",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x62f3a4",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x62f3a5",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 8]"
+          },
+          {
+            "va": "0x62f3a8",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x1c]"
+          },
+          {
+            "va": "0x62f3ab",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b68]"
+          },
+          {
+            "va": "0x62f3b1",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x62f3b3",
+            "mnemonic": "je",
+            "operands": "0x62f40f"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 444159,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x46d2d2",
+            "mnemonic": "add",
+            "operands": "byte ptr [edx + 3], ch"
+          },
+          {
+            "va": "0x46d2d5",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x46d2d7",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x46d2d9",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x46d2db",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0x13c]"
+          },
+          {
+            "va": "0x46d2e1",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x46d2e2",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0x138]"
+          },
+          {
+            "va": "0x46d2e8",
+            "mnemonic": "add",
+            "operands": "ecx, 0x2324"
+          },
+          {
+            "va": "0x46d2ee",
+            "mnemonic": "call",
+            "operands": "0x482c70"
+          },
+          {
+            "va": "0x46d2f3",
+            "mnemonic": "add",
+            "operands": "eax, 0x18"
+          },
+          {
+            "va": "0x46d2f6",
+            "mnemonic": "mov",
+            "operands": "ecx, eax"
+          },
+          {
+            "va": "0x46d2f8",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655160]"
+          },
+          {
+            "va": "0x46d2fe",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x46d2ff",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 550388,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4871c7",
+            "mnemonic": "dec",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x4871c8",
+            "mnemonic": "hlt",
+            "operands": ""
+          },
+          {
+            "va": "0x4871c9",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4871cc",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4871cd",
+            "mnemonic": "push",
+            "operands": "0x104"
+          },
+          {
+            "va": "0x4871d2",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x4871d5",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4871d6",
+            "mnemonic": "call",
+            "operands": "0x62517e"
+          },
+          {
+            "va": "0x4871db",
+            "mnemonic": "add",
+            "operands": "esp, 0xc"
+          },
+          {
+            "va": "0x4871de",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4871e0",
+            "mnemonic": "push",
+            "operands": "0x80"
+          },
+          {
+            "va": "0x4871e5",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x4871e7",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4871e9",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x4871eb",
+            "mnemonic": "push",
+            "operands": "0x80000000"
+          },
+          {
+            "va": "0x4871f0",
+            "mnemonic": "mov",
+            "operands": "edx, dword ptr [ebp - 0xc]"
+          },
+          {
+            "va": "0x4871f3",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4871f4",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x4871fa",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 8], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 854928,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4d1763",
+            "mnemonic": "and",
+            "operands": "eax, 0x40000000"
+          },
+          {
+            "va": "0x4d1768",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d1769",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x4d176b",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x18], eax"
+          },
+          {
+            "va": "0x4d176e",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x4d1770",
+            "mnemonic": "sete",
+            "operands": "al"
+          },
+          {
+            "va": "0x4d1773",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4d1775",
+            "mnemonic": "lea",
+            "operands": "eax, [eax*2 + 1]"
+          },
+          {
+            "va": "0x4d177c",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d177d",
+            "mnemonic": "mov",
+            "operands": "eax, ecx"
+          },
+          {
+            "va": "0x4d177f",
+            "mnemonic": "or",
+            "operands": "eax, 0x40000000"
+          },
+          {
+            "va": "0x4d1784",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x10], 0"
+          },
+          {
+            "va": "0x4d1788",
+            "mnemonic": "cmove",
+            "operands": "eax, ecx"
+          },
+          {
+            "va": "0x4d178b",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d178c",
+            "mnemonic": "lea",
+            "operands": "eax, [esi + 0x20]"
+          },
+          {
+            "va": "0x4d178f",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d1790",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x4d1796",
+            "mnemonic": "mov",
+            "operands": "dword ptr [esi + 0x1c], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 977534,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ef651",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x4ef654",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x4ef657",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ef65a",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ef65d",
+            "mnemonic": "call",
+            "operands": "0x6108b3"
+          },
+          {
+            "va": "0x4ef662",
+            "mnemonic": "call",
+            "operands": "edi"
+          },
+          {
+            "va": "0x4ef664",
+            "mnemonic": "jmp",
+            "operands": "0x4ef689"
+          },
+          {
+            "va": "0x4ef666",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 4], ebx"
+          },
+          {
+            "va": "0x4ef669",
+            "mnemonic": "je",
+            "operands": "0x4ef686"
+          },
+          {
+            "va": "0x4ef66b",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x4ef66c",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x1c]"
+          },
+          {
+            "va": "0x4ef66f",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x18]"
+          },
+          {
+            "va": "0x4ef672",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x4ef675",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x10]"
+          },
+          {
+            "va": "0x4ef678",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x4ef67b",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x4ef67e",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x4ef684",
+            "mnemonic": "jmp",
+            "operands": "0x4ef689"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 978380,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4ef99f",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4ef9a1",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], cl"
+          },
+          {
+            "va": "0x4ef9a3",
+            "mnemonic": "mov",
+            "operands": "esi, dword ptr [ebp - 0x214]"
+          },
+          {
+            "va": "0x4ef9a9",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x4ef9ab",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ef9ac",
+            "mnemonic": "push",
+            "operands": "ecx"
+          },
+          {
+            "va": "0x4ef9ad",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [esi + 0x10], 0"
+          },
+          {
+            "va": "0x4ef9b1",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0x220]"
+          },
+          {
+            "va": "0x4ef9b7",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4ef9b8",
+            "mnemonic": "push",
+            "operands": "edx"
+          },
+          {
+            "va": "0x4ef9b9",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp - 0x210]"
+          },
+          {
+            "va": "0x4ef9bf",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x4ef9c0",
+            "mnemonic": "je",
+            "operands": "0x4ef9cc"
+          },
+          {
+            "va": "0x4ef9c2",
+            "mnemonic": "mov",
+            "operands": "ecx, dword ptr [esi + 0x10]"
+          },
+          {
+            "va": "0x4ef9c5",
+            "mnemonic": "call",
+            "operands": "0x4ef613"
+          },
+          {
+            "va": "0x4ef9ca",
+            "mnemonic": "jmp",
+            "operands": "0x4ef9d2"
+          },
+          {
+            "va": "0x4ef9cc",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x4ef9d2",
+            "mnemonic": "cmp",
+            "operands": "eax, -1"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 1145863,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x5187da",
+            "mnemonic": "call",
+            "operands": "0x62619b"
+          },
+          {
+            "va": "0x5187df",
+            "mnemonic": "add",
+            "operands": "esp, 0x18"
+          },
+          {
+            "va": "0x5187e2",
+            "mnemonic": "lea",
+            "operands": "eax, [ebp - 0xa28]"
+          },
+          {
+            "va": "0x5187e8",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0xa2c]"
+          },
+          {
+            "va": "0x5187ee",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x5187ef",
+            "mnemonic": "call",
+            "operands": "0x422e30"
+          },
+          {
+            "va": "0x5187f4",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [ebp + 0xc], 0"
+          },
+          {
+            "va": "0x5187f8",
+            "mnemonic": "jbe",
+            "operands": "0x51883e"
+          },
+          {
+            "va": "0x5187fa",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5187fb",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5187fc",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x5187fe",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x5187ff",
+            "mnemonic": "push",
+            "operands": "1"
+          },
+          {
+            "va": "0x518801",
+            "mnemonic": "push",
+            "operands": "0x80000000"
+          },
+          {
+            "va": "0x518806",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x518807",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x51880d",
+            "mnemonic": "mov",
+            "operands": "edi, eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 1409713,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x558e84",
+            "mnemonic": "jne",
+            "operands": "0x558e6e"
+          },
+          {
+            "va": "0x558e86",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x558e87",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x558e88",
+            "mnemonic": "push",
+            "operands": "0x66785c"
+          },
+          {
+            "va": "0x558e8d",
+            "mnemonic": "push",
+            "operands": "esi"
+          },
+          {
+            "va": "0x558e8e",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655a1c]"
+          },
+          {
+            "va": "0x558e94",
+            "mnemonic": "push",
+            "operands": "-1"
+          },
+          {
+            "va": "0x558e96",
+            "mnemonic": "lea",
+            "operands": "ecx, [ebp - 0x14]"
+          },
+          {
+            "va": "0x558e99",
+            "mnemonic": "call",
+            "operands": "0x4e0af0"
+          },
+          {
+            "va": "0x558e9e",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x558e9f",
+            "mnemonic": "push",
+            "operands": "0x4000100"
+          },
+          {
+            "va": "0x558ea4",
+            "mnemonic": "push",
+            "operands": "2"
+          },
+          {
+            "va": "0x558ea6",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x558ea7",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x558ea8",
+            "mnemonic": "mov",
+            "operands": "edi, dword ptr [ebp - 0x14]"
+          },
+          {
+            "va": "0x558eab",
+            "mnemonic": "push",
+            "operands": "0xc0000000"
+          },
+          {
+            "va": "0x558eb0",
+            "mnemonic": "push",
+            "operands": "edi"
+          },
+          {
+            "va": "0x558eb1",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x558eb7",
+            "mnemonic": "mov",
+            "operands": "dword ptr [ebp - 0x1c], eax"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 2328379,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x63930e",
+            "mnemonic": "jmp",
+            "operands": "0x6391ce"
+          },
+          {
+            "va": "0x639313",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x639314",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x639315",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x639316",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x639317",
+            "mnemonic": "push",
+            "operands": "ebx"
+          },
+          {
+            "va": "0x639318",
+            "mnemonic": "call",
+            "operands": "0x618a19"
+          },
+          {
+            "va": "0x63931d",
+            "mnemonic": "int3",
+            "operands": ""
+          },
+          {
+            "va": "0x63931e",
+            "mnemonic": "mov",
+            "operands": "edi, edi"
+          },
+          {
+            "va": "0x639320",
+            "mnemonic": "push",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x639321",
+            "mnemonic": "mov",
+            "operands": "ebp, esp"
+          },
+          {
+            "va": "0x639323",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [ebp + 0x20]"
+          },
+          {
+            "va": "0x639326",
+            "mnemonic": "or",
+            "operands": "eax, dword ptr [ebp + 0x24]"
+          },
+          {
+            "va": "0x639329",
+            "mnemonic": "push",
+            "operands": "0"
+          },
+          {
+            "va": "0x63932b",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x63932c",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x18]"
+          },
+          {
+            "va": "0x63932f",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0xc]"
+          },
+          {
+            "va": "0x639332",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x1c]"
+          },
+          {
+            "va": "0x639335",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 0x14]"
+          },
+          {
+            "va": "0x639338",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebp + 8]"
+          },
+          {
+            "va": "0x63933b",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          },
+          {
+            "va": "0x639341",
+            "mnemonic": "pop",
+            "operands": "ebp"
+          },
+          {
+            "va": "0x639342",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x639343",
+            "mnemonic": "mov",
+            "operands": "edi, edi"
+          }
+        ]
+      },
+      {
+        "import": "CreateFileW",
+        "offset": 2332531,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x63a346",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x63a348",
+            "mnemonic": "jne",
+            "operands": "0x631e7e"
+          },
+          {
+            "va": "0x63a34e",
+            "mnemonic": "lea",
+            "operands": "ecx, [0x68e620]"
+          },
+          {
+            "va": "0x63a354",
+            "mnemonic": "mov",
+            "operands": "edx, 0x1b"
+          },
+          {
+            "va": "0x63a359",
+            "mnemonic": "call",
+            "operands": "0x631f87"
+          },
+          {
+            "va": "0x63a35e",
+            "mnemonic": "pop",
+            "operands": "edx"
+          },
+          {
+            "va": "0x63a35f",
+            "mnemonic": "ret",
+            "operands": ""
+          },
+          {
+            "va": "0x63a360",
+            "mnemonic": "xor",
+            "operands": "eax, eax"
+          },
+          {
+            "va": "0x63a362",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x63a363",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x63a364",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x63a366",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x63a367",
+            "mnemonic": "push",
+            "operands": "3"
+          },
+          {
+            "va": "0x63a369",
+            "mnemonic": "push",
+            "operands": "0x40000000"
+          },
+          {
+            "va": "0x63a36e",
+            "mnemonic": "push",
+            "operands": "0x68e628"
+          },
+          {
+            "va": "0x63a373",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655b9c]"
+          }
+        ]
+      },
+      {
+        "import": "HidP_GetCaps",
+        "offset": 852213,
+        "context_start_alignment": "byte offset minus 45; instruction alignment may be ambiguous",
+        "instructions": [
+          {
+            "va": "0x4d0cc8",
+            "mnemonic": "push",
+            "operands": "0x84006559"
+          },
+          {
+            "va": "0x4d0ccd",
+            "mnemonic": "ror",
+            "operands": "byte ptr [edi], 0x84"
+          },
+          {
+            "va": "0x4d0cd0",
+            "mnemonic": "je",
+            "operands": "0x4d0cd9"
+          },
+          {
+            "va": "0x4d0cd2",
+            "mnemonic": "add",
+            "operands": "byte ptr [eax], al"
+          },
+          {
+            "va": "0x4d0cd4",
+            "mnemonic": "lea",
+            "operands": "eax, [edi + 0x26c]"
+          },
+          {
+            "va": "0x4d0cda",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d0cdb",
+            "mnemonic": "push",
+            "operands": "dword ptr [edi + 0x1c]"
+          },
+          {
+            "va": "0x4d0cde",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x65596c]"
+          },
+          {
+            "va": "0x4d0ce4",
+            "mnemonic": "test",
+            "operands": "al, al"
+          },
+          {
+            "va": "0x4d0ce6",
+            "mnemonic": "je",
+            "operands": "0x4d1448"
+          },
+          {
+            "va": "0x4d0cec",
+            "mnemonic": "lea",
+            "operands": "eax, [edi + 0x22c]"
+          },
+          {
+            "va": "0x4d0cf2",
+            "mnemonic": "push",
+            "operands": "eax"
+          },
+          {
+            "va": "0x4d0cf3",
+            "mnemonic": "push",
+            "operands": "dword ptr [ebx]"
+          },
+          {
+            "va": "0x4d0cf5",
+            "mnemonic": "call",
+            "operands": "dword ptr [0x655970]"
+          },
+          {
+            "va": "0x4d0cfb",
+            "mnemonic": "test",
+            "operands": "eax, eax"
+          }
+        ]
+      }
+    ]
+  }
+]

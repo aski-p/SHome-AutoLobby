@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-11-16T09:22:23.348986+00:00",
+  "host": "thinkstationpgx-11d3",
+  "usb": [
+    {
+      "idVendor": "c815",
+      "idProduct": "0001",
+      "product": "IQUNIX N80 Mechanical Keyboard",
+      "manufacturer": "MM",
+      "bcdDevice": "0100",
+      "version": "2.00",
+      "bNumInterfaces": "3",
+      "busnum": "5",
+      "devnum": "4",
+      "path": "/sys/bus/usb/devices/5-1",
+      "descriptors_hex": "120100020000004015c8010000010102000109025b00030100a0fa09040000010301010009211101000122440007058103080001090401000203000000092111010001222200070582032000010705020320000109040200010300000009211101000122b60007058303200001"
+    }
+  ],
+  "hid": [
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0009",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.2/0003:C815:0001.0009",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input2\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "05010902a10185020901a100050919012908150025019508750181020501093009311581257f95027508810609381581257f950175088106050c0a38021581257f950175088106c0c005010980a101850319012ab700150126b700950175108100c0050c0901a101850419012aa002150126a002950175108100c005010906a1018506050719e029e7150025019508750181020507190029ef1500250195f075018102050819012905950575019102950175039101c0",
+      "hidraw": [
+        "/sys/bus/hid/devices/0003:C815:0001.0009/hidraw/hidraw5"
+      ]
+    },
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0007",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.0/0003:C815:0001.0007",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input0\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "05010906a101050719e029e7150025019508750181029501750881010507190029ff150026ff0095067508810005081901290515002501950575019102950175039101c0",
+      "hidraw": [
+        "/sys/bus/hid/devices/0003:C815:0001.0007/hidraw/hidraw3"
+      ]
+    },
+    {
+      "path": "/sys/bus/hid/devices/0003:C815:0001.0008",
+      "realpath": "/sys/devices/platform/NVDA8000:02/usb5/5-1/5-1:1.1/0003:C815:0001.0008",
+      "uevent": "DRIVER=hid-generic\nHID_ID=0003:0000C815:00000001\nHID_NAME=MM IQUNIX N80 Mechanical Keyboard\nHID_PHYS=usb-NVDA8000:02-1/input1\nHID_UNIQ=\nMODALIAS=hid:b0003g0001v0000C815p00000001\n",
+      "report_descriptor_hex": "0660ff0961a1010962150026ff009520750881020963150026ff00952075089102c0",
+      "hidraw": [
+        "/sys/bus/hid/devices/0003:C815:0001.0008/hidraw/hidraw4"
+      ]
+    }
+  ],
+  "tools": {
+    "python3": "/usr/bin/python3",
+    "cc": "/usr/bin/cc",
+    "cmake": "/usr/bin/cmake",
+    "west": "",
+    "swift": "",
+    "node": "/usr/bin/node",
+    "unzip": "/usr/bin/unzip",
+    "7z": ""
+  },
+  "lsusb": {
+    "returncode": 0,
+    "stdout": "\nBus 005 Device 004: ID c815:0001 MM IQUNIX N80 Mechanical Keyboard\nDevice Descriptor:\n  bLength                18\n  bDescriptorType         1\n  bcdUSB               2.00\n  bDeviceClass            0 [unknown]\n  bDeviceSubClass         0 [unknown]\n  bDeviceProtocol         0 \n  bMaxPacketSize0        64\n  idVendor           0xc815 MM\n  idProduct          0x0001 IQUNIX N80 Mechanical Keyboard\n  bcdDevice            1.00\n  iManufacturer           1 MM\n  iProduct                2 IQUNIX N80 Mechanical Keyboard\n  iSerial                 0 \n  bNumConfigurations      1\n  Configuration Descriptor:\n    bLength                 9\n    bDescriptorType         2\n    wTotalLength       0x005b\n    bNumInterfaces          3\n    bConfigurationValue     1\n    iConfiguration          0 \n    bmAttributes         0xa0\n      (Bus Powered)\n      Remote Wakeup\n    MaxPower              500mA\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        0\n      bAlternateSetting       0\n      bNumEndpoints           1\n      bInterfaceClass         3 Human Interface Device\n      bInterfaceSubClass      1 Boot Interface Subclass\n      bInterfaceProtocol      1 Keyboard\n      iInterface              0 \n        HID Device Descriptor:\n          bLength                 9\n          bDescriptorType        33\n          bcdHID               1.11\n          bCountryCode            0 Not supported\n          bNumDescriptors         1\n          bDescriptorType        34 Report\n          wDescriptorLength      68\n          Report Descriptors: \n            ** UNAVAILABLE **\n      Endpoint Descriptor:\n        bLength                 7\n        bDescriptorType         5\n        bEndpointAddress     0x81  EP 1 IN\n        bmAttributes            3\n          Transfer Type            Interrupt\n          Synch Type               None\n          Usage Type               Data\n        wMaxPacketSize     0x0008  1x 8 bytes\n        bInterval               1\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        1\n      bAlternateSetting       0\n      bNumEndpoints           2\n      bInterfaceClass         3 Human Interface Device\n      bInterfaceSubClass      0 [unknown]\n      bInterfaceProtocol      0 \n      iInterface              0 \n        HID Device Descriptor:\n          bLength                 9\n          bDescriptorType        33\n          bcdHID               1.11\n          bCountryCode            0 Not supported\n          bNumDescriptors         1\n          bDescriptorType        34 Report\n          wDescriptorLength      34\n          Report Descriptors: \n            ** UNAVAILABLE **\n      Endpoint Descriptor:\n        bLength                 7\n        bDescriptorType         5\n        bEndpointAddress     0x82  EP 2 IN\n        bmAttributes            3\n          Transfer Type            Interrupt\n          Synch Type               None\n          Usage Type               Data\n        wMaxPacketSize     0x0020  1x 32 bytes\n        bInterval               1\n      Endpoint Descriptor:\n        bLength                 7\n        bDescriptorType         5\n        bEndpointAddress     0x02  EP 2 OUT\n        bmAttributes            3\n          Transfer Type            Interrupt\n          Synch Type               None\n          Usage Type               Data\n        wMaxPacketSize     0x0020  1x 32 bytes\n        bInterval               1\n    Interface Descriptor:\n      bLength                 9\n      bDescriptorType         4\n      bInterfaceNumber        2\n      bAlternateSetting       0\n      bNumEndpoints           1\n      bInterfaceClass         3 Human Interface Device\n      bInterfaceSubClass      0 [unknown]\n      bInterfaceProtocol      0 \n      iInterface              0 \n        HID Device Descriptor:\n          bLength                 9\n          bDescriptorType        33\n          bcdHID               1.11\n          bCountryCode            0 Not supported\n          bNumDescriptors         1\n          bDescriptorType        34 Report\n          wDescriptorLength     182\n          Report Descriptors: \n            ** UNAVAILABLE **\n      Endpoint Descriptor:\n        bLength                 7\n        bDescriptorType         5\n        bEndpointAddress     0x83  EP 3 IN\n        bmAttributes            3\n          Transfer Type            Interrupt\n          Synch Type               None\n          Usage Type               Data\n        wMaxPacketSize     0x0020  1x 32 bytes\n        bInterval               1\n",
+    "stderr": "Couldn't open device, some information will be missing\n"
+  }
+}
