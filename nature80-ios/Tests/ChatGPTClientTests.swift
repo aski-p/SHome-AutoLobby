@@ -2,6 +2,36 @@ import XCTest
 @testable import Nature80Client
 
 final class ChatGPTClientTests: XCTestCase {
+    func testCompletedResponsesJSONCanBeReadWithoutSSEFraming() throws {
+        let response: [String: Any] = ["object": "response", "status": "completed", "output": [
+            ["type": "message", "content": [["type": "output_text", "text": "```javascript\nconst sorted = [3, 1, 2].sort((a, b) => a - b);\n```"]]]
+        ]]
+        let data = try JSONSerialization.data(withJSONObject: response, options: .prettyPrinted)
+        var stream = ChatGPTStream()
+        for byte in data { try stream.consume(byte) }
+        let blocks = try CodeFenceParser.extract(stream.finish())
+        XCTAssertEqual(blocks.first?.language, "javascript")
+        XCTAssertTrue(blocks.first?.code.contains("a - b") == true)
+    }
+
+    func testJSONFallbackRejectsIncompleteErrorAndUnrelatedBodies() throws {
+        let responses: [[String: Any]] = [
+            ["object": "response", "status": "incomplete", "output": []],
+            ["object": "response", "status": "failed", "error": ["code": "subscription_sharing_usage_limit_exceeded"]],
+            ["detail": "fixture-private-detail"],
+            ["object": "chat.completion", "status": "completed", "choices": []]
+        ]
+        for response in responses {
+            var stream = ChatGPTStream()
+            let data = try JSONSerialization.data(withJSONObject: response)
+            do {
+                for byte in data { try stream.consume(byte) }
+                _ = try stream.finish()
+                XCTFail("A body without completed Responses output must be rejected")
+            } catch { }
+        }
+    }
+
     func testHTTPFailureShowsStatusWithoutEchoingProviderDetailOrCredentials() {
         let body = Data(#"{"detail":"fixture-secret-token and private prompt"}"#.utf8)
         let message = ChatGPTClient.failure(status: 503, data: body).localizedDescription
