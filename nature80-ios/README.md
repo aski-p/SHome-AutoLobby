@@ -1,9 +1,8 @@
 # iPhone client — cloud-built unsigned prototype
 
-**최신 한글판0.1.1:** 화면·안내·오류를 한글화하고 앱 안에 ‘사용법’을 추가했습니다.
-단위 테스트10개·UI 테스트1개 및 iPhone Release 빌드가 통과했습니다.
-[한글 사용법](../docs/ios-korean-guide.md) · [한글판 빌드 기록](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43847155972).
-아래의 nine-test checkpoint는 이전0.1.0 빌드 기록입니다. 실물 BLE/HID/API 검증은 별도입니다.
+**현재 소스0.2.0:** 기본 연결은 ChatGPT 구독 OAuth입니다. 공식 로그인·계정 검증·Keychain·토큰 갱신·모델 조회·완료된 코드 스트림을 구현했습니다. Claude 구독 OAuth는 공식 정책상 제공하지 않습니다.
+[한글 사용법](../docs/ios-korean-guide.md) · [0.2.0 검증 보고서](../docs/oauth-build-report.md).
+아래 nine-test checkpoint는 이전0.1.0 기록입니다. 0.1.1 한글판은 단위10개·UI1개와 Release 빌드를 통과했습니다. 실제 iPhone OAuth 로그인과 실물 BLE/HID 검증은 별도입니다.
 
 SwiftUI / iOS 17, CoreBluetooth and CryptoKit source for the **new experimental development-board protocol** in [../docs/ble-protocol.md](../docs/ble-protocol.md). This is not an identified stock Nature80 service, and does not establish that a Nature80 can be modified or connected this way.
 
@@ -22,13 +21,19 @@ SwiftUI / iOS 17, CoreBluetooth and CryptoKit source for the **new experimental 
      -destination 'platform=iOS Simulator,id=<AVAILABLE-SIMULATOR-UUID>' test
    ```
 
-These commands reproduce the cloud validation on a local Mac. The adapted workflow is in `../.github/workflows/build-ios-ipa.yml`; it ran XcodeGen, simulator XCTest and an unsigned iphoneos Release build. Bluetooth needs a real iPhone and an independently approved development board; simulator tests cover pure logic, not radio/security/HID correctness.
+These commands reproduce the cloud validation on a local Mac. The adapted workflow is in `build-ios-ipa.yml`; it ran XcodeGen, simulator XCTest and an unsigned iphoneos Release build. Bluetooth needs a real iPhone and an independently approved development board; simulator tests cover pure logic, not radio/security/HID correctness.
 
-## API configuration and privacy
+## ChatGPT subscription OAuth
+
+Choose **구독 OAuth → Continue with ChatGPT** and complete the official browser login and plan consent. Keep the app foregrounded. Select an account-specific model, then generate with GPT. No relay or provider API key is required for this mode. The app validates callback state, PKCE, issued client identity and signed ID-token claims before selecting the account. Credentials stay in a single atomic device-only Keychain record; they never go to the relay or board. Refresh is serialized and rotation uncertainty is journaled. Logout distinguishes confirmed remote revocation from local-only removal.
+
+The HTTP127.0.0.1 listener is exercised in simulator tests; real iPhone browser/lifecycle acceptance, actual account eligibility, token issuance and live inference remain unverified until user-interactive testing. Claude.ai subscription login is unavailable in this custom app under the [official policy](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
+
+## Optional API relay configuration and privacy
 
 Enter an HTTPS **origin** such as `https://relay.example.org`; no path, query, embedded credentials or fragment. The app sends `POST /v1/generate` with `Authorization: Bearer <relay-token>` and JSON `{provider:"claude"|"gpt", prompt, language}`. Response JSON is `{blocks:[{language,code}],provider,model,demo?:boolean}`. Only supplied code blocks populate the preview; explanatory response text is not typed. Languages match the relay: auto, python, java, typescript, javascript, swift, c, cpp, rust and go.
 
-Save the relay token using the SecureField. It is stored per HTTPS origin in Keychain with `WhenUnlockedThisDeviceOnly`; it is cleared from the entry field after saving. The token is never reused for a different origin. Delete removes that origin's token. Provider API keys belong on the relay, not in this app or the board. Subscription account OAuth tokens are not accepted as an authentication mechanism.
+Save the relay token using the SecureField. It is stored per HTTPS origin in Keychain with `WhenUnlockedThisDeviceOnly`; it is cleared from the entry field after saving. The token is never reused for a different origin. Delete removes that origin's token. Provider API keys belong on the relay, not in this app or the board. Do not paste subscription OAuth tokens into the relay-token field; subscription mode handles its own official authentication separately.
 
 TLS uses normal iOS certificate validation with ATS enabled and no insecure exception. All redirects are rejected to avoid forwarding the bearer token. Requests use an ephemeral session without cookies or disk cache; response reading is bounded to 1 MiB. Prompts, generated code and previews are held in memory, not logged or persisted by the app. The relay has its own privacy policy and configuration. Do not submit company data, credentials or private identifiers.
 
@@ -36,7 +41,7 @@ The local offline sample **and any relay response with `demo:true`** are visibly
 
 ## Review and transfer
 
-1. Select the provider/language and generate using your approved relay, or use the offline preview without network/BLE.
+1. Select GPT/language and generate using the authenticated ChatGPT subscription, use the optional approved API relay, or use the offline preview without network/BLE.
 2. Choose exactly one code block and edit its exact preview. v1 typing accepts 1–16,384 bytes of printable US ASCII, LF and TAB. Unicode/Hangul, CR and other control characters remain visible but block approval. Nothing is silently normalized or translated.
 3. Verify the cursor in your personal editor, English US / US ANSI input with Hangul IME off and **Caps Lock OFF**, and disable auto brackets, auto-indent and automatic formatting. The HID ASCII mapping assumes Caps Lock is off; a board cannot observe the state of another keyboard. Check the review toggle, then explicitly approve the exact SHA-256-bound bytes. Edits, provider/language changes or block selection clear approval and review consent.
 4. Scan only the custom service, select your physically enrolled development board and complete its authenticated bonding flow. No HID scan, known Nature80 reconnect, vendor report, firmware write or product-ID spoofing is implemented. The board must enforce encrypted, MITM-authenticated bonding and local enrollment; CoreBluetooth does not expose a portable proof of the receiver's security implementation. An advertised UUID/name is not an authentication guarantee.

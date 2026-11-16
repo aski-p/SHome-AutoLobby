@@ -2,6 +2,52 @@ import XCTest
 @testable import Nature80Client
 
 final class OpenAIRuntimeTests: XCTestCase {
+    @MainActor func testStorageRetryRestoresSavedRegistrationAfterInitialReadFailure() {
+        let account = fixtureAccount()
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-stable-host", accounts: [account], selectedAccountID: account.id))
+        store.readFailuresRemaining = 1
+        let manager = OpenAIAuthManager(store: store)
+        XCTAssertFalse(manager.isConnected)
+        XCTAssertTrue(manager.accounts.isEmpty)
+        XCTAssertEqual(store.writeCount, 0)
+        XCTAssertTrue(manager.retryStorageInitialization())
+        XCTAssertEqual(manager.selectedAccountID, account.id)
+        XCTAssertEqual(manager.selectedAccount?.accessToken, account.accessToken)
+        XCTAssertEqual(store.state?.hostID, "fixture-stable-host")
+        XCTAssertEqual(store.writeCount, 0, "Read failure must not overwrite an existing registration")
+        XCTAssertTrue(manager.isConnected)
+        XCTAssertTrue(manager.retryStorageInitialization())
+        XCTAssertEqual(store.readCount, 2, "Healthy initialization must not be repeated")
+    }
+
+    @MainActor func testStorageRetryPersistsNewHostOnlyAfterSuccessfulRead() {
+        let store = MemoryOAuthStore(state: nil)
+        store.readFailuresRemaining = 1
+        let manager = OpenAIAuthManager(store: store)
+        XCTAssertNil(store.state)
+        XCTAssertEqual(store.writeCount, 0)
+        XCTAssertTrue(manager.retryStorageInitialization())
+        let hostID = store.state?.hostID
+        XCTAssertTrue(hostID?.hasPrefix("urn:uuid:") == true)
+        XCTAssertEqual(store.writeCount, 1)
+        XCTAssertTrue(manager.retryStorageInitialization())
+        XCTAssertEqual(store.state?.hostID, hostID)
+        XCTAssertEqual(store.writeCount, 1)
+        XCTAssertEqual(store.readCount, 2)
+    }
+
+    @MainActor func testRepeatedStorageFailureKeepsAuthorizationBlockedWithoutFallback() {
+        let account = fixtureAccount()
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-stable-host", accounts: [account], selectedAccountID: account.id))
+        store.readFailuresRemaining = 3
+        let manager = OpenAIAuthManager(store: store)
+        XCTAssertFalse(manager.retryStorageInitialization())
+        XCTAssertFalse(manager.isConnected)
+        XCTAssertTrue(manager.accounts.isEmpty)
+        XCTAssertEqual(store.writeCount, 0)
+        XCTAssertEqual(store.state?.accounts.first?.accessToken, account.accessToken)
+    }
+
     private func request(_ target: String = "/auth/callback?state=fixture&code=fixture",
                          headers: String = "Host: 127.0.0.1:54321\r\n") -> Data {
         Data("GET \(target) HTTP/1.1\r\n\(headers)\r\n".utf8)
@@ -334,7 +380,20 @@ final class OpenAIRuntimeTests: XCTestCase {
 
 private final class MemoryOAuthStore: OpenAICredentialStore {
     var state: OpenAIStoredState?
+    var readFailuresRemaining = 0
+    var readCount = 0
+    var writeCount = 0
     init(state: OpenAIStoredState?) { self.state = state }
-    func read() throws -> OpenAIStoredState? { state }
-    func write(_ state: OpenAIStoredState) throws { self.state = state }
+    func read() throws -> OpenAIStoredState? {
+        readCount += 1
+        if readFailuresRemaining > 0 {
+            readFailuresRemaining -= 1
+            throw OpenAIAuthError.storage
+        }
+        return state
+    }
+    func write(_ state: OpenAIStoredState) throws {
+        writeCount += 1
+        self.state = state
+    }
 }

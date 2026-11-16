@@ -52,6 +52,21 @@ rotation test exposed a late refresh error overwriting the final logout status.
 Refresh/model completions now check captured account, revision, session context
 and logout state before updating UI. A late model-error regression covers the
 same class of race. These follow-up changes require a fresh root CI run.
+Root checkpoint `920005df` subsequently passed 38 unit and two UI tests and built
+the unsigned iPhone Release IPA. Its unsigned simulator screenshot displayed the
+generic secure-storage-unavailable status; the underlying OSStatus was not
+observed. Missing signing/Keychain entitlement is a possible explanation, not a
+confirmed cause. Actual Keychain integration remains unverified. A SideStore
+installation must be signed with the appropriate app provisioning/entitlements
+and validated on a real device; simulator fixture tests do not establish that.
+
+After that checkpoint, initialization recovery was corrected: explicit sign-in
+and reauthorization retry the same protected-storage initialization only when it
+previously failed. Successful recovery restores the existing host/registrations,
+or durably saves a new host only after a successful not-found read. Failed reads
+never wipe or replace saved state or enable memory-only credentials. Three
+injected regressions cover saved-state recovery, new-host recovery and repeated
+failure. This targeted follow-up requires a fresh root CI run.
 
 Windows has no `swift` executable (`swift --version` fails), so this worker could
 not compile or execute XCTest. Root macOS CI must supply compilation/test results.

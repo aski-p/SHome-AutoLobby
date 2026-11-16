@@ -227,29 +227,7 @@ private struct OpenAITokenResponse: Decodable {
         self.store = store
         self.dependencies = dependencies
         super.init()
-        do {
-            if let saved = try store.read() {
-                guard !saved.hostID.isEmpty, saved.hostID.utf8.count <= 256,
-                      saved.accounts.count <= 64, Set(saved.accounts.map(\.id)).count == saved.accounts.count else {
-                    throw OpenAIAuthError.storage
-                }
-                hostID = saved.hostID
-                accounts = saved.accounts
-                let uncertain = saved.uncertainRefreshIDs ?? []
-                guard uncertain.count <= 64, Set(uncertain).isSubset(of: Set(accounts.map(\.id))) else {
-                    throw OpenAIAuthError.storage
-                }
-                uncertainRefreshes = Set(uncertain)
-                selectedAccountID = saved.accounts.contains(where: { $0.id == saved.selectedAccountID }) ? saved.selectedAccountID : nil
-            } else {
-                hostID = "urn:uuid:" + UUID().uuidString.lowercased()
-                try store.write(.init(hostID: hostID, accounts: [], selectedAccountID: nil))
-            }
-            updateSessionStatus()
-        } catch {
-            initializationFailed = true
-            status = OpenAIAuthError.storage.localizedDescription
-        }
+        initializeStorage()
         backgroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                                                     object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -258,6 +236,43 @@ private struct OpenAITokenResponse: Decodable {
                 self?.status = "로그인하는 동안 앱을 화면에 열어 두세요. 다시 로그인해 주세요."
             }
         }
+    }
+
+    private func initializeStorage() {
+        do {
+            let restored: OpenAIStoredState
+            if let saved = try store.read() {
+                guard !saved.hostID.isEmpty, saved.hostID.utf8.count <= 256,
+                      saved.accounts.count <= 64, Set(saved.accounts.map(\.id)).count == saved.accounts.count else {
+                    throw OpenAIAuthError.storage
+                }
+                let uncertain = saved.uncertainRefreshIDs ?? []
+                guard uncertain.count <= 64, Set(uncertain).isSubset(of: Set(saved.accounts.map(\.id))) else {
+                    throw OpenAIAuthError.storage
+                }
+                restored = saved
+            } else {
+                restored = .init(hostID: "urn:uuid:" + UUID().uuidString.lowercased(), accounts: [], selectedAccountID: nil)
+                try store.write(restored)
+            }
+            // Publish only after the entire record was read/validated or the
+            // new stable host was durably saved. Failed reads never become nil.
+            hostID = restored.hostID
+            accounts = restored.accounts
+            uncertainRefreshes = Set(restored.uncertainRefreshIDs ?? [])
+            selectedAccountID = restored.accounts.contains(where: { $0.id == restored.selectedAccountID }) ? restored.selectedAccountID : nil
+            initializationFailed = false
+            updateSessionStatus()
+        } catch {
+            initializationFailed = true
+            status = OpenAIAuthError.storage.localizedDescription
+        }
+    }
+
+    /// Internal so tests can exercise recovery without opening a browser.
+    @discardableResult func retryStorageInitialization() -> Bool {
+        if initializationFailed { initializeStorage() }
+        return !initializationFailed
     }
 
     deinit {
@@ -271,8 +286,12 @@ private struct OpenAITokenResponse: Decodable {
         return (!account.accessToken.isEmpty && account.expiresAt > dependencies.now()) || !(account.refreshToken ?? "").isEmpty
     }
 
-    func signIn() { beginAuthorization(account: nil) }
+    func signIn() {
+        guard !isBusy, retryStorageInitialization() else { return }
+        beginAuthorization(account: nil)
+    }
     func reauthorizeSelected() {
+        guard !isBusy, retryStorageInitialization() else { return }
         guard let account = selectedAccount else { signIn(); return }
         beginAuthorization(account: account)
     }
