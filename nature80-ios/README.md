@@ -1,8 +1,10 @@
 # iPhone client — cloud-built unsigned prototype
 
+**0.2.2 최신:** 모델 목록/선택 자동 복원과 생성 준비 조건 표시, 정상 완료 Responses JSON 호환 처리를 추가했습니다. [검증 보고서](../docs/generation-0.2.2-report.md). 전체 단위51개·UI5개와 iPhone arm64 Release 빌드 통과. 실계정 코드 생성 성공은 재확인이 필요합니다.
+
 0.2.1: 생성 오류를 즉시 표시하고 HTTP 진단을 보존합니다. [최신 검증 보고서](../docs/generation-debug-report.md). 단위44개·UI4개와 iPhone Release 빌드가 통과했습니다. 사용자 실계정의 추론 실패 원인은 아직 확인되지 않았습니다.
 
-**현재 소스0.2.1:** 기본 연결은 ChatGPT 구독 OAuth입니다. 공식 로그인·계정 검증·Keychain·토큰 갱신·모델 조회·완료된 코드 스트림을 구현했습니다. Claude 구독 OAuth는 공식 정책상 제공하지 않습니다.
+**현재 소스0.2.2:** 기본 연결은 ChatGPT 구독 OAuth입니다. 공식 로그인·계정 검증·Keychain·토큰 갱신·모델 조회·완료된 코드 스트림을 구현했습니다. Claude 구독 OAuth는 공식 정책상 제공하지 않습니다.
 [한글 사용법](../docs/ios-korean-guide.md) · [0.2.0 검증 보고서](../docs/oauth-build-report.md).
 0.2.0 체크포인트 소스 `6e9f256d7f78e61af9c2e9bc13781238569a095d`의 [Mac CI](https://github.com/aski-p/SHome-AutoLobby/actions/runs/43855870742)에서 단위41개·UI2개와 iPhone arm64 Release 패키징이 통과했습니다. unsigned 시뮬레이터에서 실제 Keychain 접근 오류가 보였으며 원인과 signed iPhone의 접근 여부는 미확인입니다. 이 결과는 실제 구독 로그인 성공을 뜻하지 않습니다.
 아래 nine-test checkpoint는 이전0.1.0 기록입니다. 0.1.1 한글판은 단위10개·UI1개와 Release 빌드를 통과했습니다. 실제 iPhone OAuth 로그인과 실물 BLE/HID 검증은 별도입니다.
