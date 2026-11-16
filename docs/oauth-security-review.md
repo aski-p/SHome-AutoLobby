@@ -4,13 +4,15 @@ Review scope: `OpenAIOAuthCore.swift`, `OpenAILoopback.swift`, `OpenAIAuthManage
 
 ## Verdict
 
-No Critical finding. Two Important findings require correction before declaring the implementation ready. Core authorization and streaming boundaries are substantially aligned with the binding plan. No real account authentication, token issuance, inference, credential-store reads, or hardware activity was performed. Test code was inspected; this reviewer did not run the macOS build or tests.
+No open Critical or Important findings from this review. The two original Important findings below were resolved in a targeted source re-review of `OpenAIAuthManager.swift` SHA-256 `94ee6fd01268dfa40fc215b82467034f0c026863902bfe267d6a8a7c00f5e8f1`. Core authorization and streaming boundaries are substantially aligned with the binding plan. Build/test acceptance remains separate: the first CI attempt failed and compiler cleanup is in progress; this review does not claim a passing pipeline. No real account authentication, token issuance, inference, credential-store reads, or hardware activity was performed. Test code was inspected; this reviewer did not run the macOS build or tests.
 
-## Important findings
+## Original Important findings — resolved
 
 ### 1. A new account without inference permission replaces the working selection
 
-Location: `ios/Sources/OpenAIAuthManager.swift:462`, especially the unconditional `persist(accounts: next, selected: account.id)` at line 469.
+Status: resolved in targeted source re-review. `hasPermission(account)` now throws before account persistence/selection (`ios/Sources/OpenAIAuthManager.swift:489`), so an identity-valid response without required inference scopes leaves the existing account and model selection unchanged. `testValidIdentityWithoutInferenceScopesDoesNotReplaceActiveAccount` (`ios/Tests/OpenAIRuntimeTests.swift:116`) checks the thrown permission error, previous selection, stored token, account count, and continued connection. This test was inspected, not executed by the reviewer.
+
+Original location: `ios/Sources/OpenAIAuthManager.swift:462`, especially the unconditional `persist(accounts: next, selected: account.id)` at then-line 469. The following describes the original defect and recommended correction, retained as review history.
 
 After validating the ID token, `completeAuthorization` always saves and selects the new account. It never checks `hasPermission(account)` before doing so. If account A is active and a new account B returns a valid identity but scopes without `chatgpt.tokens.use.direct` or `resource.invoke`, B becomes selected and the model catalog is cleared. `isConnected` correctly blocks inference afterward, but the incomplete authorization has already displaced A. This violates the plan's scope validation before active selection and preservation of the previous account on an unsuccessful new connection.
 
@@ -20,7 +22,9 @@ The [registration and sign-in specification](https://developers.openai.com/siwc/
 
 ### 2. Sign-out can confirm revocation using a stale rotating refresh token
 
-Location: `ios/Sources/OpenAIAuthManager.swift:351` through line 365; related cancellation/commit checks in `refresh` and success handling in `revoke`.
+Status: resolved in targeted source re-review. `signOut` immediately blocks local account use, retains and awaits the outstanding refresh without canceling it, then revokes its newest result (`ios/Sources/OpenAIAuthManager.swift:361`). `refresh` permits that replacement to commit during sign-out while retaining revision/token matching checks. Any indeterminate refresh outcome prevents an old-token empty 200 from being presented as confirmed remote revocation. Tests `testLogoutWaitsForRotationAndRevokesNewestToken` and `testAmbiguousRotationCannotClaimRevocationFromOldTokenEmpty200` (`ios/Tests/OpenAIRuntimeTests.swift:144`) use a controlled refresh continuation to check immediate local blocking, delayed revocation, replacement-token selection, and accurate unconfirmed status. These tests were inspected, not executed by the reviewer.
+
+Original location: `ios/Sources/OpenAIAuthManager.swift:351` through then-line 365; related cancellation/commit checks in `refresh` and success handling in `revoke`. The following describes the original defect and recommended correction, retained as review history.
 
 `signOut` snapshots the account, increments its revision, cancels the in-flight refresh task, and immediately revokes the snapshot's refresh token. An account's model reload can refresh without setting `isBusy`, so the UI can invoke sign-out while that refresh is in flight.
 
@@ -29,6 +33,12 @@ Interleaving: the token server accepts refresh token R1 and rotates to R2; befor
 Serialize sign-out with the session's outstanding refresh, prevent new use immediately, and revoke the latest resulting token when available. If cancellation or a transport failure leaves rotation indeterminate, do not claim remote revocation was confirmed; clear locally and give the existing ChatGPT Settings disconnect guidance. Add a controlled in-flight refresh/sign-out regression covering the rotated replacement and indeterminate outcome.
 
 The [accounts and sessions specification](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions) requires serialized rotation, use of the latest replacement, and an explicit notice if remote revocation cannot be confirmed. It also states that an invalid token can return empty HTTP 200, so status alone does not resolve this race.
+
+## Targeted re-review: uncertainty journal
+
+The optional `OpenAIStoredState.uncertainRefreshIDs` field remains compatible with prior records. On initialization, journal entries are bounded and required to belong to stored registrations (`ios/Sources/OpenAIAuthManager.swift:237`). `refresh` persists the uncertainty marker before sending the rotating grant (`:511`); if that journal write fails, the grant is not sent. Successful validated rotation clears the marker in the same atomic Keychain item update as replacement credentials (`:541`). A lost/malformed response or failed replacement write retains the persisted marker. Account reauthorization and local session clearing remove their marker together with the corresponding credential update, restoring the in-memory marker if persistence fails.
+
+Sign-out reads the restored uncertainty state and cannot report confirmed revocation solely from an old token's 200 after an unresolved earlier rotation. `testRefreshUncertaintySurvivesRestartBeforeLogout` (`ios/Tests/OpenAIRuntimeTests.swift:152`) constructs a second manager over the same synthetic store and checks restored uncertainty, unconfirmed remote status, and atomic local clearing. No new Important defect was found in this journal change. This is source/test inspection; actual Keychain failures and process termination were not exercised.
 
 ## Reviewed security properties
 
@@ -44,6 +54,6 @@ The [accounts and sessions specification](https://developers.openai.com/siwc/tok
 
 ## Verification boundaries and remaining acceptance work
 
-The deterministic tests cover PKCE vectors, signature/claim rejection, callback substitution, malformed loopback requests, identity failure preservation, concurrent refresh, transient/terminal refresh behavior, catalog parsing, request shape, fenced output, and terminal stream completion. Add the two regressions above and run the macOS compile/unit/UI pipeline before claiming it passes.
+The deterministic tests cover PKCE vectors, signature/claim rejection, callback substitution, malformed loopback requests, identity failure preservation, concurrent refresh, transient/terminal refresh behavior, catalog parsing, request shape, fenced output, and terminal stream completion. Regression tests for both original findings and restart uncertainty are now present and have been inspected. Complete compiler cleanup and obtain a passing macOS compile/unit/UI pipeline before claiming executable verification succeeds.
 
 Actual iPhone browser-to-loopback feasibility remains explicitly unverified: this uses `ASWebAuthenticationSession` with a nil callback scheme plus `NWListener`, and cancels authorization on real backgrounding. A simulator/unit pass cannot establish that the production iPhone browser reaches the listener while preserving app lifecycle. This is an acceptance-test gap, not a demonstrated defect. User-interactive login must separately verify initial registration, denial/cancellation, returning authorization, refresh, account/workspace separation, model discovery, first completed inference, and confirmed/unconfirmed sign-out reporting. No review claim here implies a real account successfully logged in.

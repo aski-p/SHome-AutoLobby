@@ -149,6 +149,58 @@ final class OpenAIRuntimeTests: XCTestCase {
         try await exerciseLogoutDuringRefresh(ambiguous: true)
     }
 
+    @MainActor func testRefreshUncertaintySurvivesRestartBeforeLogout() async throws {
+        var account = fixtureAccount()
+        account.expiresAt = .distantPast
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-host", accounts: [account], selectedAccountID: account.id))
+        var dependencies = OpenAIRuntimeDependencies()
+        dependencies.request = { request, _ in
+            let url = request.url!
+            if url.path == "/api/accounts/oauth/token" { throw URLError(.networkConnectionLost) }
+            let data = url.path == "/.well-known/openid-configuration" ? Self.revocableDiscoveryFixture : Data()
+            return (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let firstRun = OpenAIAuthManager(store: store, dependencies: dependencies)
+        do { _ = try await firstRun.accessTokenForGeneration(); XCTFail("Expected lost response") } catch { }
+        XCTAssertEqual(store.state?.uncertainRefreshIDs, [account.id])
+        let restarted = OpenAIAuthManager(store: store, dependencies: dependencies)
+        restarted.signOut()
+        for _ in 0..<1_000 where restarted.isBusy { await Task.yield() }
+        XCTAssertFalse(restarted.isBusy)
+        XCTAssertTrue(restarted.status.contains("서버의 세션 해제는 확인하지 못했습니다"))
+        XCTAssertNil(store.state?.accounts.first?.refreshToken)
+        XCTAssertNil(store.state?.uncertainRefreshIDs)
+    }
+
+    @MainActor func testLateModelErrorDoesNotOverwriteCompletedLogoutStatus() async {
+        let account = fixtureAccount()
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-host", accounts: [account], selectedAccountID: account.id))
+        var modelGate: CheckedContinuation<Void, Never>?
+        var dependencies = OpenAIRuntimeDependencies()
+        dependencies.fetchModels = { _ in
+            await withCheckedContinuation { modelGate = $0 }
+            throw OpenAIAuthError.network
+        }
+        dependencies.request = { request, _ in
+            let url = request.url!
+            let data = url.path == "/.well-known/openid-configuration" ? Self.revocableDiscoveryFixture : Data()
+            return (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let manager = OpenAIAuthManager(store: store, dependencies: dependencies)
+        let loading = Task { await manager.loadModels() }
+        for _ in 0..<1_000 where modelGate == nil { await Task.yield() }
+        guard let gate = modelGate else { loading.cancel(); XCTFail("Model request did not start"); return }
+        manager.signOut()
+        for _ in 0..<1_000 where manager.isBusy { await Task.yield() }
+        XCTAssertFalse(manager.isBusy)
+        let logoutStatus = manager.status
+        gate.resume()
+        await loading.value
+        XCTAssertEqual(manager.status, logoutStatus)
+        XCTAssertTrue(manager.models.isEmpty)
+        XCTAssertFalse(manager.isConnected)
+    }
+
     @MainActor private func exerciseLogoutDuringRefresh(ambiguous: Bool) async throws {
         var account = fixtureAccount()
         account.expiresAt = .distantPast

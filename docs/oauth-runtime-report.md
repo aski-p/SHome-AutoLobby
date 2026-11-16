@@ -30,6 +30,9 @@ for an already-running rotation to finish and revokes its newest token before
 clearing credentials; stale completion after a new authorization cannot restore
 an old session. An ambiguous/lost refresh response prevents a claim of confirmed
 remote revocation even when revoking the old token returns empty HTTP 200.
+An optional uncertainty journal in the same atomic Keychain record is written
+before rotation, survives app restart and clears together with a replacement or
+local logout, including compatibility with records lacking the new field.
 Network/server failures preserve stored
 credentials. Documented unusable refresh-grant codes clear tokens while retaining
 registration. Logout attempts discovered revocation with bounded retry/backoff,
@@ -42,7 +45,13 @@ identity validation or missing scopes preserving the active account, concurrent 
 transient versus terminal refresh errors, scope/expiry gating and confirmed
 logout retaining registration. Gated refresh/logout overlap tests exercise newest
 token revocation and ambiguous-response status. No real credentials were accessed, browser login
-was initiated, inference request was sent, or hardware was operated.
+was initiated, inference request was sent, or hardware was operated. A restart
+fixture also verifies that a lost rotation response remains unconfirmed.
+The first root macOS checkpoint compiled successfully; its gated ambiguous
+rotation test exposed a late refresh error overwriting the final logout status.
+Refresh/model completions now check captured account, revision, session context
+and logout state before updating UI. A late model-error regression covers the
+same class of race. These follow-up changes require a fresh root CI run.
 
 Windows has no `swift` executable (`swift --version` fails), so this worker could
 not compile or execute XCTest. Root macOS CI must supply compilation/test results.

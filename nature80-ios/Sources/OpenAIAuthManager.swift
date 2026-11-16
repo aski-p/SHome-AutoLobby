@@ -71,6 +71,8 @@ struct OpenAIStoredState: Codable {
     var hostID: String
     var accounts: [OpenAIAccount]
     var selectedAccountID: String?
+    // Optional for compatibility with records written before refresh journaling.
+    var uncertainRefreshIDs: [String]? = nil
 }
 
 protocol OpenAICredentialStore {
@@ -217,6 +219,7 @@ private struct OpenAITokenResponse: Decodable {
     // An empty-200 revocation of the old token cannot prove that session ended.
     private var uncertainRefreshes = Set<String>()
     private var revisions: [String: Int] = [:]
+    private var sessionContext = UUID()
     private var signingOut = Set<String>()
     private var backgroundObserver: NSObjectProtocol?
 
@@ -232,6 +235,11 @@ private struct OpenAITokenResponse: Decodable {
                 }
                 hostID = saved.hostID
                 accounts = saved.accounts
+                let uncertain = saved.uncertainRefreshIDs ?? []
+                guard uncertain.count <= 64, Set(uncertain).isSubset(of: Set(accounts.map(\.id))) else {
+                    throw OpenAIAuthError.storage
+                }
+                uncertainRefreshes = Set(uncertain)
                 selectedAccountID = saved.accounts.contains(where: { $0.id == saved.selectedAccountID }) ? saved.selectedAccountID : nil
             } else {
                 hostID = "urn:uuid:" + UUID().uuidString.lowercased()
@@ -271,6 +279,7 @@ private struct OpenAITokenResponse: Decodable {
 
     func cancelSignIn() {
         guard authorizationID != nil || authorizationTask != nil || loopback != nil || browser != nil else { return }
+        sessionContext = UUID()
         authorizationID = nil
         authorizationTask?.cancel()
         authorizationTask = nil
@@ -286,6 +295,7 @@ private struct OpenAITokenResponse: Decodable {
         guard !isBusy, accounts.contains(where: { $0.id == id }), !signingOut.contains(id) else { return }
         do {
             try persist(accounts: accounts, selected: id)
+            sessionContext = UUID()
             models = []
             selectedModel = ""
             updateSessionStatus()
@@ -298,6 +308,8 @@ private struct OpenAITokenResponse: Decodable {
             throw OpenAIAuthError.notConnected
         }
         guard hasPermission(account) else { throw OpenAIAuthError.missingPermission }
+        let context = sessionContext
+        let revision = revisions[account.id, default: 0]
         let now = dependencies.now()
         let valid = !account.accessToken.isEmpty && account.expiresAt > now
         if valid, account.expiresAt.timeIntervalSince(now) > 60 { return account.accessToken }
@@ -315,8 +327,7 @@ private struct OpenAITokenResponse: Decodable {
             task = existing
             ownsTask = false
         } else {
-            let revision = revisions[account.id, default: 0]
-            task = Task { @MainActor in try await self.refresh(account, revision: revision) }
+            task = Task { @MainActor in try await self.refresh(account, revision: revision, context: context) }
             refreshTasks[account.id] = task
             ownsTask = true
         }
@@ -324,27 +335,30 @@ private struct OpenAITokenResponse: Decodable {
         do {
             let refreshed = try await task.value
             try Task.checkCancellation()
-            guard selectedAccountID == account.id, !signingOut.contains(account.id),
+            guard isCurrentContext(context, accountID: account.id, revision: revision),
                   selectedAccount?.accessToken == refreshed.accessToken else { throw OpenAIAuthError.accountChanged }
             guard hasPermission(refreshed) else { throw OpenAIAuthError.missingPermission }
             return refreshed.accessToken
         } catch {
-            status = message(error)
+            if isCurrentContext(context, accountID: account.id, revision: revision) { status = message(error) }
             throw error
         }
     }
 
     func loadModels() async {
+        let context = sessionContext
         let accountID = selectedAccountID
+        let revision = accountID.map { revisions[$0, default: 0] }
         do {
             let token = try await accessTokenForGeneration()
             let catalog = try await dependencies.fetchModels(token)
-            guard accountID == selectedAccountID, selectedAccount?.accessToken == token, isConnected else { return }
+            guard isCurrentContext(context, accountID: accountID, revision: revision),
+                  selectedAccount?.accessToken == token, isConnected else { return }
             models = catalog
             if !catalog.contains(where: { $0.slug == selectedModel }) { selectedModel = catalog.first?.slug ?? "" }
             status = "ChatGPT 계정이 연결되었습니다. 사용할 모델을 선택해 주세요."
         } catch {
-            guard accountID == selectedAccountID else { return }
+            guard isCurrentContext(context, accountID: accountID, revision: revision) else { return }
             models = []
             selectedModel = ""
             status = message(error)
@@ -354,6 +368,7 @@ private struct OpenAITokenResponse: Decodable {
     func signOut() {
         guard let account = selectedAccount, !signingOut.contains(account.id) else { return }
         cancelSignIn()
+        sessionContext = UUID()
         signingOut.insert(account.id)
         let runningRefresh = refreshTasks[account.id]
         models = []
@@ -401,6 +416,7 @@ private struct OpenAITokenResponse: Decodable {
         guard !initializationFailed else { status = OpenAIAuthError.storage.localizedDescription; return }
         guard UIApplication.shared.applicationState == .active else { status = OpenAIAuthError.browserUnavailable.localizedDescription; return }
         let attempt = UUID()
+        sessionContext = UUID()
         authorizationID = attempt
         callbackCaptured = false
         isBusy = true
@@ -483,19 +499,31 @@ private struct OpenAITokenResponse: Decodable {
         var next = accounts
         if let index = next.firstIndex(where: { $0.id == account.id }) { next[index] = account }
         else { guard next.count < 64 else { throw OpenAIAuthError.storage }; next.append(account) }
-        try persist(accounts: next, selected: account.id)
+        let wasUncertain = uncertainRefreshes.remove(account.id) != nil
+        do { try persist(accounts: next, selected: account.id) }
+        catch {
+            if wasUncertain { uncertainRefreshes.insert(account.id) }
+            throw error
+        }
         revisions[account.id, default: 0] += 1
-        uncertainRefreshes.remove(account.id)
+        sessionContext = UUID()
         refreshTasks.removeValue(forKey: account.id)?.cancel()
         models = []
         selectedModel = ""
         updateSessionStatus()
     }
 
-    private func refresh(_ account: OpenAIAccount, revision: Int) async throws -> OpenAIAccount {
+    private func refresh(_ account: OpenAIAccount, revision: Int, context: UUID) async throws -> OpenAIAccount {
         do {
             let configuration = try await getDiscovery()
-            uncertainRefreshes.insert(account.id)
+            // Journal before sending a rotating grant. A process exit or lost
+            // response must remain distinguishable after the next app launch.
+            let newlyUncertain = uncertainRefreshes.insert(account.id).inserted
+            do { try persist(accounts: accounts, selected: selectedAccountID) }
+            catch {
+                if newlyUncertain { uncertainRefreshes.remove(account.id) }
+                throw error
+            }
             let response = try await tokenRequest(endpoint: configuration.tokenEndpoint, fields: [
                 "grant_type": "refresh_token", "client_id": account.clientID,
                 "refresh_token": account.refreshToken ?? "", "resource": "https://api.openai.com/v1"
@@ -520,8 +548,12 @@ private struct OpenAITokenResponse: Decodable {
             updated.earliestRefreshAt = response.earliestRefreshAt
             var next = accounts
             next[index] = updated
-            try persist(accounts: next, selected: selectedAccountID)
             uncertainRefreshes.remove(account.id)
+            do { try persist(accounts: next, selected: selectedAccountID) }
+            catch {
+                uncertainRefreshes.insert(account.id)
+                throw error
+            }
             return updated
         } catch {
             if case OpenAIAuthError.terminalGrant = error,
@@ -529,6 +561,9 @@ private struct OpenAITokenResponse: Decodable {
                 do { try clearSession(accountID: account.id) }
                 catch { clearSessionInMemory(accountID: account.id) }
                 revisions[account.id, default: 0] += 1
+                if sessionContext == context, selectedAccountID == account.id {
+                    status = OpenAIAuthError.terminalGrant.localizedDescription
+                }
             }
             throw error
         }
@@ -604,7 +639,8 @@ private struct OpenAITokenResponse: Decodable {
     }
 
     private func persist(accounts: [OpenAIAccount], selected: String?) throws {
-        try store.write(.init(hostID: hostID, accounts: accounts, selectedAccountID: selected))
+        try store.write(.init(hostID: hostID, accounts: accounts, selectedAccountID: selected,
+                              uncertainRefreshIDs: uncertainRefreshes.isEmpty ? nil : uncertainRefreshes.sorted()))
         self.accounts = accounts
         selectedAccountID = selected
     }
@@ -621,17 +657,29 @@ private struct OpenAITokenResponse: Decodable {
     }
 
     private func clearSession(accountID: String) throws {
-        try persist(accounts: accounts.map { $0.id == accountID ? cleared($0) : $0 }, selected: selectedAccountID)
+        let wasUncertain = uncertainRefreshes.remove(accountID) != nil
+        do { try persist(accounts: accounts.map { $0.id == accountID ? cleared($0) : $0 }, selected: selectedAccountID) }
+        catch {
+            if wasUncertain { uncertainRefreshes.insert(accountID) }
+            throw error
+        }
         if selectedAccountID == accountID { models = []; selectedModel = "" }
     }
 
     private func clearSessionInMemory(accountID: String) {
+        uncertainRefreshes.remove(accountID)
         accounts = accounts.map { $0.id == accountID ? cleared($0) : $0 }
         if selectedAccountID == accountID { models = []; selectedModel = "" }
     }
 
     private func hasPermission(_ account: OpenAIAccount) -> Bool {
         Set(["chatgpt.tokens.use.direct", "resource.invoke"]).isSubset(of: Set(account.scopes))
+    }
+
+    private func isCurrentContext(_ context: UUID, accountID: String?, revision: Int?) -> Bool {
+        guard context == sessionContext, selectedAccountID == accountID else { return false }
+        guard let accountID else { return true }
+        return !signingOut.contains(accountID) && revision == revisions[accountID, default: 0]
     }
 
     private func updateSessionStatus() {
