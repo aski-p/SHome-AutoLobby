@@ -1,7 +1,48 @@
 import XCTest
+import UIKit
 @testable import Nature80Client
 
 final class OpenAIRuntimeTests: XCTestCase {
+    @MainActor func testRestoredAccountLoadsCatalogWhenAppBecomesActive() async {
+        let account = fixtureAccount()
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-host", accounts: [account], selectedAccountID: account.id))
+        var fetchCount = 0
+        var dependencies = OpenAIRuntimeDependencies()
+        dependencies.fetchModels = { token in
+            XCTAssertEqual(token, account.accessToken)
+            fetchCount += 1
+            return [.init(slug: "fixture-model", displayName: "Fixture model")]
+        }
+        dependencies.request = { _, _ in XCTFail("A valid restored account must not start OAuth"); throw OpenAIAuthError.network }
+        let manager = OpenAIAuthManager(store: store, dependencies: dependencies)
+        XCTAssertTrue(manager.isConnected)
+        XCTAssertTrue(manager.selectedModel.isEmpty)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        for _ in 0..<1_000 where manager.selectedModel.isEmpty { await Task.yield() }
+        XCTAssertEqual(fetchCount, 1)
+        XCTAssertEqual(manager.selectedModel, "fixture-model")
+        XCTAssertEqual(manager.models.map(\.slug), ["fixture-model"])
+        XCTAssertEqual(store.state?.accounts.first?.accessToken, account.accessToken)
+    }
+
+    @MainActor func testConcurrentCatalogLoadsShareOneRequest() async {
+        let account = fixtureAccount()
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-host", accounts: [account], selectedAccountID: account.id))
+        var fetchCount = 0
+        var dependencies = OpenAIRuntimeDependencies()
+        dependencies.fetchModels = { _ in
+            fetchCount += 1
+            try await Task.sleep(nanoseconds: 20_000_000)
+            return [.init(slug: "fixture-model", displayName: "Fixture model")]
+        }
+        let manager = OpenAIAuthManager(store: store, dependencies: dependencies)
+        async let first: Void = manager.loadModels()
+        async let second: Void = manager.loadModels()
+        _ = await (first, second)
+        XCTAssertEqual(fetchCount, 1)
+        XCTAssertEqual(manager.selectedModel, "fixture-model")
+    }
+
     @MainActor func testStorageRetryRestoresSavedRegistrationAfterInitialReadFailure() {
         let account = fixtureAccount()
         let store = MemoryOAuthStore(state: .init(hostID: "fixture-stable-host", accounts: [account], selectedAccountID: account.id))

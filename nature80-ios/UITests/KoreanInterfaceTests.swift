@@ -1,6 +1,26 @@
 import XCTest
 
 final class KoreanInterfaceTests: XCTestCase {
+    func testDisabledGenerationExplainsMissingPrerequisiteAfterPromptEntry() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let prompt = app.textViews["AI에 보낼 질문"]
+        for _ in 0..<15 {
+            if prompt.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(prompt.exists)
+        prompt.tap()
+        prompt.typeText("Write a sorting function")
+        app.buttons["dismissPromptKeyboardButton"].tap()
+        let generate = app.buttons["generateCodeButton"]
+        XCTAssertTrue(generate.exists)
+        XCTAssertFalse(generate.isEnabled)
+        XCTAssertTrue(app.staticTexts["generationBlockReason"].exists)
+        attach(app, name: "07-Generation-prerequisite-explained")
+    }
+
     func testEmptyPreviewExplainsThatNoCodeHasBeenGenerated() {
         continueAfterFailure = false
         let app = XCUIApplication()
