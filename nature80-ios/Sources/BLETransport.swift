@@ -16,7 +16,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     static let txID = CBUUID(string: "9ee10003-7c90-4f43-b8f6-31ed8c6a0001")
 
     @Published private(set) var devices: [DiscoveredReceiver] = []
-    @Published private(set) var status = "Disconnected — development-board service only"
+    @Published private(set) var status = "연결 안 됨 · 앱 전용 수신 장치가 필요합니다"
     @Published private(set) var isReady = false
     @Published private(set) var isScanning = false
     var onStop: ((String) -> Void)?
@@ -64,7 +64,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
             if central.state == .poweredOn { startScan() }
             else { centralManagerDidUpdateState(central) }
         } else {
-            status = "Requesting Bluetooth availability…"
+            status = "블루투스 사용 가능 여부를 확인하고 있습니다…"
             central = CBCentralManager(delegate: self, queue: .main,
                                        options: [CBCentralManagerOptionShowPowerAlertKey: false])
         }
@@ -73,7 +73,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     private func startScan() {
         guard scanRequested, let central, central.state == .poweredOn else { return }
         isScanning = true
-        status = "Scanning for experimental dev-board receivers…"
+        status = "앱 전용 수신 장치를 찾고 있습니다…"
         // Never scan HID services, retrieve a known Nature80, or connect by product name.
         central.scanForPeripherals(withServices: [Self.serviceID],
                                    options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
@@ -84,7 +84,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
             self.central?.stopScan()
             self.isScanning = false
             self.scanRequested = false
-            self.status = "Scan ended. Select an enrolled dev board, or scan again."
+            self.status = "검색을 마쳤습니다. 등록한 수신 장치를 선택하거나 다시 검색하세요."
         }
     }
 
@@ -96,11 +96,11 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         isScanning = false
         peripheral = device
         device.delegate = self
-        status = "Connecting — receiver must enforce encrypted, authenticated bonding"
+        status = "수신 장치에 안전하게 연결하고 있습니다…"
         central.connect(device, options: nil)
         setupTimeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(12)) } catch { return }
-            self?.disconnect(reason: "Connection/setup timed out. No transfer was resumed.")
+            self?.disconnect(reason: "장치 연결 시간이 초과됐습니다. 전송을 재개하지 않았습니다.")
         }
     }
 
@@ -134,10 +134,10 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         try Task.checkCancellation()
         guard pending == nil, let peripheral, peripheral.state == .connected, let rx, let tx,
               tx.isNotifying, central?.state == .poweredOn else {
-            throw ClientError.invalid("BLE is unavailable or another command is awaiting acknowledgement.")
+            throw ClientError.invalid("블루투스를 사용할 수 없거나 이전 요청의 응답을 기다리고 있습니다.")
         }
         let limit = min(20, peripheral.maximumWriteValueLength(for: .withResponse))
-        guard limit > 0 else { throw ClientError.invalid("Receiver cannot accept writes.") }
+        guard limit > 0 else { throw ClientError.invalid("이 장치는 코드 전송을 받을 수 없습니다.") }
         let encoded = request.encoded
         let fragments = stride(from: 0, to: encoded.count, by: limit).map {
             Data(encoded[$0..<min($0 + limit, encoded.count)])
@@ -151,14 +151,14 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
                 waiting.timeout = Task { [weak self, id = waiting.id] in
                     do { try await Task.sleep(for: .seconds(5)) } catch { return }
                     guard let self, self.pending?.id == id else { return }
-                    self.disconnect(reason: "BLE acknowledgement timed out. Stopped; never replay partial typing.")
+                    self.disconnect(reason: "장치 응답 시간이 초과돼 중단했습니다. 이미 입력한 내용은 다시 보내지 않습니다.")
                 }
                 peripheral.writeValue(fragments[0], for: rx, type: .withResponse)
             }
         } onCancel: {
             Task { @MainActor [weak self] in
                 guard let self, self.pending?.id == operationID else { return }
-                self.disconnect(reason: "Operation cancelled; receiver must release all keys.")
+                self.disconnect(reason: "작업을 취소했습니다. 수신 장치는 모든 키를 해제해야 합니다.")
             }
         }
     }
@@ -176,16 +176,16 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         case .poweredOn:
             if scanRequested { startScan() }
         case .unknown, .resetting:
-            if peripheral != nil { disconnect(reason: "Bluetooth reset; transfer approval invalidated.") }
-            else { status = "Bluetooth is initializing…" }
+            if peripheral != nil { disconnect(reason: "블루투스 상태가 바뀌어 전송 승인을 취소했습니다.") }
+            else { status = "블루투스를 준비하고 있습니다…" }
         case .poweredOff:
-            disconnect(reason: "Bluetooth is off. Receiver disconnect/watchdog must stop typing.")
+            disconnect(reason: "블루투스가 꺼져 연결을 중단했습니다. 수신 장치는 연결 상실 시 입력을 멈춰야 합니다.")
         case .unauthorized:
-            disconnect(reason: "Bluetooth permission denied. Enable it in iOS Settings to use an approved dev board.")
+            disconnect(reason: "블루투스 권한이 없습니다. 아이폰 설정에서 이 앱의 블루투스 사용을 허용하세요.")
         case .unsupported:
-            disconnect(reason: "Bluetooth LE is unsupported on this device.")
+            disconnect(reason: "이 기기는 필요한 블루투스 기능을 지원하지 않습니다.")
         @unknown default:
-            disconnect(reason: "Bluetooth is unavailable.")
+            disconnect(reason: "블루투스를 사용할 수 없습니다.")
         }
     }
 
@@ -196,30 +196,30 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         guard advertised.contains(Self.serviceID) else { return }
         discovered[device.identifier] = device
         guard !devices.contains(where: { $0.id == device.identifier }) else { return }
-        let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? "Experimental receiver"
+        let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? "수신 장치"
         devices.append(DiscoveredReceiver(id: device.identifier, name: name))
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         guard peripheral === self.peripheral else { central.cancelPeripheralConnection(peripheral); return }
-        status = "Discovering custom development service…"
+        status = "수신 장치의 코드 전송 기능을 확인하고 있습니다…"
         peripheral.discoverServices([Self.serviceID])
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
         guard peripheral === self.peripheral else { return }
-        disconnect(reason: "Could not connect. Confirm local enrollment and authenticated bonding on the dev board.")
+        disconnect(reason: "연결하지 못했습니다. 수신 보드의 등록 허용 상태와 페어링을 확인하세요.")
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         guard peripheral === self.peripheral else { return }
-        disconnect(reason: "Receiver disconnected. Approval invalidated; compare any partial text manually.")
+        disconnect(reason: "수신 장치와 연결이 끊겨 승인을 취소했습니다. 이미 입력된 내용을 직접 확인하세요.")
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard peripheral === self.peripheral else { return }
         guard error == nil, let service = peripheral.services?.first(where: { $0.uuid == Self.serviceID }) else {
-            disconnect(reason: "Experimental service was not found. Stock Nature80 is not supported.")
+            disconnect(reason: "앱에서 사용하는 코드 수신 기능을 찾지 못했습니다. 기본 Nature80의 지원은 확인되지 않았습니다.")
             return
         }
         peripheral.discoverCharacteristics([Self.rxID, Self.txID], for: service)
@@ -231,19 +231,19 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
               let rx = service.characteristics?.first(where: { $0.uuid == Self.rxID }),
               let tx = service.characteristics?.first(where: { $0.uuid == Self.txID }),
               rx.properties.contains(.write), tx.properties.contains(.notify) else {
-            disconnect(reason: "Receiver lacks required write-with-response / notify characteristics.")
+            disconnect(reason: "장치에 필요한 코드 수신·응답 기능이 없습니다.")
             return
         }
         self.rx = rx
         self.tx = tx
-        status = "Enabling notifications before HELLO…"
+        status = "장치 응답을 받을 준비를 하고 있습니다…"
         peripheral.setNotifyValue(true, for: tx)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === self.peripheral, characteristic.uuid == Self.txID else { return }
         guard error == nil, characteristic.isNotifying else {
-            disconnect(reason: "Receiver notifications are unavailable.")
+            disconnect(reason: "수신 장치의 응답 알림을 사용할 수 없습니다.")
             return
         }
         Task { [weak self] in
@@ -252,20 +252,20 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
                 let hello = try BLEFrame(opcode: .hello)
                 let ack = try await self.exchange(hello, states: [.connected], nextSequence: 0)
                 guard peripheral === self.peripheral else { return }
-                guard ack.typed == 0 else { throw ClientError.invalid("Fresh connection reported prior typing.") }
+                guard ack.typed == 0 else { throw ClientError.invalid("새 연결에서 이전 입력 기록이 보고돼 안전을 위해 중단했습니다.") }
                 self.setupTimeout?.cancel()
                 self.setupTimeout = nil
                 self.isReady = true
-                self.status = "Custom dev board ready — physical start confirmation required"
+                self.status = "수신 장치 연결 완료 · 입력 시작 전 보드의 확인 버튼을 눌러야 합니다"
             } catch {
-                if peripheral === self.peripheral { self.disconnect(reason: error.localizedDescription) }
+                if peripheral === self.peripheral { self.disconnect(reason: ClientError.userMessage(for: error)) }
             }
         }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === self.peripheral, characteristic.uuid == Self.rxID, let waiting = pending else { return }
-        guard error == nil else { disconnect(reason: "BLE write failed. Stopped without retry."); return }
+        guard error == nil else { disconnect(reason: "장치 전송에 실패해 중단했습니다. 자동 재전송하지 않습니다."); return }
         waiting.written += 1
         if waiting.written < waiting.fragments.count {
             peripheral.writeValue(waiting.fragments[waiting.written], for: characteristic, type: .withResponse)
@@ -275,7 +275,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === self.peripheral, characteristic.uuid == Self.txID else { return }
         guard error == nil, let bytes = characteristic.value else {
-            disconnect(reason: "BLE notification failed.")
+            disconnect(reason: "장치의 응답을 받지 못했습니다.")
             return
         }
         do {
@@ -283,19 +283,19 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
                 let ack = try Acknowledgement(frame: frame)
                 if frame.opcode == .complete {
                     guard ack.requestOpcode == .start, ack.state == .complete, ack.errorCode == 0 else {
-                        throw ClientError.invalid("Invalid completion notification.")
+                        throw ClientError.invalid("장치의 완료 응답이 올바르지 않습니다.")
                     }
-                    guard let onComplete else { throw ClientError.invalid("Unexpected completion notification.") }
+                    guard let onComplete else { throw ClientError.invalid("예상하지 못한 완료 응답을 받았습니다.") }
                     onComplete(ack)
                 } else {
                     guard let waiting = pending, waiting.ack == nil else {
-                        throw ClientError.invalid("Unsolicited or duplicate acknowledgement.")
+                        throw ClientError.invalid("예상하지 못했거나 중복된 장치 응답을 받았습니다.")
                     }
                     try ack.validate(for: waiting.request, states: waiting.states, nextSequence: waiting.nextSequence)
                     waiting.ack = ack
                     finishIfReady()
                 }
             }
-        } catch { disconnect(reason: error.localizedDescription) }
+        } catch { disconnect(reason: ClientError.userMessage(for: error)) }
     }
 }

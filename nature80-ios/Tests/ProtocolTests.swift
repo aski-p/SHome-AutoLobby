@@ -2,6 +2,18 @@ import XCTest
 @testable import Nature80Client
 
 final class ProtocolTests: XCTestCase {
+    func testLocalizedErrorsKeepReasonAndDoNotExposeNetworkDetails() {
+        let reason = "수신 장치의 물리 확인이 필요합니다."
+        XCTAssertEqual(ClientError.userMessage(for: ClientError.invalid(reason)), reason)
+        let error = URLError(.cannotConnectToHost, userInfo: [
+            NSURLErrorFailingURLStringErrorKey: "https://private.example.invalid/secret-path"
+        ])
+        let message = ClientError.userMessage(for: error)
+        XCTAssertFalse(message.contains("private.example.invalid"))
+        XCTAssertFalse(message.contains("secret-path"))
+        XCTAssertNotEqual(message, error.localizedDescription)
+    }
+
     // Catch byte-order changes, nonzero flags, and accidental UTF-8/text framing.
     func testPrepareWireBytesMatchIndependentFixture() throws {
         let frame = try BLEFrame(opcode: .prepare, transferID: 0x12345678,

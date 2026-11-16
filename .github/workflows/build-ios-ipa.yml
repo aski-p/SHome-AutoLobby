@@ -61,6 +61,12 @@ jobs:
             -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos \
             -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build 2>&1 | tee artifacts/build.log
+      - name: Export UI screenshots
+        if: always()
+        run: |
+          if test -d artifacts/Tests.xcresult; then
+            xcrun xcresulttool export attachments --path artifacts/Tests.xcresult --output-path artifacts/screenshots || echo 'Screenshot export unavailable; see XCTest result bundle'
+          fi
       - name: Package and inspect IPA
         run: |
           set -euo pipefail
@@ -78,6 +84,9 @@ jobs:
               info=plistlib.loads(z.read(prefix+'Info.plist'))
               assert info['CFBundleIdentifier']=='org.nature80.experimental.client'
               assert info['CFBundlePackageType']=='APPL'
+              assert info['CFBundleDisplayName']=='코드 키보드'
+              assert info['CFBundleDevelopmentRegion']=='ko'
+              assert info['CFBundleShortVersionString']=='0.1.1'
               assert prefix+info['CFBundleExecutable'] in z.namelist()
               assert info['NSBluetoothAlwaysUsageDescription']
               assert not info['NSAppTransportSecurity']['NSAllowsArbitraryLoads']
@@ -91,7 +100,7 @@ jobs:
           Path('artifacts/BUILD_INFO.json').write_text(json.dumps(metadata,indent=2))
           print(json.dumps(metadata,indent=2))
           PY
-          zip -r -X artifacts/Nature80Client-source.zip Sources Tests Info.plist project.yml
+          zip -r -X artifacts/Nature80Client-source.zip Sources Tests UITests Info.plist project.yml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

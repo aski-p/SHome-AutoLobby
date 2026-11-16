@@ -36,6 +36,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.nature80.experimental.client.tests
         GENERATE_INFOPLIST_FILE: YES
+  Nature80ClientUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Nature80Client
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.nature80.experimental.client.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Nature80Client:
     build:
@@ -44,3 +55,4 @@ schemes:
     test:
       targets:
         - Nature80ClientTests
+        - Nature80ClientUITests

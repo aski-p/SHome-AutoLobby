@@ -2,13 +2,13 @@ import Foundation
 import Combine
 
 enum TransferPhase: String {
-    case idle = "Not transferred", uploading = "Buffering and verifying"
-    case armed = "Buffered — waiting for your Start action"
-    case starting = "Starting once — waiting for acknowledgement"
-    case typing = "Typing", pausing = "Pausing", paused = "Paused"
-    case resuming = "Resuming once — waiting for acknowledgement"
-    case complete = "HID reports submitted — verify inserted text"
-    case stopped = "Stopped — partial text may remain"
+    case idle = "전송 전", uploading = "코드 전송·검증 중"
+    case armed = "코드 준비 완료 · 입력 시작을 기다리는 중"
+    case starting = "입력 시작 요청 · 응답 대기 중"
+    case typing = "입력 중", pausing = "일시 정지 요청 중", paused = "일시 정지됨"
+    case resuming = "입력 재개 요청 · 응답 대기 중"
+    case complete = "입력 전송 완료 · 편집기 내용을 직접 확인하세요"
+    case stopped = "중단됨 · 일부 입력이 남아 있을 수 있습니다"
 
     var isActive: Bool {
         [.uploading, .armed, .starting, .typing, .pausing, .paused, .resuming].contains(self)
@@ -43,7 +43,7 @@ final class ClientModel: ObservableObject {
     @Published private(set) var sentBytes = 0
     @Published private(set) var typedBytes = 0
     @Published private(set) var totalBytes = 0
-    @Published private(set) var message = "Review generated code, approve exact bytes, then buffer it. Typing requires a separate Start action and the board's physical confirmation."
+    @Published private(set) var message = "생성된 코드를 검토·승인한 뒤 장치로 보내세요. 실제 입력은 보드의 물리 확인과 별도의 입력 시작이 필요합니다."
     @Published private(set) var modelName = ""
 
     private var generationTask: Task<Void, Never>?
@@ -63,7 +63,7 @@ final class ClientModel: ObservableObject {
 
     var validationMessage: String? {
         do { _ = try ApprovedCode.validate(preview); return nil }
-        catch { return error.localizedDescription }
+        catch { return ClientError.userMessage(for: error) }
     }
 
     var canApprove: Bool {
@@ -80,7 +80,7 @@ final class ClientModel: ObservableObject {
         approval = nil
         if reviewedSetup { reviewedSetup = false }
         resumeConsent = false
-        if phase.isActive { stop(reason: "Code or selection changed. Approval invalidated and transfer stopped.") }
+        if phase.isActive { stop(reason: "코드나 선택이 바뀌어 승인을 취소하고 전송을 중단했습니다.") }
     }
 
     func selectBlock(_ id: UUID) {
@@ -98,8 +98,8 @@ final class ClientModel: ObservableObject {
         selectedBlockID = blocks.first?.id
         preview = blocks.first?.code ?? ""
         phase = .idle
-        modelName = "Offline sample — no API call"
-        message = "MOCK PREVIEW ONLY. This sample cannot be approved or transmitted. Use Generate with your HTTPS relay for a real request."
+        modelName = "오프라인 예제 · AI 호출 없음"
+        message = "예제 미리보기입니다. 승인하거나 키보드로 전송할 수 없습니다. 새 코드는 서버 연결 후 생성하세요."
     }
 
     func generate() {
@@ -110,7 +110,7 @@ final class ClientModel: ObservableObject {
         let selectedLanguage = language
         let question = prompt
         isGenerating = true
-        message = "Requesting code blocks from your configured relay…"
+        message = "서버에 코드 생성을 요청하고 있습니다…"
         generationTask = Task { [weak self] in
             guard let self else { return }
             defer { self.isGenerating = false; self.generationTask = nil }
@@ -119,13 +119,13 @@ final class ClientModel: ObservableObject {
                                                              prompt: question, language: selectedLanguage)
                 try Task.checkCancellation()
                 guard self.provider == selectedProvider, self.language == selectedLanguage else {
-                    throw ClientError.invalid("Provider/language changed. Generate again for the selected settings.")
+                    throw ClientError.invalid("AI나 언어 선택이 바뀌었습니다. 현재 설정으로 코드를 다시 생성하세요.")
                 }
                 try self.acceptGeneratedResponse(result)
             } catch is CancellationError {
-                self.message = "Generation cancelled. No code was approved or transmitted."
+                self.message = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다."
             } catch {
-                self.message = error.localizedDescription
+                self.message = ClientError.userMessage(for: error)
             }
         }
     }
@@ -139,26 +139,26 @@ final class ClientModel: ObservableObject {
     // no network/Bluetooth work and keeps server demo results preview-only.
     func acceptGeneratedResponse(_ result: GenerationResponse) throws {
         guard !phase.isActive, result.provider == provider, !result.blocks.isEmpty else {
-            throw ClientError.invalid("Response no longer matches the current request.")
+            throw ClientError.invalid("응답이 현재 요청과 일치하지 않습니다. 코드를 다시 생성하세요.")
         }
         invalidateApproval()
         isMockPreview = result.demo == true
         blocks = result.blocks
         selectedBlockID = result.blocks.first?.id
         preview = result.blocks.first?.code ?? ""
-        modelName = "\(result.provider.title) / \(result.model)\(isMockPreview ? " — DEMO preview only" : "")"
+        modelName = "\(result.provider.title) / \(result.model)\(isMockPreview ? " · 예제 미리보기 전용" : "")"
         phase = .idle
         message = isMockPreview
-            ? "DEMO relay response: synthetic preview only. Approval and transmission are disabled. Configure a live approved relay for real generation."
-            : "Only code blocks are shown. Select one, edit the exact preview and verify the editor setup before approval."
+            ? "서버가 반환한 예제 미리보기입니다. 승인과 전송을 사용할 수 없습니다. 새 코드를 생성하려면 실제 AI 서버를 설정하세요."
+            : "코드 블록만 표시했습니다. 하나를 선택해 검토·수정하고 PC 편집기 설정을 확인한 뒤 승인하세요."
     }
 
     func approve() {
         guard canApprove else { return }
         do {
             approval = try ApprovedCode(code: preview)
-            message = "Approved exact preview hash. Buffering does not type; Start remains a separate action."
-        } catch { message = error.localizedDescription }
+            message = "현재 코드의 전송을 승인했습니다. 장치로 보낸 뒤 입력 시작을 따로 눌러야 합니다."
+        } catch { message = ClientError.userMessage(for: error) }
     }
 
     func bufferApprovedCode() {
@@ -200,9 +200,9 @@ final class ClientModel: ObservableObject {
             model.armedTimeoutTask = Task { [weak model] in
                 do { try await Task.sleep(for: .seconds(14)) } catch { return }
                 guard let model, model.phase == .armed else { return }
-                model.stop(reason: "Start confirmation window expired. Disconnected; review and approve again.")
+                model.stop(reason: "입력 시작 대기 시간이 지나 연결을 끊었습니다. 다시 검토하고 승인하세요.")
             }
-            model.message = "Buffered and hash verified. Check the cursor, press the board's physical confirmation button, then tap Start once within 5 seconds. Overall armed idle limit is 15 seconds. No automatic retry."
+            model.message = "코드 전송과 검증을 마쳤습니다. 커서를 확인하고 보드의 확인 버튼을 누른 뒤 5초 안에 입력 시작을 누르세요. 15초 동안 대기하면 중단되며 자동 재시도하지 않습니다."
         }
     }
 
@@ -241,7 +241,7 @@ final class ClientModel: ObservableObject {
             else {
                 model.phase = .paused
                 model.resumeConsent = false
-                model.message = "Paused. Verify the cursor and partial text. Renew consent, press a fresh physical confirmation, then tap Resume once within 5 seconds."
+                model.message = "일시 정지했습니다. 커서와 입력된 내용을 확인하고 재개에 동의하세요. 보드 확인 버튼을 다시 누른 뒤 5초 안에 입력 재개를 누르세요."
             }
         }
     }
@@ -270,7 +270,7 @@ final class ClientModel: ObservableObject {
     func abort() {
         guard phase.isActive, let id = transferID, transport.isReady,
               !transport.hasPendingExchange, !isBusy else {
-            stop(reason: "Stopped and disconnected. Check any partial text; nothing will be replayed.")
+            stop(reason: "중단하고 연결을 끊었습니다. 이미 입력된 내용을 확인하세요. 자동 재전송하지 않습니다.")
             return
         }
         keepaliveTask?.cancel()
@@ -282,7 +282,7 @@ final class ClientModel: ObservableObject {
         runOperation { model in
             _ = try await model.transport.exchange(BLEFrame(opcode: .abort, transferID: id),
                                                    states: [.aborted], nextSequence: nil)
-            model.stop(reason: "Abort acknowledged; disconnected and approval invalidated.")
+            model.stop(reason: "장치의 중단을 확인하고 연결과 승인을 취소했습니다.")
         }
     }
 
@@ -295,7 +295,7 @@ final class ClientModel: ObservableObject {
 
     func becameInactive() {
         generationTask?.cancel()
-        stop(reason: "App left the foreground. Receiver must stop and release all keys; approval invalidated.")
+        stop(reason: "앱을 벗어나 연결과 승인을 취소했습니다. 수신 장치는 입력을 멈추고 모든 키를 해제해야 합니다.")
     }
 
     private func transportStopped(_ reason: String) {
@@ -326,7 +326,7 @@ final class ClientModel: ObservableObject {
             guard let self else { return }
             do { try await operation(self); try Task.checkCancellation() }
             catch {
-                if self.operationID == id { self.stop(reason: error.localizedDescription) }
+                if self.operationID == id { self.stop(reason: ClientError.userMessage(for: error)) }
             }
             if self.operationID == id {
                 self.isBusy = false
@@ -342,29 +342,29 @@ final class ClientModel: ObservableObject {
             if !transport.hasPendingExchange { return }
             try await Task.sleep(for: .milliseconds(50))
         }
-        throw ClientError.invalid("Could not serialize receiver commands. Transfer stopped.")
+        throw ClientError.invalid("장치 요청의 처리 순서를 확인할 수 없어 전송을 중단했습니다.")
     }
 
     private func requireCurrentApproval(_ approved: ApprovedCode) throws {
         try Task.checkCancellation()
         guard reviewedSetup, approval?.digest == approved.digest, approved.matches(preview) else {
-            throw ClientError.invalid("Exact-preview approval is no longer valid.")
+            throw ClientError.invalid("현재 코드의 승인이 유효하지 않습니다. 다시 확인하고 승인하세요.")
         }
     }
 
     private func requireNoTyping(_ ack: Acknowledgement) throws {
-        guard ack.typed == 0 else { throw ClientError.invalid("Receiver typed before Start; transfer stopped.") }
+        guard ack.typed == 0 else { throw ClientError.invalid("입력 시작 전에 장치가 키 입력을 보고해 전송을 중단했습니다.") }
     }
 
     private func updateProgress(_ ack: Acknowledgement) throws {
         guard ack.typed >= UInt32(typedBytes), ack.typed <= UInt32(totalBytes) else {
-            throw ClientError.invalid("Receiver reported an invalid typing count.")
+            throw ClientError.invalid("장치가 올바르지 않은 입력 진행 상태를 보고했습니다.")
         }
         typedBytes = Int(ack.typed)
     }
 
     private func finishWithTypedCount(_ typed: UInt32) throws {
-        guard typed == UInt32(totalBytes) else { throw ClientError.invalid("Completion length does not match approved code.") }
+        guard typed == UInt32(totalBytes) else { throw ClientError.invalid("완료된 입력 길이가 승인한 코드와 다릅니다.") }
         typedBytes = Int(typed)
         phase = .complete
         // Let a pending HELLO finish: cancelling it here could disconnect while
@@ -372,7 +372,7 @@ final class ClientModel: ObservableObject {
         approval = nil
         reviewedSetup = false
         resumeConsent = false
-        message = "Receiver submitted all HID reports. Compare the inserted code yourself; this does not prove the IDE received it correctly. Any new transfer needs a fresh approval."
+        message = "장치가 모든 키 입력 신호를 보냈습니다. 편집기 내용이 정확한지는 직접 비교하세요. 새 전송에는 다시 승인이 필요합니다."
     }
 
     private func receiveComplete(_ ack: Acknowledgement) {
@@ -380,11 +380,11 @@ final class ClientModel: ObservableObject {
             guard let transferID, startAttempted, phase.isActive,
                   ack.frame.transferID == transferID, ack.frame.sequence == 0,
                   ack.nextSequence == chunkCount else {
-                throw ClientError.invalid("Unexpected or stale completion. Disconnected without replay.")
+                throw ClientError.invalid("완료 응답을 확인할 수 없어 연결을 끊었습니다. 입력을 반복하지 않습니다.")
             }
             try updateProgress(ack)
             try finishWithTypedCount(ack.typed)
-        } catch { stop(reason: error.localizedDescription) }
+        } catch { stop(reason: ClientError.userMessage(for: error)) }
     }
 
     private func startKeepalive() {
@@ -405,10 +405,10 @@ final class ClientModel: ObservableObject {
                     self.phase = ack.state == .paused ? .paused : .typing
                     if ack.state == .paused {
                         self.resumeConsent = false
-                        self.message = "Receiver paused, possibly because a human pressed a key. Check partial text before renewed consent and physical confirmation."
+                        self.message = "장치가 일시 정지했습니다. 사람이 키를 눌렀을 수 있습니다. 입력된 내용을 확인한 뒤 다시 동의하고 물리 확인을 진행하세요."
                     }
                 } catch {
-                    if self.phase != .complete { self.stop(reason: error.localizedDescription) }
+                    if self.phase != .complete { self.stop(reason: ClientError.userMessage(for: error)) }
                     return
                 }
             }

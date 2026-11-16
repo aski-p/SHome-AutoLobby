@@ -5,95 +5,95 @@ struct ContentView: View {
     @ObservedObject var transport: BLETransport
     @State private var relayToken = ""
     @State private var tokenMessage = ""
-
+    @State private var showsUsageGuide = false
     private let languages = ["auto", "python", "typescript", "java", "swift", "javascript", "c", "cpp", "rust", "go"]
+    private let languageNames = ["auto": "자동", "python": "Python", "typescript": "TypeScript", "java": "Java", "swift": "Swift", "javascript": "JavaScript", "c": "C", "cpp": "C++", "rust": "Rust", "go": "Go"]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Experimental dev-board client")
-                        .font(.headline)
-                    Text("Stock Nature80 support is unverified. This app connects only to the new custom BLE service. Use personal equipment and approved data.")
-                        .font(.footnote)
-                    Label("No automatic typing", systemImage: "hand.raised.fill")
-                        .foregroundStyle(.orange)
+                    Text("먼저 예제로 화면을 확인하세요").font(.headline)
+                    Text("AI 코드 생성에는 서버 연결이 필요합니다. 실제 키보드 입력에는 별도 수신 장치가 필요하며, 기본 Nature80의 코드 수신 기능은 아직 확인되지 않았습니다.").font(.footnote)
+                    Button("오프라인 예제 보기") { model.loadMockPreview() }
+                        .accessibilityIdentifier("offlineSampleButton")
+                        .disabled(model.isGenerating || model.phase.isActive)
+                    if model.isMockPreview {
+                        Label("미리보기 전용 · 키보드 전송 안 함", systemImage: "eye")
+                            .foregroundStyle(.orange).accessibilityIdentifier("offlinePreviewStatus")
+                    } else {
+                        Label("검토·승인 후에만 전송", systemImage: "hand.raised.fill").foregroundStyle(.orange)
+                    }
                 }
                 relaySection
                 receiverSection
                 generationSection
                 previewSection
                 transferSection
-                Section("Status") {
-                    Text(model.message).font(.callout).textSelection(.enabled)
-                }
+                Section("현재 상태") { Text(model.message).font(.callout).textSelection(.enabled) }
             }
-            .navigationTitle("Code to keyboard")
+            .navigationTitle("코드 키보드")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("사용법") { showsUsageGuide = true }.accessibilityIdentifier("usageGuideButton")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("STOP", role: .destructive) { model.abort() }
-                        .accessibilityHint("Aborts or disconnects immediately; invalidates approval. Partial text is never replayed.")
+                    Button("긴급 중지", role: .destructive) { model.abort() }
+                        .accessibilityHint("전송을 중단하거나 연결을 끊고 승인을 취소합니다. 이미 입력한 내용은 자동 재전송하지 않습니다.")
                 }
             }
+            .sheet(isPresented: $showsUsageGuide) { UsageGuideView() }
         }
     }
 
     private var relaySection: some View {
-        Section("1. Approved HTTPS relay") {
-            TextField("https://relay.example.org", text: $model.relayOrigin)
-                .keyboardType(.URL)
-                .textContentType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+        Section("1. AI 서버 연결") {
+            Text("서버가 없으면 위의 ‘오프라인 예제 보기’를 먼저 사용하세요. 아래 주소는 예시입니다.").font(.footnote)
+            TextField("서버 주소 · https://relay.example.org", text: $model.relayOrigin)
+                .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .disabled(model.isGenerating || model.phase.isActive)
-            SecureField("Relay access token — not a provider API key", text: $relayToken)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+            SecureField("서버에서 발급한 접속 토큰", text: $relayToken)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
             HStack {
-                Button("Save token") {
+                Button("접속 토큰 저장") {
                     do {
                         let endpoint = try RelayClient.endpoint(model.relayOrigin)
                         try RelayTokenStore.save(relayToken, for: endpoint)
                         relayToken = ""
-                        tokenMessage = "Saved in device-only Keychain for this HTTPS origin."
-                    } catch { tokenMessage = error.localizedDescription }
-                }
-                .disabled(model.phase.isActive || relayToken.isEmpty)
+                        tokenMessage = "이 서버의 접속 토큰을 아이폰 보안 저장소에 저장했습니다."
+                    } catch { tokenMessage = ClientError.userMessage(for: error) }
+                }.disabled(model.phase.isActive || relayToken.isEmpty)
                 Spacer()
-                Button("Delete token", role: .destructive) {
+                Button("토큰 삭제", role: .destructive) {
                     do {
                         try RelayTokenStore.delete(for: RelayClient.endpoint(model.relayOrigin))
                         relayToken = ""
-                        tokenMessage = "Token removed from Keychain."
-                    } catch { tokenMessage = error.localizedDescription }
+                        tokenMessage = "보안 저장소에서 접속 토큰을 삭제했습니다."
+                    } catch { tokenMessage = ClientError.userMessage(for: error) }
                 }.disabled(model.phase.isActive)
             }
             if !tokenMessage.isEmpty { Text(tokenMessage).font(.footnote) }
-            Text("Claude/OpenAI provider API keys stay on your relay. Subscription login tokens are not supported. Prompts and code are kept in app memory; do not enter private work data or credentials.")
-                .font(.footnote)
+            Text("Claude/OpenAI 공식 API 키는 서버에 보관합니다. 이 칸에는 서버 접속 토큰을 입력하세요. 구독 로그인만으로는 API를 사용할 수 없습니다. 회사 자료나 비밀키는 질문에 넣지 마세요.").font(.footnote)
         }
     }
 
     private var receiverSection: some View {
-        Section("2. Enrolled development board") {
+        Section("2. 입력 장치 연결 · 별도 준비 필요") {
             Text(transport.status).font(.callout)
-            Text("Enable enrollment physically on your board and use its authenticated bonding flow. The receiver must reject unencrypted, unauthenticated or unenrolled peers. The app cannot verify a board's security implementation from its advertised name.")
-                .font(.footnote)
+            Text("앱의 전송 기능을 구현한 수신 보드에서 등록 버튼을 누르고 안전한 페어링을 진행하세요. 일반 Nature80를 아이폰에 블루투스 키보드로 연결하는 것만으로는 코드 수신 기능이 생기지 않습니다.").font(.footnote)
             HStack {
-                Button(transport.isScanning ? "Scanning…" : "Scan custom service") { transport.scan() }
+                Button(transport.isScanning ? "장치 검색 중…" : "수신 장치 찾기") { transport.scan() }
                     .disabled(transport.isScanning || transport.isReady || model.phase.isActive)
                 Spacer()
-                Button("Disconnect", role: .destructive) {
-                    model.stop(reason: "User disconnected. Approval invalidated; check any partial text.")
+                Button("연결 끊기", role: .destructive) {
+                    model.stop(reason: "사용자가 연결을 끊었습니다. 승인을 취소했습니다. 이미 입력된 내용은 직접 확인하세요.")
                 }
             }
             if !transport.isReady {
                 ForEach(transport.devices) { device in
-                    Button {
-                        transport.connect(id: device.id)
-                    } label: {
+                    Button { transport.connect(id: device.id) } label: {
                         VStack(alignment: .leading) {
-                            Text("Connect \(device.name)")
+                            Text("\(device.name) 연결")
                             Text(device.id.uuidString).font(.caption2).foregroundStyle(.secondary)
                         }
                     }
@@ -103,105 +103,77 @@ struct ContentView: View {
     }
 
     private var generationSection: some View {
-        Section("3. Generate code blocks") {
-            Picker("Provider", selection: $model.provider) {
+        Section("3. AI로 코드 만들기") {
+            Picker("AI 선택", selection: $model.provider) {
                 ForEach(AIProvider.allCases) { provider in Text(provider.title).tag(provider) }
-            }
-            .pickerStyle(.segmented)
-            .disabled(model.isGenerating || model.phase.isActive)
-            Picker("Language", selection: $model.language) {
-                ForEach(languages, id: \.self) { Text($0).tag($0) }
+            }.pickerStyle(.segmented).disabled(model.isGenerating || model.phase.isActive)
+            Picker("프로그래밍 언어", selection: $model.language) {
+                ForEach(languages, id: \.self) { Text(languageNames[$0] ?? $0).tag($0) }
             }.disabled(model.isGenerating || model.phase.isActive)
-            TextEditor(text: $model.prompt)
-                .frame(minHeight: 100)
-                .accessibilityLabel("Question for the configured AI relay")
-                .disabled(model.isGenerating || model.phase.isActive)
+            Text("원하는 코드를 한글로 설명하세요. 예: ‘숫자 목록을 정렬하는 Python 함수를 만들어줘’.").font(.footnote)
+            TextEditor(text: $model.prompt).frame(minHeight: 100)
+                .accessibilityLabel("AI에 보낼 질문").disabled(model.isGenerating || model.phase.isActive)
             HStack {
-                Button(model.isGenerating ? "Generating…" : "Generate") { model.generate() }
+                Button(model.isGenerating ? "코드 생성 중…" : "코드 생성") { model.generate() }
                     .disabled(model.isGenerating || model.phase.isActive || model.prompt.isEmpty)
                 Spacer()
-                if model.isGenerating {
-                    Button("Cancel generation", role: .destructive) { model.cancelGeneration() }
-                }
+                if model.isGenerating { Button("생성 취소", role: .destructive) { model.cancelGeneration() } }
             }
-            Button("Load offline sample — preview only") { model.loadMockPreview() }
-                .disabled(model.isGenerating || model.phase.isActive)
             if !model.modelName.isEmpty { Text(model.modelName).font(.caption) }
         }
     }
 
     private var previewSection: some View {
-        Section("4. Select, edit and approve exact code") {
+        Section("4. 코드 선택·수정·승인") {
             if model.isMockPreview {
-                Label("DEMO / MOCK PREVIEW — transmission disabled", systemImage: "eye")
-                    .font(.headline).foregroundStyle(.orange)
+                Label("미리보기 전용 · 전송할 수 없습니다", systemImage: "eye").font(.headline).foregroundStyle(.orange)
             }
             ForEach(Array(model.blocks.enumerated()), id: \.element.id) { index, block in
-                Button {
-                    model.selectBlock(block.id)
-                } label: {
+                Button { model.selectBlock(block.id) } label: {
                     HStack {
-                        Text("Block \(index + 1): \(block.language) · \(block.code.utf8.count) bytes")
+                        Text("코드 \(index + 1) · \(block.language) · \(block.code.utf8.count)바이트")
                         Spacer()
                         if model.selectedBlockID == block.id { Image(systemName: "checkmark.circle.fill") }
                     }
                 }.disabled(model.phase.isActive || model.isGenerating)
             }
-            TextEditor(text: $model.preview)
-                .font(.system(.body, design: .monospaced))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .frame(minHeight: 240)
-                .accessibilityLabel("Exact code preview for approval")
-                .disabled(model.phase.isActive || model.isGenerating)
-            Text("\(model.preview.utf8.count) / 16,384 UTF-8 bytes. Transfer accepts printable US ASCII plus LF and TAB only. Editing, provider or block changes invalidate approval.")
-                .font(.footnote)
-            if let validation = model.validationMessage {
-                Text(validation).font(.footnote).foregroundStyle(.red)
-            }
-            Text("Before typing: choose English US / US ANSI input, turn the Hangul IME off and turn Caps Lock OFF. Place the cursor in your personal editor. Disable auto brackets, auto-indent and automatic formatting. Check the inserted text afterwards. Human key activity must pause the receiver.")
-                .font(.callout)
-            Toggle("I reviewed this code and checked the cursor, input language, Caps Lock OFF and editor settings", isOn: $model.reviewedSetup)
+            TextEditor(text: $model.preview).font(.system(.body, design: .monospaced))
+                .textInputAutocapitalization(.never).autocorrectionDisabled().frame(minHeight: 240)
+                .accessibilityLabel("전송 전 확인할 코드").disabled(model.phase.isActive || model.isGenerating)
+            Text("\(model.preview.utf8.count) / 16,384바이트. 현재 키보드 전송은 영문 ASCII 문자·줄바꿈·탭만 지원합니다. 코드를 수정하거나 선택을 바꾸면 승인이 취소됩니다.").font(.footnote)
+            if let validation = model.validationMessage { Text(validation).font(.footnote).foregroundStyle(.red) }
+            Text("PC 입력 언어를 영어(미국)로 바꾸고 한글 입력과 Caps Lock을 끄세요. 편집기의 커서 위치를 확인하고 자동 괄호·자동 들여쓰기·자동 서식을 끄세요. 입력 결과는 직접 비교해야 합니다.").font(.callout)
+            Toggle("코드·커서·영문 입력·Caps Lock 꺼짐·편집기 설정을 확인했습니다", isOn: $model.reviewedSetup)
                 .disabled(model.phase.isActive || model.isGenerating || model.isMockPreview)
-            Button("Approve this exact preview") { model.approve() }
-                .disabled(!model.canApprove)
+            Button("이 코드 전송 승인") { model.approve() }
+                .accessibilityIdentifier("approveCodeButton").disabled(!model.canApprove)
             if let approval = model.approval {
-                Text("Approved SHA-256: \(approval.shortHash)")
-                    .font(.caption2.monospaced()).textSelection(.enabled)
+                Text("승인한 코드의 SHA-256: \(approval.shortHash)").font(.caption2.monospaced()).textSelection(.enabled)
             }
         }
     }
 
     private var transferSection: some View {
-        Section("5. Buffer, confirm and type") {
+        Section("5. 장치로 전송·입력 시작") {
             Text(model.phase.rawValue).font(.headline)
-            ProgressView("Buffered: \(model.sentBytes) / \(model.totalBytes) bytes",
-                         value: Double(model.sentBytes), total: Double(max(1, model.totalBytes)))
-            ProgressView("HID submitted: \(model.typedBytes) / \(model.totalBytes) bytes",
-                         value: Double(model.typedBytes), total: Double(max(1, model.totalBytes)))
-            Button("Buffer approved code — no typing yet") { model.bufferApprovedCode() }
-                .disabled(!model.canBuffer)
+            ProgressView("장치에 보낸 코드: \(model.sentBytes) / \(model.totalBytes)바이트", value: Double(model.sentBytes), total: Double(max(1, model.totalBytes)))
+            ProgressView("키 입력 전송: \(model.typedBytes) / \(model.totalBytes)바이트", value: Double(model.typedBytes), total: Double(max(1, model.totalBytes)))
+            Button("승인한 코드를 장치로 전송") { model.bufferApprovedCode() }.disabled(!model.canBuffer)
+            Text("이 단계에서는 코드를 장치에 저장·검증합니다. 실제 타이핑은 별도로 시작해야 합니다.").font(.footnote)
             if model.phase == .armed || model.phase == .starting {
-                Text("Press the development board's physical confirmation button, then tap Start once within 5 seconds. START is never retried. The armed session expires after 15 seconds of idle time.")
-                    .font(.callout).foregroundStyle(.orange)
-                Button("Start typing once") { model.start() }
-                    .disabled(model.phase != .armed || model.isBusy)
+                Text("수신 보드의 물리 확인 버튼을 누른 뒤 5초 안에 ‘입력 시작’을 누르세요. 준비 후 15초 동안 아무 동작이 없으면 중단됩니다.").font(.callout).foregroundStyle(.orange)
+                Button("입력 시작") { model.start() }.disabled(model.phase != .armed || model.isBusy)
             }
             if model.phase == .typing || model.phase == .pausing {
-                Button("Pause typing") { model.pause() }
-                    .disabled(model.phase != .typing || model.isBusy)
+                Button("일시 정지") { model.pause() }.disabled(model.phase != .typing || model.isBusy)
             }
             if model.phase == .paused || model.phase == .resuming {
-                Text("Check partial text and the cursor. Press a fresh physical confirmation, then tap Resume within 5 seconds. Characters already submitted will not be replayed.")
-                    .font(.callout)
-                Toggle("I renew consent to resume the unchanged approved code", isOn: $model.resumeConsent)
-                    .disabled(model.isBusy)
-                Button("Resume once") { model.resume() }
-                    .disabled(model.phase != .paused || !model.resumeConsent || model.isBusy)
+                Text("이미 입력된 내용과 커서를 확인하세요. 수신 보드의 확인 버튼을 다시 누른 뒤 5초 안에 ‘입력 재개’를 누르세요. 입력된 문자를 자동으로 반복하지 않습니다.").font(.callout)
+                Toggle("확인한 동일 코드의 입력 재개에 동의합니다", isOn: $model.resumeConsent).disabled(model.isBusy)
+                Button("입력 재개") { model.resume() }.disabled(model.phase != .paused || !model.resumeConsent || model.isBusy)
             }
-            Button("Abort / stop and disconnect", role: .destructive) { model.abort() }
-            Text("Leaving the foreground, disconnecting, cancelling or any validation error stops the session and clears approval. On loss of radio the receiver must stop on disconnect or its 15-second watchdog. Do not automatically restart after an ambiguous response.")
-                .font(.footnote)
+            Button("입력 중단·연결 끊기", role: .destructive) { model.abort() }
+            Text("앱을 벗어나거나 연결이 끊기거나 오류가 발생하면 전송과 승인을 취소합니다. 입력이 일부 남아 있을 수 있으므로 직접 확인하세요. 자동 재시작하지 않습니다.").font(.footnote)
         }
     }
 }
