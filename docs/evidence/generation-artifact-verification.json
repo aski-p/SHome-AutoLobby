@@ -1,0 +1,26 @@
+{
+  "artifact_id": 14227127036,
+  "run_id": 43870294218,
+  "archive_sha256": "44ab66ab3fbac7f59011853065442bd6565f5c5c48be48980536004ccbf97431",
+  "ipa_sha256": "f827d7760176386a908044b66e065c632964649a9c8ab8757e50450009bd50ac",
+  "metadata": {
+    "commit": "49f7403f02ec05af4c2a698e1150835b4488b815",
+    "run_id": "43870294218",
+    "bundle_id": "org.nature80.experimental.client",
+    "version": "0.2.1",
+    "sha256": "f827d7760176386a908044b66e065c632964649a9c8ab8757e50450009bd50ac",
+    "signed": false,
+    "simulator_tests_run": true,
+    "real_iPhone_tested": false,
+    "Nature80_hardware_tested": false,
+    "live_API_tested": false
+  },
+  "arm64_macho": true,
+  "provisioning_profile": false,
+  "ipa_bytes": 427564,
+  "cloud_source_matches_local_utf8_lf": 20,
+  "screenshots": 6,
+  "unit_tests_passed": 44,
+  "ui_tests_passed": 4,
+  "live_generation_failure_cause_confirmed": false
+}
