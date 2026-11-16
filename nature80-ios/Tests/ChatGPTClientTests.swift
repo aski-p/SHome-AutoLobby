@@ -3,7 +3,7 @@ import XCTest
 
 final class ChatGPTClientTests: XCTestCase {
     func testCompletedResponsesJSONCanBeReadWithoutSSEFraming() throws {
-        let response: [String: Any] = ["object": "response", "status": "completed", "output": [
+        let response: [String: Any] = ["object": "response", "status": "completed", "error": NSNull(), "output": [
             ["type": "message", "content": [["type": "output_text", "text": "```javascript\nconst sorted = [3, 1, 2].sort((a, b) => a - b);\n```"]]]
         ]]
         let data = try JSONSerialization.data(withJSONObject: response, options: .prettyPrinted)
@@ -14,9 +14,40 @@ final class ChatGPTClientTests: XCTestCase {
         XCTAssertTrue(blocks.first?.code.contains("a - b") == true)
     }
 
+    func testGenerateAcceptsCompletedJSONFromHTTP200() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [CompletedJSONFixtureProtocol.self]
+        let session = URLSession(configuration: configuration)
+        let response = try await ChatGPTClient.generate(accessToken: "fixture-only-token", model: "fixture-model",
+                                                       prompt: "synthetic question", language: "javascript", transport: session)
+        XCTAssertEqual(response.provider, .gpt)
+        XCTAssertEqual(response.blocks.first?.code, "const result = 1;\n")
+        XCTAssertEqual(response.demo, false)
+    }
+
+    func testGenerateRejectsHTMLAndShowsOnlySafeResponseMetadata() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [HTMLFixtureProtocol.self]
+        let session = URLSession(configuration: configuration)
+        do {
+            _ = try await ChatGPTClient.generate(accessToken: "fixture-only-token", model: "fixture-model",
+                                                prompt: "synthetic question", language: "javascript", transport: session)
+            XCTFail("HTML must never become generated code")
+        } catch {
+            let message = ClientError.userMessage(for: error)
+            XCTAssertTrue(message.contains("HTTP 200"))
+            XCTAssertTrue(message.contains("text/html"))
+            XCTAssertTrue(message.contains("req_fixture_response"))
+            XCTAssertFalse(message.contains("fixture-private-prompt"))
+            XCTAssertFalse(message.contains("fixture-only-token"))
+        }
+    }
+
     func testJSONFallbackRejectsIncompleteErrorAndUnrelatedBodies() throws {
         let responses: [[String: Any]] = [
             ["object": "response", "status": "incomplete", "output": []],
+            ["object": "response", "status": "completed", "error": NSNull(), "output": []],
+            ["object": "response", "status": "completed", "output": [["type": "message", "content": [["type": "refusal", "refusal": "fixture refusal"]]]]],
             ["object": "response", "status": "failed", "error": ["code": "subscription_sharing_usage_limit_exceeded"]],
             ["detail": "fixture-private-detail"],
             ["object": "chat.completion", "status": "completed", "choices": []]
@@ -100,4 +131,37 @@ final class ChatGPTClientTests: XCTestCase {
         XCTAssertEqual(blocks[0].code, "# 한글\n")
         XCTAssertThrowsError(try ApprovedCode.validate(blocks[0].code))
     }
+}
+
+// All traffic in these injected sessions is intercepted; no fixture token can
+// reach a network service, even if the production URL changes accidentally.
+private class ResponsesFixtureProtocol: URLProtocol {
+    class var fixtureBody: Data { Data() }
+    class var fixtureType: String { "application/json" }
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1",
+                                       headerFields: ["Content-Type": Self.fixtureType, "x-request-id": "req_fixture_response"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Self.fixtureBody)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() { }
+}
+
+private final class CompletedJSONFixtureProtocol: ResponsesFixtureProtocol {
+    override class var fixtureBody: Data {
+        try! JSONSerialization.data(withJSONObject: [
+            "object": "response", "status": "completed", "error": NSNull(),
+            "output": [["type": "message", "status": "completed", "content": [[
+                "type": "output_text", "text": "```javascript\nconst result = 1;\n```"
+            ]]]]
+        ])
+    }
+}
+
+private final class HTMLFixtureProtocol: ResponsesFixtureProtocol {
+    override class var fixtureType: String { "text/html; charset=utf-8" }
+    override class var fixtureBody: Data { Data("<html>fixture-private-prompt</html>".utf8) }
 }

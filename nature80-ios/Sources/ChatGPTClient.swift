@@ -57,9 +57,10 @@ enum ChatGPTClient {
         return request
     }
 
-    static func generate(accessToken: String, model: String, prompt: String, language: String) async throws -> GenerationResponse {
+    static func generate(accessToken: String, model: String, prompt: String, language: String,
+                         transport: URLSession? = nil) async throws -> GenerationResponse {
         let req = try request(accessToken: accessToken, model: model, prompt: prompt, language: language)
-        let session = OpenAIHTTP.session()
+        let session = transport ?? OpenAIHTTP.session()
         defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: req)
         guard let http = response as? HTTPURLResponse else { throw ClientError.invalid("ChatGPT 서버 응답을 확인할 수 없습니다.") }
@@ -71,16 +72,31 @@ enum ChatGPTClient {
             }
             throw failure(status: http.statusCode, data: body, requestID: http.value(forHTTPHeaderField: "x-request-id"))
         }
-        guard http.value(forHTTPHeaderField: "Content-Type")?.lowercased().hasPrefix("text/event-stream") == true else {
-            throw ClientError.invalid("ChatGPT 서버가 필요한 스트리밍 응답을 반환하지 않았습니다.")
+        do {
+            // Decode the body, not just its Content-Type. Some successful
+            // responses arrive as a completed Responses JSON object.
+            var stream = ChatGPTStream()
+            for try await byte in bytes {
+                try Task.checkCancellation()
+                try stream.consume(byte)
+            }
+            let code = try stream.finish()
+            return GenerationResponse(blocks: try CodeFenceParser.extract(code), provider: .gpt, model: model, demo: false)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw ClientError.invalid(ClientError.userMessage(for: error) + "\n" + responseContext(http))
         }
-        var stream = ChatGPTStream()
-        for try await byte in bytes {
-            try Task.checkCancellation()
-            try stream.consume(byte)
-        }
-        let code = try stream.finish()
-        return GenerationResponse(blocks: try CodeFenceParser.extract(code), provider: .gpt, model: model, demo: false)
+    }
+
+    private static func responseContext(_ response: HTTPURLResponse) -> String {
+        let rawType = response.value(forHTTPHeaderField: "Content-Type") ?? ""
+        let mediaType = String(rawType.split(separator: ";", maxSplits: 1).first ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let safeType = mediaType.utf8.count <= 96 && mediaType.range(of: #"^[a-z0-9.+_-]+/[a-z0-9.+_-]+$"#, options: .regularExpression) != nil
+        var details = ["HTTP \(response.statusCode)", "응답 형식: \(safeType ? mediaType : "확인 불가")"]
+        if let id = safeDiagnostic(response.value(forHTTPHeaderField: "x-request-id")) { details.append("요청 ID: \(id)") }
+        return details.joined(separator: " · ")
     }
 
     static func failure(status: Int, data: Data, requestID: String? = nil) -> ClientError {
@@ -130,6 +146,9 @@ enum ChatGPTClient {
 }
 
 struct ChatGPTStream {
+    private enum Representation: Equatable { case undecided, events, json }
+    private var representation = Representation.undecided
+    private var jsonBody = Data()
     private var line = Data()
     private var dataLines: [String] = []
     private var eventBytes = 0
@@ -142,6 +161,17 @@ struct ChatGPTStream {
         totalBytes += 1
         guard totalBytes <= 2_097_152, line.count < 262144 else {
             throw ClientError.invalid("ChatGPT 응답이 허용된 크기를 초과했습니다.")
+        }
+        if representation == .undecided {
+            if [UInt8(9), 10, 13, 32].contains(byte) { return }
+            if byte == 123 { representation = .json }
+            else if [UInt8(58), 100, 101, 105, 114].contains(byte) { representation = .events }
+            else { throw ClientError.invalid("ChatGPT 서버가 코드 응답 대신 다른 형식의 내용을 반환했습니다.") }
+        }
+        if representation == .json {
+            guard jsonBody.count < 1_048_576 else { throw ClientError.invalid("ChatGPT JSON 응답이 허용된 크기를 초과했습니다.") }
+            jsonBody.append(byte)
+            return
         }
         if byte == 10 {
             guard let string = String(data: line, encoding: .utf8) else { throw ClientError.invalid("ChatGPT 응답의 문자 형식이 올바르지 않습니다.") }
@@ -174,16 +204,7 @@ struct ChatGPTStream {
             guard let response = event["response"] as? [String: Any], response["status"] as? String == "completed" else {
                 throw ClientError.invalid("ChatGPT 코드 생성이 완료되지 않았습니다.")
             }
-            if let output = response["output"] as? [[String: Any]] {
-                var full: [String] = []
-                for item in output where item["type"] as? String == "message" {
-                    for part in item["content"] as? [[String: Any]] ?? [] {
-                        if part["type"] as? String == "refusal" { throw ClientError.invalid("ChatGPT가 요청을 거절했습니다. 질문을 확인하세요.") }
-                        if part["type"] as? String == "output_text", let value = part["text"] as? String { full.append(value) }
-                    }
-                }
-                if !full.isEmpty { text = full.joined(separator: "\n") }
-            }
+            if let full = try Self.outputText(response) { text = full }
             guard text.utf8.count <= 262144 else { throw ClientError.invalid("생성된 코드가 너무 큽니다.") }
             completed = true; terminal = true
         case "response.failed", "error":
@@ -197,10 +218,47 @@ struct ChatGPTStream {
     }
 
     mutating func finish() throws -> String {
+        if representation == .json {
+            let response: [String: Any]
+            do {
+                guard let object = try JSONSerialization.jsonObject(with: jsonBody) as? [String: Any] else {
+                    throw ClientError.invalid("ChatGPT JSON 응답의 형식이 올바르지 않습니다.")
+                }
+                response = object
+            } catch { throw ClientError.invalid("ChatGPT JSON 응답을 끝까지 읽지 못했습니다.") }
+            if response["error"] as? [String: Any] != nil || response["status"] as? String == "failed" {
+                throw ChatGPTClient.failure(status: 200, data: jsonBody)
+            }
+            guard response["object"] as? String == "response", response["status"] as? String == "completed",
+                  let full = try Self.outputText(response), !full.isEmpty else {
+                throw ClientError.invalid("JSON 응답을 받았지만 ChatGPT의 정상 생성 완료와 코드 출력을 확인하지 못했습니다.")
+            }
+            return full
+        }
         guard line.isEmpty, dataLines.isEmpty, completed else {
             throw ClientError.invalid("ChatGPT의 생성 완료를 확인하지 못했습니다. 중간 응답은 승인하거나 전송하지 않습니다.")
         }
         return text
+    }
+
+    private static func outputText(_ response: [String: Any]) throws -> String? {
+        guard let output = response["output"] as? [[String: Any]] else { return nil }
+        var full: [String] = []
+        var bytes = 0
+        for item in output where item["type"] as? String == "message" {
+            if let status = item["status"] as? String, status != "completed" {
+                throw ClientError.invalid("ChatGPT 메시지 생성이 완료되지 않았습니다.")
+            }
+            for part in item["content"] as? [[String: Any]] ?? [] {
+                if part["type"] as? String == "refusal" { throw ClientError.invalid("ChatGPT가 요청을 거절했습니다. 질문을 확인하세요.") }
+                if part["type"] as? String == "output_text", let value = part["text"] as? String {
+                    bytes += value.utf8.count + (full.isEmpty ? 0 : 1)
+                    guard bytes <= 262144 else { throw ClientError.invalid("생성된 코드가 너무 큽니다.") }
+                    full.append(value)
+                }
+            }
+        }
+        return full.isEmpty ? nil : full.joined(separator: "\n")
     }
 }
 

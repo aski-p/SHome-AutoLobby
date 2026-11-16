@@ -23,7 +23,7 @@ enum TransferPhase: String {
 @MainActor
 final class ClientModel: ObservableObject {
     let transport = BLETransport()
-    let auth = OpenAIAuthManager()
+    let auth: OpenAIAuthManager
     @Published var connectionMode = AIConnectionMode.subscription {
         didSet { if connectionMode != oldValue { cancelGeneration(); invalidateApproval() } }
     }
@@ -69,7 +69,8 @@ final class ClientModel: ObservableObject {
     private var startAttempted = false
     private var usedTransferIDs: Set<UInt32> = []
 
-    init() {
+    init(auth: OpenAIAuthManager? = nil) {
+        self.auth = auth ?? OpenAIAuthManager()
         transport.onStop = { [weak self] reason in self?.transportStopped(reason) }
         transport.onComplete = { [weak self] ack in self?.receiveComplete(ack) }
     }
@@ -78,6 +79,24 @@ final class ClientModel: ObservableObject {
         do { _ = try ApprovedCode.validate(preview); return nil }
         catch { return ClientError.userMessage(for: error) }
     }
+
+    var generationBlockReason: String? {
+        if isGenerating { return "코드 생성이 진행 중입니다." }
+        if phase.isActive { return "키보드 전송을 마치거나 중단한 뒤 생성하세요." }
+        if prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "먼저 원하는 코드를 질문에 입력하세요." }
+        if connectionMode == .subscription {
+            if provider != .gpt { return "구독 OAuth에서는 GPT를 선택하세요. Claude 구독 로그인은 제공하지 않습니다." }
+            if auth.isBusy { return "ChatGPT 계정 연결 작업이 끝날 때까지 기다려 주세요." }
+            if !auth.isConnected { return "ChatGPT 계정 연결을 먼저 완료하세요. 1번 영역의 계정 상태를 확인하세요." }
+            if auth.isLoadingModels { return "사용 가능한 GPT 모델을 불러오고 있습니다…" }
+            if auth.selectedModel.isEmpty || !auth.models.contains(where: { $0.slug == auth.selectedModel }) {
+                return "사용할 GPT 모델이 아직 없습니다. 아래 ‘모델 불러오기’를 누르세요."
+            }
+        }
+        return nil
+    }
+
+    var canGenerate: Bool { generationBlockReason == nil }
 
     var canApprove: Bool {
         !isGenerating && !isBusy && !phase.isActive && selectedBlockID != nil
@@ -120,6 +139,13 @@ final class ClientModel: ObservableObject {
     func generate() {
         guard !isGenerating, !phase.isActive else { return }
         invalidateApproval()
+        if let reason = generationBlockReason {
+            generationError = reason
+            generationStatus = reason
+            generationFailureID = UUID()
+            message = reason
+            return
+        }
         let origin = relayOrigin
         let selectedProvider = provider
         let selectedLanguage = language

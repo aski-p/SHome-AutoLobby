@@ -57,6 +57,7 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showsUsageGuide) { UsageGuideView() }
+            .task { await auth.restoreModelsIfNeeded() }
             .onChange(of: auth.selectedAccountID) { _, _ in model.authenticationChanged() }
             .onChange(of: model.generationFailureID) { _, _ in showsGenerationError = true }
             .onChange(of: auth.isConnected) { _, connected in
@@ -111,7 +112,7 @@ struct ContentView: View {
                         }.disabled(model.isGenerating || model.phase.isActive || auth.isBusy)
                     }
                     Button("모델 목록 새로고침") { Task { await auth.loadModels() } }
-                        .disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                        .disabled(auth.isBusy || auth.isLoadingModels || model.isGenerating || model.phase.isActive)
                 }
                 Link("ChatGPT 사용량 관리", destination: URL(string: "https://chatgpt.com/settings/usage")!)
                 Divider()
@@ -200,13 +201,30 @@ struct ContentView: View {
             TextEditor(text: $model.prompt).frame(minHeight: 100)
                 .focused($promptIsFocused)
                 .accessibilityLabel("AI에 보낼 질문").disabled(model.isGenerating || model.phase.isActive)
+            if model.connectionMode == .subscription && model.provider == .gpt && auth.isConnected {
+                if auth.isLoadingModels {
+                    ProgressView("GPT 모델 목록을 불러오는 중…")
+                } else if auth.models.isEmpty || auth.selectedModel.isEmpty {
+                    Text(auth.status).font(.footnote).textSelection(.enabled)
+                    Button("모델 불러오기") { Task { await auth.loadModels() } }
+                        .accessibilityIdentifier("loadGenerationModelsButton")
+                        .disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                } else {
+                    Picker("코드 생성 모델", selection: $auth.selectedModel) {
+                        ForEach(auth.models) { Text($0.displayName).tag($0.slug) }
+                    }.disabled(model.isGenerating || model.phase.isActive || auth.isBusy)
+                }
+            }
             HStack {
                 Button(model.isGenerating ? "코드 생성 중…" : "코드 생성") { promptIsFocused = false; model.generate() }
                     .accessibilityIdentifier("generateCodeButton")
-                    .disabled(model.isGenerating || model.phase.isActive || model.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                              || (model.connectionMode == .subscription && (model.provider != .gpt || !auth.isConnected || auth.selectedModel.isEmpty)))
+                    .disabled(!model.canGenerate)
                 Spacer()
                 if model.isGenerating { Button("생성 취소", role: .destructive) { model.cancelGeneration() } }
+            }
+            if !model.isGenerating, let reason = model.generationBlockReason {
+                Text(reason).font(.callout).foregroundStyle(.orange)
+                    .accessibilityIdentifier("generationBlockReason")
             }
             if model.isGenerating {
                 ProgressView("완료된 코드 응답을 기다리고 있습니다…")

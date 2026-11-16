@@ -23,6 +23,45 @@ final class OpenAIRuntimeTests: XCTestCase {
         XCTAssertEqual(manager.selectedModel, "fixture-model")
         XCTAssertEqual(manager.models.map(\.slug), ["fixture-model"])
         XCTAssertEqual(store.state?.accounts.first?.accessToken, account.accessToken)
+        let client = ClientModel(auth: manager)
+        client.prompt = "Write a sorting function"
+        XCTAssertTrue(client.canGenerate)
+        manager.selectedModel = ""
+        XCTAssertFalse(client.canGenerate)
+        await manager.restoreModelsIfNeeded()
+        XCTAssertTrue(client.canGenerate)
+        XCTAssertEqual(fetchCount, 1, "Repairing a cached selection must not repeat the catalog request")
+    }
+
+    @MainActor func testAccountSwitchLoadsNewCatalogWhileOldCatalogIsPending() async {
+        let first = fixtureAccount()
+        var second = first
+        second.clientID = "fixture-other-client"
+        second.subject = "fixture-other-subject"
+        second.accessToken = "fixture-other-access"
+        let store = MemoryOAuthStore(state: .init(hostID: "fixture-host", accounts: [first, second], selectedAccountID: first.id))
+        var gate: CheckedContinuation<Void, Never>?
+        var dependencies = OpenAIRuntimeDependencies()
+        dependencies.fetchModels = { token in
+            if token == first.accessToken {
+                await withCheckedContinuation { gate = $0 }
+                return [.init(slug: "old-model", displayName: "Old model")]
+            }
+            XCTAssertEqual(token, second.accessToken)
+            return [.init(slug: "new-model", displayName: "New model")]
+        }
+        let manager = OpenAIAuthManager(store: store, dependencies: dependencies)
+        let oldLoad = Task { await manager.loadModels() }
+        for _ in 0..<1_000 where gate == nil { await Task.yield() }
+        guard let release = gate else { oldLoad.cancel(); XCTFail("First catalog did not start"); return }
+        manager.selectAccount(second.id)
+        for _ in 0..<1_000 where manager.selectedModel != "new-model" { await Task.yield() }
+        release.resume()
+        await oldLoad.value
+        XCTAssertEqual(manager.selectedAccountID, second.id)
+        XCTAssertEqual(manager.models.map(\.slug), ["new-model"])
+        XCTAssertEqual(manager.selectedModel, "new-model")
+        XCTAssertFalse(manager.isLoadingModels)
     }
 
     @MainActor func testConcurrentCatalogLoadsShareOneRequest() async {

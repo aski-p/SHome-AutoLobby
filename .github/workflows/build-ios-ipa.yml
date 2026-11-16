@@ -53,7 +53,7 @@ jobs:
           xcodebuild -project Nature80Client.xcodeproj -scheme Nature80Client \
             -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath build-simulator -resultBundlePath artifacts/Tests.xcresult \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -only-testing:Nature80ClientTests/ChatGPTClientTests test 2>&1 | tee artifacts/xctest.log
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO test 2>&1 | tee artifacts/xctest.log
       - name: Build unsigned iPhone arm64 Release app
         run: |
           set -euo pipefail
@@ -86,7 +86,7 @@ jobs:
               assert info['CFBundlePackageType']=='APPL'
               assert info['CFBundleDisplayName']=='코드 키보드'
               assert info['CFBundleDevelopmentRegion']=='ko'
-              assert info['CFBundleShortVersionString']=='0.2.1'
+              assert info['CFBundleShortVersionString']=='0.2.2'
               assert prefix+info['CFBundleExecutable'] in z.namelist()
               assert info['NSBluetoothAlwaysUsageDescription']
               assert not info['NSAppTransportSecurity']['NSAllowsArbitraryLoads']

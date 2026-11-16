@@ -203,6 +203,7 @@ private struct OpenAITokenResponse: Decodable {
     @Published private(set) var isBusy = false
     @Published private(set) var models: [ChatGPTModel] = []
     @Published var selectedModel = ""
+    @Published private(set) var isLoadingModels = false
 
     private let store: OpenAICredentialStore
     private let dependencies: OpenAIRuntimeDependencies
@@ -222,6 +223,10 @@ private struct OpenAITokenResponse: Decodable {
     private var sessionContext = UUID()
     private var signingOut = Set<String>()
     private var backgroundObserver: NSObjectProtocol?
+    private var foregroundObserver: NSObjectProtocol?
+    private var modelLoadID: UUID?
+    private var modelLoadContext: UUID?
+    private var modelLoadAccountID: String?
 
     init(store: OpenAICredentialStore = OpenAIKeychainStore(), dependencies: OpenAIRuntimeDependencies = .init()) {
         self.store = store
@@ -235,6 +240,10 @@ private struct OpenAITokenResponse: Decodable {
                 self?.cancelSignIn()
                 self?.status = "로그인하는 동안 앱을 화면에 열어 두세요. 다시 로그인해 주세요."
             }
+        }
+        foregroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                                                    object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.restoreModelsIfNeeded() }
         }
     }
 
@@ -277,6 +286,7 @@ private struct OpenAITokenResponse: Decodable {
 
     deinit {
         if let backgroundObserver { NotificationCenter.default.removeObserver(backgroundObserver) }
+        if let foregroundObserver { NotificationCenter.default.removeObserver(foregroundObserver) }
     }
 
     var selectedAccount: OpenAIAccount? { accounts.first { $0.id == selectedAccountID } }
@@ -364,10 +374,35 @@ private struct OpenAITokenResponse: Decodable {
         }
     }
 
+    func restoreModelsIfNeeded() async {
+        guard isConnected, !isBusy else { return }
+        if !models.isEmpty {
+            if !models.contains(where: { $0.slug == selectedModel }) { selectedModel = models.first?.slug ?? "" }
+            return
+        }
+        await loadModels()
+    }
+
     func loadModels() async {
         let context = sessionContext
         let accountID = selectedAccountID
         let revision = accountID.map { revisions[$0, default: 0] }
+        // Foreground restoration and the view's first task can arrive together.
+        // A different account/context may replace an older in-flight catalog.
+        guard !(isLoadingModels && modelLoadContext == context && modelLoadAccountID == accountID) else { return }
+        let loadID = UUID()
+        modelLoadID = loadID
+        modelLoadContext = context
+        modelLoadAccountID = accountID
+        isLoadingModels = true
+        defer {
+            if modelLoadID == loadID {
+                isLoadingModels = false
+                modelLoadID = nil
+                modelLoadContext = nil
+                modelLoadAccountID = nil
+            }
+        }
         do {
             let token = try await accessTokenForGeneration()
             let catalog = try await dependencies.fetchModels(token)
