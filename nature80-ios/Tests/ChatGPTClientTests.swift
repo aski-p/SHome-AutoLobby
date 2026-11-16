@@ -1,0 +1,52 @@
+import XCTest
+@testable import Nature80Client
+
+final class ChatGPTClientTests: XCTestCase {
+    func testOAuthRequestUsesOfficialStreamWithoutUnsupportedParameters() throws {
+        let req = try ChatGPTClient.request(accessToken: "test-only-token", model: "account-model", prompt: "synthetic question", language: "python")
+        XCTAssertEqual(req.url?.absoluteString, "https://api.openai.com/v1/responses")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer test-only-token")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: req.httpBody!) as? [String: Any])
+        XCTAssertEqual(json["store"] as? Bool, false)
+        XCTAssertEqual(json["stream"] as? Bool, true)
+        XCTAssertNotNil(json["input"] as? [[String: Any]])
+        XCTAssertNil(json["max_output_tokens"])
+        XCTAssertNil(json["previous_response_id"])
+    }
+
+    func testCatalogUsesVisibleSlugsInServerOrder() throws {
+        let data = Data(#"{"models":[{"slug":"second","display_name":"Second","visibility":"list"},{"slug":"hidden","display_name":"Hidden","visibility":"hidden"},{"slug":"first","display_name":"First","visibility":"list"}]}"#.utf8)
+        XCTAssertEqual(try ChatGPTClient.parseModels(data).map(\.slug), ["second", "first"])
+        XCTAssertThrowsError(try ChatGPTClient.parseModels(Data(#"{"data":[]}"#.utf8)))
+    }
+
+    func testStreamRequiresTerminalCompletionAndExtractsOnlyCode() throws {
+        let delta: [String: Any] = ["type": "response.output_text.delta", "delta": "explanation\n```python\nprint(1)\n```\n"]
+        let completed: [String: Any] = ["type": "response.completed", "response": ["status": "completed"]]
+        func event(_ value: [String: Any]) throws -> Data {
+            var data = Data("data: ".utf8); data.append(try JSONSerialization.data(withJSONObject: value)); data.append(Data("\n\n".utf8)); return data
+        }
+        var stream = ChatGPTStream()
+        for byte in try event(delta) { try stream.consume(byte) }
+        XCTAssertThrowsError(try stream.finish())
+        for byte in try event(completed) { try stream.consume(byte) }
+        let blocks = try CodeFenceParser.extract(stream.finish())
+        XCTAssertEqual(blocks.map(\.code), ["print(1)\n"])
+        XCTAssertThrowsError(try CodeFenceParser.extract("explanation only"))
+        XCTAssertThrowsError(try CodeFenceParser.extract("```py\nx=1"))
+    }
+
+    func testFailureAfterPartialTextNeverReturnsCode() throws {
+        let data = Data("data: {\"type\":\"response.output_text.delta\",\"delta\":\"partial\"}\n\ndata: {\"type\":\"response.failed\",\"response\":{\"error\":{\"code\":\"subscription_sharing_usage_limit_exceeded\"}}}\n\n".utf8)
+        var stream = ChatGPTStream()
+        XCTAssertThrowsError(try data.forEach { try stream.consume($0) })
+        XCTAssertThrowsError(try stream.finish())
+    }
+
+    func testMultipleBlocksAndUnicodePreservedForReview() throws {
+        let blocks = try CodeFenceParser.extract("설명\n```py\n# 한글\n```\n~~~java\nint n=1;\n~~~\n")
+        XCTAssertEqual(blocks.map(\.language), ["py", "java"])
+        XCTAssertEqual(blocks[0].code, "# 한글\n")
+        XCTAssertThrowsError(try ApprovedCode.validate(blocks[0].code))
+    }
+}

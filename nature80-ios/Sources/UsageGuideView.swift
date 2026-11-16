@@ -11,9 +11,11 @@ struct UsageGuideView: View {
                     Text("예제는 미리보기 전용입니다. 전송 승인과 키보드 입력은 사용할 수 없습니다.").foregroundStyle(.orange)
                 }
                 Section("AI로 새 코드를 만들려면") {
-                    Text("① 준비한 HTTPS 서버의 실제 주소와 서버 접속 토큰을 입력하고 ‘접속 토큰 저장’을 누르세요. relay.example.org는 예시 주소입니다.")
-                    Text("② 서버에는 Claude 또는 OpenAI의 공식 API 키와 사용할 모델이 설정돼 있어야 합니다. ChatGPT·Claude 구독 요금과 API 이용료는 별도입니다.")
-                    Text("③ AI와 프로그래밍 언어를 선택하고 원하는 내용을 한글로 적은 뒤 ‘코드 생성’을 누르세요. 받은 코드 블록을 선택하고 검토·수정하세요.")
+                    Text("① ‘1. AI 계정 연결’에서 구독 OAuth를 선택하고 ‘Continue with ChatGPT’를 누르세요. 공식 창에서 본인 계정으로 로그인하고 구독 사용 권한을 허용하세요.")
+                    Text("② 로그인과 계정 검증이 끝나면 사용 가능한 GPT 모델을 불러옵니다. 사용할 모델을 선택하세요. ChatGPT ‘사용량 관리’에서 계정·앱의 한도를 확인할 수 있습니다.")
+                    Text("③ GPT와 프로그래밍 언어를 선택하고 질문을 한글로 적은 뒤 ‘코드 생성’을 누르세요. 코드 블록을 선택해 검토·수정하세요. 코드 생성에는 수신 보드가 필요하지 않습니다.")
+                    Text("Claude는 자체 제작 앱의 Claude.ai 구독 로그인을 공식적으로 허용하지 않습니다. 이 앱에서 Claude OAuth가 연결됐다고 표시하지 않습니다.")
+                    Text("기존 API 서버가 있다면 연결 방식을 ‘기존 API 서버’로 바꾸세요. 실제 HTTPS 주소와 서버 접속 토큰, 서버의 공식 API 설정이 필요합니다. relay.example.org는 예시 주소입니다.")
                 }
                 Section("키보드로 입력하려면") {
                     Text("별도 수신 장치가 필요합니다").font(.headline)

@@ -9,6 +9,7 @@ enum ClientError: LocalizedError {
 
     static func userMessage(for error: Error) -> String {
         if let known = error as? ClientError { return known.errorDescription ?? "작업을 완료하지 못했습니다." }
+        if let auth = error as? OpenAIAuthError { return auth.errorDescription ?? "ChatGPT 계정 연결을 확인하지 못했습니다." }
         if let network = error as? URLError {
             switch network.code {
             case .notConnectedToInternet: return "인터넷에 연결되지 않았습니다. 아이폰의 Wi-Fi 또는 데이터 연결을 확인하세요."

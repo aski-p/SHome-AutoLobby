@@ -8,9 +8,10 @@ struct Nature80ClientApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: model, transport: model.transport)
+            ContentView(model: model, transport: model.transport, auth: model.auth)
                 .onChange(of: scenePhase) { _, phase in
                     if phase != .active { model.becameInactive() }
+                    if phase == .background { model.auth.cancelSignIn() }
                 }
                 .onDisappear { model.becameInactive() }
         }

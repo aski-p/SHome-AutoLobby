@@ -3,9 +3,12 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var model: ClientModel
     @ObservedObject var transport: BLETransport
+    @ObservedObject var auth: OpenAIAuthManager
     @State private var relayToken = ""
     @State private var tokenMessage = ""
     @State private var showsUsageGuide = false
+    @AppStorage("chatgptPlanWelcomeShown") private var welcomeShown = false
+    @State private var showsPlanWelcome = false
     private let languages = ["auto", "python", "typescript", "java", "swift", "javascript", "c", "cpp", "rust", "go"]
     private let languageNames = ["auto": "자동", "python": "Python", "typescript": "TypeScript", "java": "Java", "swift": "Swift", "javascript": "JavaScript", "c": "C", "cpp": "C++", "rust": "Rust", "go": "Go"]
 
@@ -14,7 +17,7 @@ struct ContentView: View {
             Form {
                 Section {
                     Text("먼저 예제로 화면을 확인하세요").font(.headline)
-                    Text("AI 코드 생성에는 서버 연결이 필요합니다. 실제 키보드 입력에는 별도 수신 장치가 필요하며, 기본 Nature80의 코드 수신 기능은 아직 확인되지 않았습니다.").font(.footnote)
+                    Text("GPT는 ChatGPT 구독 계정으로 로그인해 코드를 생성합니다. Claude의 앱 내 구독 OAuth는 공식적으로 지원되지 않습니다. 실제 키보드 입력에는 별도 수신 장치가 필요합니다.").font(.footnote)
                     Button("오프라인 예제 보기") { model.loadMockPreview() }
                         .accessibilityIdentifier("offlineSampleButton")
                         .disabled(model.isGenerating || model.phase.isActive)
@@ -25,7 +28,8 @@ struct ContentView: View {
                         Label("검토·승인 후에만 전송", systemImage: "hand.raised.fill").foregroundStyle(.orange)
                     }
                 }
-                relaySection
+                authenticationSection
+                if model.connectionMode == .relay { relaySection }
                 receiverSection
                 generationSection
                 previewSection
@@ -43,11 +47,75 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showsUsageGuide) { UsageGuideView() }
+            .onChange(of: auth.selectedAccountID) { _, _ in model.authenticationChanged() }
+            .onChange(of: auth.isConnected) { _, connected in
+                if !connected { model.authenticationChanged() }
+                if connected && !welcomeShown { showsPlanWelcome = true }
+            }
+            .alert("ChatGPT 구독을 사용합니다", isPresented: $showsPlanWelcome) {
+                Button("확인") { welcomeShown = true }
+            } message: {
+                Text("이 앱의 지원되는 AI 요청은 연결한 ChatGPT 계정의 사용량을 사용합니다. ChatGPT 설정의 ‘사용량’에서 앱 권한과 한도를 관리할 수 있습니다.")
+            }
+        }
+    }
+
+    private var authenticationSection: some View {
+        Section("1. AI 계정 연결") {
+            Picker("연결 방식", selection: $model.connectionMode) {
+                ForEach(AIConnectionMode.allCases) { Text($0.rawValue).tag($0) }
+            }.disabled(model.isGenerating || model.phase.isActive || auth.isBusy)
+            if model.connectionMode == .subscription {
+                Text("ChatGPT 구독 계정 로그인").font(.headline)
+                Text(auth.status).font(.callout).accessibilityIdentifier("chatGPTAccountStatus")
+                if !auth.accounts.isEmpty {
+                    Picker("ChatGPT 계정", selection: Binding(
+                        get: { auth.selectedAccountID ?? "" },
+                        set: { model.authenticationChanged(); auth.selectAccount($0) })) {
+                        Text("계정 선택").tag("")
+                        ForEach(auth.accounts) { account in
+                            Text("\(account.email ?? "ChatGPT 계정") · \(account.clientID.suffix(6))").tag(account.id)
+                        }
+                    }.disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                }
+                Button("Continue with ChatGPT") {
+                    model.authenticationChanged(); auth.signIn()
+                }
+                .accessibilityIdentifier("chatGPTSignInButton")
+                .disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                Text("공식 로그인 창에서 직접 인증하고 구독 사용 권한을 허용하세요. 비밀번호를 이 앱에 입력하지 않습니다. 실제 로그인·권한 승인이 끝나야 연결됩니다.").font(.footnote)
+                if auth.selectedAccount != nil {
+                    HStack {
+                        Button("선택 계정 다시 로그인") { model.authenticationChanged(); auth.reauthorizeSelected() }
+                        Spacer()
+                        Button("로그아웃", role: .destructive) { model.authenticationChanged(); auth.signOut() }
+                    }.disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                }
+                if auth.isBusy { Button("로그인 취소", role: .destructive) { auth.cancelSignIn() } }
+                if auth.isConnected {
+                    Label("ChatGPT 구독 사용 중", systemImage: "checkmark.shield")
+                    if !auth.models.isEmpty {
+                        Picker("사용할 GPT 모델", selection: $auth.selectedModel) {
+                            ForEach(auth.models) { Text($0.displayName).tag($0.slug) }
+                        }.disabled(model.isGenerating || model.phase.isActive || auth.isBusy)
+                    }
+                    Button("모델 목록 새로고침") { Task { await auth.loadModels() } }
+                        .disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
+                }
+                Link("ChatGPT 사용량 관리", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+                Divider()
+                Text("Claude 구독 로그인").font(.headline)
+                Text("Anthropic은 자체 제작 앱에 Claude.ai 로그인을 넣거나 구독 세션을 중계하는 방식을 허용하지 않습니다. 이 앱에서는 Claude 구독 OAuth 연결을 제공하지 않습니다.")
+                    .font(.footnote).accessibilityIdentifier("claudeOAuthLimitation")
+                Link("Claude 공식 인증 정책", destination: URL(string: "https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use")!)
+            } else {
+                Text("이 방식은 별도 서버에 설정된 공식 API 인증을 사용합니다. 구독 계정 OAuth 로그인과는 별개입니다.").font(.footnote)
+            }
         }
     }
 
     private var relaySection: some View {
-        Section("1. AI 서버 연결") {
+        Section("선택 사항 · 기존 API 서버 연결") {
             Text("서버가 없으면 위의 ‘오프라인 예제 보기’를 먼저 사용하세요. 아래 주소는 예시입니다.").font(.footnote)
             TextField("서버 주소 · https://relay.example.org", text: $model.relayOrigin)
                 .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -73,7 +141,7 @@ struct ContentView: View {
                 }.disabled(model.phase.isActive)
             }
             if !tokenMessage.isEmpty { Text(tokenMessage).font(.footnote) }
-            Text("Claude/OpenAI 공식 API 키는 서버에 보관합니다. 이 칸에는 서버 접속 토큰을 입력하세요. 구독 로그인만으로는 API를 사용할 수 없습니다. 회사 자료나 비밀키는 질문에 넣지 마세요.").font(.footnote)
+            Text("기존 API 서버 방식의 공급자 키는 서버에 보관합니다. 이 칸에는 서버 접속 토큰을 입력하세요. 회사 자료나 비밀키는 질문에 넣지 마세요.").font(.footnote)
         }
     }
 
@@ -107,6 +175,13 @@ struct ContentView: View {
             Picker("AI 선택", selection: $model.provider) {
                 ForEach(AIProvider.allCases) { provider in Text(provider.title).tag(provider) }
             }.pickerStyle(.segmented).disabled(model.isGenerating || model.phase.isActive)
+            if model.connectionMode == .subscription {
+                if model.provider == .gpt {
+                    Text(auth.isConnected ? "연결한 ChatGPT 구독으로 생성합니다." : "먼저 위에서 ChatGPT 계정 로그인을 완료하세요.").font(.footnote)
+                } else {
+                    Text("Claude의 앱 내 구독 OAuth 연결은 공식적으로 지원되지 않습니다.").font(.footnote).foregroundStyle(.orange)
+                }
+            }
             Picker("프로그래밍 언어", selection: $model.language) {
                 ForEach(languages, id: \.self) { Text(languageNames[$0] ?? $0).tag($0) }
             }.disabled(model.isGenerating || model.phase.isActive)
@@ -115,7 +190,8 @@ struct ContentView: View {
                 .accessibilityLabel("AI에 보낼 질문").disabled(model.isGenerating || model.phase.isActive)
             HStack {
                 Button(model.isGenerating ? "코드 생성 중…" : "코드 생성") { model.generate() }
-                    .disabled(model.isGenerating || model.phase.isActive || model.prompt.isEmpty)
+                    .disabled(model.isGenerating || model.phase.isActive || model.prompt.isEmpty
+                              || (model.connectionMode == .subscription && (model.provider != .gpt || !auth.isConnected || auth.selectedModel.isEmpty)))
                 Spacer()
                 if model.isGenerating { Button("생성 취소", role: .destructive) { model.cancelGeneration() } }
             }

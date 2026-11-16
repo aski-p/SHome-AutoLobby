@@ -98,6 +98,7 @@ final class ProtocolTests: XCTestCase {
         let response = try JSONDecoder().decode(GenerationResponse.self, from: json)
         XCTAssertEqual(response.demo, true)
         let model = ClientModel() // Does not create a Bluetooth central manager.
+        model.provider = .claude
         try model.acceptGeneratedResponse(response)
         XCTAssertTrue(model.isMockPreview)
         model.reviewedSetup = true
@@ -113,6 +114,7 @@ final class ProtocolTests: XCTestCase {
         let json = Data(#"{"blocks":[{"language":"python","code":"print(1)\n"},{"language":"python","code":"print(2)\n"}],"provider":"claude","model":"test-model","demo":false}"#.utf8)
         let response = try JSONDecoder().decode(GenerationResponse.self, from: json)
         let model = ClientModel()
+        model.provider = .claude
         try model.acceptGeneratedResponse(response)
         model.reviewedSetup = true
         model.approve()

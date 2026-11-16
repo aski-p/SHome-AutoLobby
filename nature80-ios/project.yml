@@ -25,6 +25,8 @@ targets:
       - sdk: CoreBluetooth.framework
       - sdk: CryptoKit.framework
       - sdk: Security.framework
+      - sdk: AuthenticationServices.framework
+      - sdk: Network.framework
   Nature80ClientTests:
     type: bundle.unit-test
     platform: iOS

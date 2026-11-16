@@ -30,4 +30,19 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertFalse(approve.isEnabled)
         attach(app, name: "03-Offline-preview-approval-disabled")
     }
+
+    func testSubscriptionConnectionControlsDoNotClaimAuthenticationBeforeLogin() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let signIn = app.buttons["chatGPTSignInButton"]
+        for _ in 0..<5 {
+            if signIn.exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(signIn.exists)
+        XCTAssertTrue(signIn.isEnabled)
+        XCTAssertFalse(app.staticTexts["ChatGPT 구독 사용 중"].exists)
+        attach(app, name: "04-ChatGPT-official-sign-in-disconnected")
+    }
 }

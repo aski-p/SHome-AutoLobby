@@ -1,6 +1,11 @@
 import Foundation
 import Combine
 
+enum AIConnectionMode: String, CaseIterable, Identifiable {
+    case subscription = "구독 OAuth", relay = "기존 API 서버"
+    var id: String { rawValue }
+}
+
 enum TransferPhase: String {
     case idle = "전송 전", uploading = "코드 전송·검증 중"
     case armed = "코드 준비 완료 · 입력 시작을 기다리는 중"
@@ -18,9 +23,13 @@ enum TransferPhase: String {
 @MainActor
 final class ClientModel: ObservableObject {
     let transport = BLETransport()
+    let auth = OpenAIAuthManager()
+    @Published var connectionMode = AIConnectionMode.subscription {
+        didSet { if connectionMode != oldValue { cancelGeneration(); invalidateApproval() } }
+    }
     @Published var relayOrigin = ""
     @Published var prompt = ""
-    @Published var provider = AIProvider.claude {
+    @Published var provider = AIProvider.gpt {
         didSet { if provider != oldValue { invalidateApproval() } }
     }
     @Published var language = "auto" {
@@ -99,7 +108,7 @@ final class ClientModel: ObservableObject {
         preview = blocks.first?.code ?? ""
         phase = .idle
         modelName = "오프라인 예제 · AI 호출 없음"
-        message = "예제 미리보기입니다. 승인하거나 키보드로 전송할 수 없습니다. 새 코드는 서버 연결 후 생성하세요."
+        message = "예제 미리보기입니다. 승인하거나 키보드로 전송할 수 없습니다. 새 코드는 ChatGPT 로그인 또는 기존 API 서버 연결 후 생성하세요."
     }
 
     func generate() {
@@ -108,18 +117,38 @@ final class ClientModel: ObservableObject {
         let origin = relayOrigin
         let selectedProvider = provider
         let selectedLanguage = language
+        let selectedMode = connectionMode
+        let accountID = auth.selectedAccountID
         let question = prompt
         isGenerating = true
-        message = "서버에 코드 생성을 요청하고 있습니다…"
+        message = selectedMode == .subscription ? "ChatGPT 구독으로 코드 생성을 요청하고 있습니다…" : "서버에 코드 생성을 요청하고 있습니다…"
         generationTask = Task { [weak self] in
             guard let self else { return }
             defer { self.isGenerating = false; self.generationTask = nil }
             do {
-                let result = try await RelayClient().generate(baseURL: origin, provider: selectedProvider,
+                let result: GenerationResponse
+                if selectedMode == .subscription {
+                    guard selectedProvider == .gpt else {
+                        throw ClientError.invalid("Claude는 이 앱에서 구독 계정 OAuth 로그인을 지원하지 않습니다. 공식 정책 안내를 확인하세요.")
+                    }
+                    let accessToken = try await self.auth.accessTokenForGeneration()
+                    let model = self.auth.selectedModel
+                    guard !model.isEmpty else { throw ClientError.invalid("ChatGPT 계정의 모델을 먼저 불러와 선택하세요.") }
+                    result = try await ChatGPTClient.generate(accessToken: accessToken, model: model,
                                                              prompt: question, language: selectedLanguage)
+                } else {
+                    result = try await RelayClient().generate(baseURL: origin, provider: selectedProvider,
+                                                              prompt: question, language: selectedLanguage)
+                }
                 try Task.checkCancellation()
-                guard self.provider == selectedProvider, self.language == selectedLanguage else {
+                guard self.provider == selectedProvider, self.language == selectedLanguage,
+                      self.connectionMode == selectedMode else {
                     throw ClientError.invalid("AI나 언어 선택이 바뀌었습니다. 현재 설정으로 코드를 다시 생성하세요.")
+                }
+                if selectedMode == .subscription {
+                    guard self.auth.selectedAccountID == accountID, self.auth.isConnected else {
+                        throw ClientError.invalid("생성 중 ChatGPT 계정 연결이 바뀌었습니다. 새 계정으로 다시 요청하세요.")
+                    }
                 }
                 try self.acceptGeneratedResponse(result)
             } catch is CancellationError {
@@ -132,6 +161,11 @@ final class ClientModel: ObservableObject {
 
     func cancelGeneration() {
         generationTask?.cancel()
+        invalidateApproval()
+    }
+
+    func authenticationChanged() {
+        cancelGeneration()
         invalidateApproval()
     }
 

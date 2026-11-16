@@ -1,0 +1,58 @@
+# OpenAI iOS OAuth runtime — 2026-11-16
+
+Implemented only the assigned runtime sources and deterministic unit-test file.
+The manager keeps account/client registrations separate, commits a replacement
+only after identity validation, required inference scopes and a successful atomic Keychain write, and stores
+the stable host ID with the registrations in a device-only, unlocked-only item.
+Signing out retains host/client/subject identity and clears session credentials.
+
+The IPv4 listener explicitly binds `127.0.0.1` with an ephemeral port before the
+system `ASWebAuthenticationSession` opens. Its callback scheme is `nil`; no
+custom-scheme workaround or third-party app client ID is used. The bounded HTTP
+parser checks the exact authority and callback path, bodyless GET framing,
+duplicate headers/query keys, percent encoding, query size and control characters.
+There are four simultaneous connections, five seconds per request and a three
+minute attempt deadline. Invalid state does not terminate the pending attempt.
+Valid-state OAuth errors do terminate it without exchanging a code. The browser
+is canceled programmatically only after a state-valid callback has been captured.
+Entering the background cancels the attempt; the app must remain foregrounded.
+
+Discovery is read from the fixed official issuer and validates exact issuer,
+authorization and token endpoint values; discovered JWKS/revocation URLs must
+remain HTTPS on `auth.openai.com`, without credentials, query or fragment. The
+ephemeral HTTP helper refuses redirects, cookies, credential storage and caching,
+and consumes response bytes with a fixed size limit. It never emits raw errors,
+authorization URLs, codes, credentials or callback contents to logs or UI.
+
+Refresh uses a shared task per registration. Successful rotating credentials,
+scope and expiry are saved together. Logout immediately blocks local use, waits
+for an already-running rotation to finish and revokes its newest token before
+clearing credentials; stale completion after a new authorization cannot restore
+an old session. An ambiguous/lost refresh response prevents a claim of confirmed
+remote revocation even when revoking the old token returns empty HTTP 200.
+Network/server failures preserve stored
+credentials. Documented unusable refresh-grant codes clear tokens while retaining
+registration. Logout attempts discovered revocation with bounded retry/backoff,
+then clears local tokens and explicitly distinguishes confirmed remote revocation
+from local-only logout. Model catalog retrieval uses the root-owned client.
+
+Tests use in-memory storage, synthetic token strings and injected HTTP responses.
+They cover parser/security boundaries, discovery origin substitution, failed
+identity validation or missing scopes preserving the active account, concurrent refresh sharing,
+transient versus terminal refresh errors, scope/expiry gating and confirmed
+logout retaining registration. Gated refresh/logout overlap tests exercise newest
+token revocation and ambiguous-response status. No real credentials were accessed, browser login
+was initiated, inference request was sent, or hardware was operated.
+
+Windows has no `swift` executable (`swift --version` fails), so this worker could
+not compile or execute XCTest. Root macOS CI must supply compilation/test results.
+Actual iOS system-browser-to-loopback operation, OS suspension behavior and
+subscription token issuance remain **unverified on a real device**. Implementation
+and injected tests do not establish platform or account eligibility.
+
+Official references consulted:
+
+- [Registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in.md)
+- [Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions.md)
+- [Token reference](https://developers.openai.com/siwc/token-sharing-open-source/token-reference.md)
+- [Errors and recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery.md)
