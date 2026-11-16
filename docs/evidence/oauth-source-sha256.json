@@ -1,0 +1,21 @@
+{
+  "Sources/Protocol.swift": "fdcf94a7e4687e64947224cb5f6d1792a0038dbd63d4c337c39c7df0e94109d7",
+  "Sources/Nature80ClientApp.swift": "8401bd65d01a65c527359912f86f37226fe81918b69003d81dfbec77efa2f700",
+  "Sources/UsageGuideView.swift": "f8e5aa70e778d3eda89d8baaccc1866ddcd31c6c734cecfdbf386939e6ed762d",
+  "Sources/ChatGPTClient.swift": "56972a0dee11020ec1547df6758eec2f18a276b58bcda4e957bb562ec3aaec18",
+  "Sources/RelayClient.swift": "fa0f7378050f581d236c70b9d14e1657bd1e07bc7523d60db20f8b01e90f5e8a",
+  "Sources/OpenAIOAuthCore.swift": "61bb01eedc340b98a673b0797eaaf9e5b3b42e6a3ae5a33ec4fb8df6c4f606ac",
+  "Sources/BLETransport.swift": "a4be360d612a25023ba0048f18e728c7f48acaafae539be1a4820a3c4c804b4d",
+  "Sources/ClientModel.swift": "10fa3571362aa013613567acd155e2314a75a5824cf5823e51d9d1ba048ec4aa",
+  "Sources/OpenAILoopback.swift": "7b33725cc4837d27b863296647acd9e13ccc2704d630f75face517fc181ec169",
+  "Sources/OpenAIAuthManager.swift": "0a3312b0300bdd60f78c60bd3b1429615245e47d913b1f42de194a6884ad5737",
+  "Sources/ContentView.swift": "28a8d4e1da88a9e73c75f60eaa9b1091f1771792a71f58dfc08edc01f6f5deb4",
+  "Tests/OpenAILoopbackIntegrationTests.swift": "2f7fef5b55ec825ad9d66f5ae4abde0d265cb7ecfcb8541c01ec729c77458935",
+  "Tests/OpenAIOAuthCoreTests.swift": "17a3f7a11bc1384cb3c952febff05a213fd2376f34b93d76a936bcb3d105566b",
+  "Tests/OpenAIRuntimeTests.swift": "210802b78e080a50d5944eb673d62c91d0a48d845fb9abd79b4905d0e23c0a5b",
+  "Tests/ChatGPTClientTests.swift": "819875873b5aaddc0679e7dc8eae715cb1269614aaa1e1da920952938b13e337",
+  "Tests/ProtocolTests.swift": "0224fd9288f86bdf8a6411fbc338a4f939dc9d9b54320cdc421917dbcf9348b6",
+  "UITests/KoreanInterfaceTests.swift": "dd4a7107f02a5f1b6907516fd22107ee9c3c632f7e81ffb9802858ac0c15f623",
+  "Info.plist": "3760341e43701c75f27e497e2d430d92e8c16fa370b0dcbdccb7ca324c1b72ec",
+  "project.yml": "346567d8644dff1d8b2f4c3aebe9a0228c5e81ae019bb7ad1bf415eab6f8e114"
+}

@@ -80,3 +80,5 @@ Official references consulted:
 - [Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions.md)
 - [Token reference](https://developers.openai.com/siwc/token-sharing-open-source/token-reference.md)
 - [Errors and recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery.md)
+
+Coordinator verification after freeze: final commit `6e9f256d7f78e61af9c2e9bc13781238569a095d`, GitHub run43855870742 passed all41 unit tests (16 runtime tests) and2 UI tests, then built and packaged the unsigned iPhone arm64 Release IPA. This supersedes the pending-CI notes above; real-device Keychain/browser/login acceptance remains unverified. See `oauth-build-report.md`.
