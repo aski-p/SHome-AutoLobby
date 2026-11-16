@@ -41,10 +41,12 @@ struct ContentView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("코드 키보드")
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("입력 완료") { promptIsFocused = false }
-                        .accessibilityIdentifier("dismissPromptKeyboardButton")
+                if promptIsFocused {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("입력 완료") { promptIsFocused = false }
+                            .accessibilityIdentifier("dismissPromptKeyboardButton")
+                    }
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("사용법") { showsUsageGuide = true }.accessibilityIdentifier("usageGuideButton")

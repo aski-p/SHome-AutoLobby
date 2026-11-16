@@ -49,7 +49,13 @@ final class KoreanInterfaceTests: XCTestCase {
         attach(app, name: "06-Generation-error-shown-immediately")
         alert.buttons["확인"].tap()
         XCTAssertTrue(app.staticTexts["generationErrorMessage"].exists)
-        XCTAssertFalse(app.buttons["approveCodeButton"].isEnabled)
+        let approve = app.buttons["approveCodeButton"]
+        for _ in 0..<12 {
+            if approve.exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(approve.exists)
+        XCTAssertFalse(approve.isEnabled)
     }
 
     private func attach(_ app: XCUIApplication, name: String) {
