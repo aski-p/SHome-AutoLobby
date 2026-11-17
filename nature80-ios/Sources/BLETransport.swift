@@ -30,6 +30,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     private var scanRequested = false
     private var decoder = FrameDecoder()
     private var setupTimeout: Task<Void, Never>?
+    private var setupWindow = BLESetupWindow()
     private var pending: Pending?
 
     private final class Pending {
@@ -54,6 +55,8 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     }
 
     var hasPendingExchange: Bool { pending != nil }
+    var isPreparingConnection: Bool { peripheral != nil && !isReady && setupWindow.attempt != nil }
+    var pendingRequest: BLEFrame? { pending?.request }
 
     func scan() {
         guard peripheral == nil else { return }
@@ -79,7 +82,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
                                    options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
         setupTimeout?.cancel()
         setupTimeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(12)) } catch { return }
+            do { try await Task.sleep(for: .seconds(BLESetupPolicy.scanSeconds)) } catch { return }
             guard let self, self.isScanning else { return }
             self.central?.stopScan()
             self.isScanning = false
@@ -97,16 +100,20 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         peripheral = device
         device.delegate = self
         status = "수신 장치에 안전하게 연결하고 있습니다…"
+        let attempt = setupWindow.begin(now: ProcessInfo.processInfo.systemUptime)
         central.connect(device, options: nil)
         setupTimeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(12)) } catch { return }
-            self?.disconnect(reason: "장치 연결 시간이 초과됐습니다. 전송을 재개하지 않았습니다.")
+            do { try await Task.sleep(for: .seconds(BLESetupPolicy.connectionSeconds)) } catch { return }
+            guard let self, self.peripheral === device,
+                  self.setupWindow.expired(attempt: attempt, now: ProcessInfo.processInfo.systemUptime) else { return }
+            self.disconnect(reason: "연결·페어링 대기 시간이 초과됐습니다. 보드의 등록 허용 상태를 확인하고 다시 연결하세요. 자동 재시도하지 않습니다.")
         }
     }
 
     func disconnect(reason: String) {
         setupTimeout?.cancel()
         setupTimeout = nil
+        setupWindow.cancel()
         central?.stopScan()
         scanRequested = false
         isScanning = false
@@ -149,7 +156,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
                                       fragments: fragments, continuation: continuation)
                 pending = waiting
                 waiting.timeout = Task { [weak self, id = waiting.id] in
-                    do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                    do { try await Task.sleep(for: .seconds(BLESetupPolicy.acknowledgementSeconds)) } catch { return }
                     guard let self, self.pending?.id == id else { return }
                     self.disconnect(reason: "장치 응답 시간이 초과돼 중단했습니다. 이미 입력한 내용은 다시 보내지 않습니다.")
                 }
@@ -246,19 +253,23 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
             disconnect(reason: "수신 장치의 응답 알림을 사용할 수 없습니다.")
             return
         }
+        guard let attempt = setupWindow.attempt else { return }
         Task { [weak self] in
-            guard let self, peripheral === self.peripheral else { return }
+            guard let self, peripheral === self.peripheral, self.setupWindow.attempt == attempt else { return }
             do {
                 let hello = try BLEFrame(opcode: .hello)
                 let ack = try await self.exchange(hello, states: [.connected], nextSequence: 0)
-                guard peripheral === self.peripheral else { return }
+                guard peripheral === self.peripheral, self.setupWindow.attempt == attempt else { return }
                 guard ack.typed == 0 else { throw ClientError.invalid("새 연결에서 이전 입력 기록이 보고돼 안전을 위해 중단했습니다.") }
                 self.setupTimeout?.cancel()
                 self.setupTimeout = nil
+                self.setupWindow.cancel()
                 self.isReady = true
                 self.status = "수신 장치 연결 완료 · 입력 시작 전 보드의 확인 버튼을 눌러야 합니다"
             } catch {
-                if peripheral === self.peripheral { self.disconnect(reason: ClientError.userMessage(for: error)) }
+                if peripheral === self.peripheral, self.setupWindow.attempt == attempt {
+                    self.disconnect(reason: ClientError.userMessage(for: error))
+                }
             }
         }
     }

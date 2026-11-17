@@ -60,6 +60,7 @@ final class ClientModel: ObservableObject {
     @Published private(set) var generationError: String?
     @Published private(set) var generationFailureID: UUID?
     @Published private(set) var isBusy = false
+    @Published private(set) var isSceneActive = true
     @Published private(set) var isMockPreview = false
     @Published private(set) var sentBytes = 0
     @Published private(set) var typedBytes = 0
@@ -90,6 +91,7 @@ final class ClientModel: ObservableObject {
     }
 
     var generationBlockReason: String? {
+        if !isSceneActive { return "앱 화면으로 돌아온 뒤 작업을 요청하세요." }
         if isGenerating { return "코드 생성이 진행 중입니다." }
         if phase.isActive { return "키보드 전송을 마치거나 중단한 뒤 생성하세요." }
         if prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "먼저 원하는 작업을 질문에 입력하세요." }
@@ -111,12 +113,12 @@ final class ClientModel: ObservableObject {
     var canGenerate: Bool { generationBlockReason == nil }
 
     var canApprove: Bool {
-        !isGenerating && !isBusy && !phase.isActive && selectedBlockID != nil
+        isSceneActive && !isGenerating && !isBusy && !phase.isActive && selectedBlockID != nil
         && reviewedSetup && !isMockPreview && validationMessage == nil
     }
 
     var canBuffer: Bool {
-        transport.isReady && !transport.hasPendingExchange && !isGenerating && !isBusy && !phase.isActive && !isMockPreview
+        isSceneActive && transport.isReady && !transport.hasPendingExchange && !isGenerating && !isBusy && !phase.isActive && !isMockPreview
         && reviewedSetup && approval?.matches(preview) == true
     }
 
@@ -163,7 +165,7 @@ final class ClientModel: ObservableObject {
     }
 
     func generate() {
-        guard !isGenerating, !phase.isActive else { return }
+        guard isSceneActive, !isGenerating, !phase.isActive else { return }
         clearGeneratedContent()
         if let reason = generationBlockReason {
             generationError = reason
@@ -349,7 +351,7 @@ final class ClientModel: ObservableObject {
     }
 
     func start() {
-        guard phase == .armed, !isBusy, let approved = approval, let id = transferID,
+        guard isSceneActive, phase == .armed, !isBusy, let approved = approval, let id = transferID,
               reviewedSetup, approved.matches(preview) else { return }
         // Approval is checked again immediately before the only START attempt.
         armedTimeoutTask?.cancel()
@@ -389,7 +391,7 @@ final class ClientModel: ObservableObject {
     }
 
     func resume() {
-        guard phase == .paused, !isBusy, resumeConsent, reviewedSetup,
+        guard isSceneActive, phase == .paused, !isBusy, resumeConsent, reviewedSetup,
               let approved = approval, approved.matches(preview), let id = transferID else { return }
         resumeConsent = false
         phase = .resuming
@@ -435,7 +437,28 @@ final class ClientModel: ObservableObject {
         transport.disconnect(reason: reason)
     }
 
+    func sceneChanged(_ scene: ClientSceneState) {
+        if scene == .active {
+            isSceneActive = true
+            return // Never reconnect, restore approval, or resume automatically.
+        }
+        // Decide from the original approval/work state, before clearing anything.
+        let keepSetup = BLESetupPolicy.mayKeepConnection(scene: scene,
+            connecting: transport.isPreparingConnection, ready: transport.isReady,
+            pending: transport.pendingRequest, hasApproval: approval != nil || reviewedSetup || resumeConsent,
+            hasTransfer: phase.isActive, busy: isBusy, generating: isGenerating)
+        isSceneActive = false
+        if keepSetup {
+            invalidateApproval()
+            message = "연결 설정만 기다리고 있습니다. 앱 화면으로 돌아온 뒤 내용을 검토·승인하세요."
+        } else {
+            becameInactive()
+        }
+    }
+
+    // Hard stop for disappearance/background and every non-setup interruption.
     func becameInactive() {
+        isSceneActive = false
         if isGenerating {
             generationCancellationReason = "앱이 비활성화되어 코드 생성을 취소했습니다. 앱 화면을 열어 둔 상태에서 다시 생성하세요."
         }
