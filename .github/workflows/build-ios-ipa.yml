@@ -86,7 +86,7 @@ jobs:
               assert info['CFBundlePackageType']=='APPL'
               assert info['CFBundleDisplayName']=='코드 키보드'
               assert info['CFBundleDevelopmentRegion']=='ko'
-              assert info['CFBundleShortVersionString']=='0.2.2'
+              assert info['CFBundleShortVersionString']=='0.3.0'
               assert prefix+info['CFBundleExecutable'] in z.namelist()
               assert info['NSBluetoothAlwaysUsageDescription']
               assert not info['NSAppTransportSecurity']['NSAllowsArbitraryLoads']
@@ -100,7 +100,7 @@ jobs:
           Path('artifacts/BUILD_INFO.json').write_text(json.dumps(metadata,indent=2))
           print(json.dumps(metadata,indent=2))
           PY
-          zip -r -X artifacts/Nature80Client-source.zip Sources Tests UITests Info.plist project.yml
+          zip -r -X artifacts/Nature80Client-source.zip Sources Resources Tests UITests Info.plist project.yml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

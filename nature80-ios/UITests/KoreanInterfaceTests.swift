@@ -17,7 +17,7 @@ final class KoreanInterfaceTests: XCTestCase {
         let generate = app.buttons["generateCodeButton"]
         XCTAssertTrue(generate.exists)
         XCTAssertFalse(generate.isEnabled)
-        XCTAssertTrue(app.staticTexts["generationBlockReason"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["generationBlockReason"].exists)
         attach(app, name: "07-Generation-prerequisite-explained")
     }
 
@@ -39,6 +39,7 @@ final class KoreanInterfaceTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
+        app.buttons["settingsButton"].tap()
         let mode = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "연결 방식")).firstMatch
         for _ in 0..<6 {
             if mode.isHittable { break }
@@ -47,6 +48,7 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertTrue(mode.exists)
         mode.tap()
         app.buttons["기존 API 서버"].tap()
+        app.buttons["closeSettingsButton"].tap()
         let prompt = app.textViews["AI에 보낼 질문"]
         for _ in 0..<15 {
             if prompt.isHittable { break }
@@ -68,10 +70,10 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertTrue(alert.staticTexts["https://로 시작하는 서버 주소만 입력하세요. 로그인 정보나 추가 경로는 넣지 마세요."].exists)
         attach(app, name: "06-Generation-error-shown-immediately")
         alert.buttons["확인"].tap()
-        XCTAssertTrue(app.staticTexts["generationErrorMessage"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["generationErrorMessage"].exists)
         let approve = app.buttons["approveCodeButton"]
         for _ in 0..<12 {
-            if approve.exists { break }
+            if approve.isHittable { break }
             app.swipeUp()
         }
         XCTAssertTrue(approve.exists)
@@ -92,7 +94,8 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertTrue(guide.waitForExistence(timeout: 10))
         attach(app, name: "01-Korean-home")
         guide.tap()
-        XCTAssertTrue(app.staticTexts["오프라인 예제"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "오프라인 예제")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(identifier: "emergencyStopButton").allElementsBoundByIndex.contains { $0.isHittable && $0.isEnabled })
         attach(app, name: "02-Korean-usage-guide")
         app.buttons["closeUsageGuide"].tap()
         app.buttons["offlineSampleButton"].tap()
@@ -100,7 +103,7 @@ final class KoreanInterfaceTests: XCTestCase {
                       || app.staticTexts["미리보기 전용 · 키보드 전송 안 함"].exists)
         let approve = app.buttons["approveCodeButton"]
         for _ in 0..<12 {
-            if approve.exists { break }
+            if approve.isHittable { break }
             app.swipeUp()
         }
         XCTAssertTrue(approve.exists)
@@ -112,6 +115,7 @@ final class KoreanInterfaceTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
+        app.buttons["settingsButton"].tap()
         let signIn = app.buttons["chatGPTSignInButton"]
         for _ in 0..<5 {
             if signIn.exists { break }
@@ -121,5 +125,45 @@ final class KoreanInterfaceTests: XCTestCase {
         XCTAssertTrue(signIn.isEnabled)
         XCTAssertFalse(app.staticTexts["ChatGPT 구독 사용 중"].exists)
         attach(app, name: "04-ChatGPT-official-sign-in-disconnected")
+    }
+    func testCodeCopyAndPersistentStopWithoutApproval() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let stop = app.buttons["emergencyStopButton"]
+        XCTAssertTrue(stop.isHittable)
+        app.buttons["offlineSampleButton"].tap()
+        let copy = app.buttons["copyCodeButton"]
+        for _ in 0..<8 {
+            if copy.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(copy.isHittable)
+        copy.tap()
+        XCTAssertTrue(app.buttons["copyCodeButton"].label.contains("복사됨"))
+        XCTAssertTrue(stop.isHittable)
+        let send = app.buttons["sendApprovedCodeButton"]
+        for _ in 0..<10 {
+            if send.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertFalse(send.isEnabled)
+        XCTAssertTrue(stop.isEnabled)
+        attach(app, name: "08-Copy-and-persistent-stop")
+    }
+
+    func testDarkAppearanceAndLargeTextKeepEmergencyActionVisible() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleInterfaceStyle", "Dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.buttons["emergencyStopButton"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["emergencyStopButton"].isHittable)
+        XCTAssertTrue(app.buttons["settingsButton"].isHittable)
+        attach(app, name: "09-Dark-large-text-home")
+        app.buttons["settingsButton"].tap()
+        XCTAssertTrue(app.buttons["closeSettingsButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(identifier: "emergencyStopButton").allElementsBoundByIndex.contains { $0.isHittable && $0.isEnabled })
+        attach(app, name: "10-Dark-large-text-settings")
     }
 }
