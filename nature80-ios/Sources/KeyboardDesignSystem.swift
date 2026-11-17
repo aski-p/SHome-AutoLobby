@@ -5,6 +5,16 @@ enum KeyboardPalette {
     static let canvas = Color(uiColor: .systemGroupedBackground)
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let inset = Color(uiColor: .tertiarySystemGroupedBackground)
+    static let secondaryInk = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 170.0 / 255, green: 181.0 / 255, blue: 195.0 / 255, alpha: 1)
+            : UIColor(red: 89.0 / 255, green: 97.0 / 255, blue: 106.0 / 255, alpha: 1)
+    })
+    static let danger = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 1, green: 135.0 / 255, blue: 144.0 / 255, alpha: 1)
+            : UIColor(red: 180.0 / 255, green: 35.0 / 255, blue: 49.0 / 255, alpha: 1)
+    })
     static let accent = Color(uiColor: UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor(red: 0.57, green: 0.73, blue: 1, alpha: 1)
@@ -30,13 +40,13 @@ struct KeyboardActionStyle: ButtonStyle {
     }
     private var foreground: Color {
         if !enabled { return .secondary }
-        if destructive { return .red }
+        if destructive { return KeyboardPalette.danger }
         if primary { return scheme == .dark ? Color(red: 0.06, green: 0.10, blue: 0.17) : .white }
         return KeyboardPalette.accent
     }
     private var background: Color {
         if !enabled { return Color(uiColor: .tertiarySystemFill) }
-        if destructive { return Color.red.opacity(scheme == .dark ? 0.13 : 0.06) }
+        if destructive { return KeyboardPalette.danger.opacity(scheme == .dark ? 0.13 : 0.06) }
         return primary ? KeyboardPalette.accent : KeyboardPalette.inset
     }
 }
@@ -59,7 +69,7 @@ struct KeyboardSection<Content: View>: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                         .accessibilityLabel("\(number). \(title)")
-                    if !subtitle.isEmpty { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+                    if !subtitle.isEmpty { Text(subtitle).font(.subheadline).foregroundStyle(KeyboardPalette.secondaryInk) }
                 }
             }
             content
@@ -81,7 +91,7 @@ struct KeyboardNotice: View {
             Image(systemName: symbol).frame(width: 20)
         }
         .font(.footnote)
-        .foregroundStyle(error ? Color.red : Color.secondary)
+        .foregroundStyle(error ? KeyboardPalette.danger : KeyboardPalette.secondaryInk)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

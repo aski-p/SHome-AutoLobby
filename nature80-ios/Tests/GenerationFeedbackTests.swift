@@ -5,6 +5,7 @@ final class GenerationFeedbackTests: XCTestCase {
     @MainActor
     func testLocalFailureHasPersistentFeedbackAndCannotApproveEmptyCode() async {
         let model = ClientModel()
+        model.generationKind = .code
         model.connectionMode = .relay
         model.prompt = "Write a hello function"
         model.generate() // Invalid empty origin fails before network, Keychain token reads or BLE.
@@ -21,6 +22,7 @@ final class GenerationFeedbackTests: XCTestCase {
     @MainActor
     func testInactiveCancellationHasItsOwnReasonAndNoFailureAlert() async {
         let model = ClientModel()
+        model.generationKind = .code
         model.connectionMode = .relay
         model.prompt = "Write a hello function"
         model.generate()

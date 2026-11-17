@@ -25,15 +25,24 @@ final class ClientModel: ObservableObject {
     let transport = BLETransport()
     let auth: OpenAIAuthManager
     @Published var connectionMode = AIConnectionMode.subscription {
-        didSet { if connectionMode != oldValue { cancelGeneration(); invalidateApproval() } }
+        didSet { if connectionMode != oldValue { cancelGeneration(); clearGeneratedContent() } }
     }
     @Published var relayOrigin = ""
+    @Published var generationKind = GenerationKind.taskPlan {
+        didSet { if generationKind != oldValue { cancelGeneration(); clearGeneratedContent() } }
+    }
+    @Published private(set) var taskPlan: TaskPlan?
+    var selectedTaskStep: TaskPlan.Step? {
+        guard let plan = taskPlan, let index = blocks.firstIndex(where: { $0.id == selectedBlockID }), plan.steps.indices.contains(index) else { return nil }
+        return plan.steps[index]
+    }
+    var selectedStepWasEdited: Bool { selectedTaskStep.map { $0.text != preview } ?? false }
     @Published var prompt = ""
     @Published var provider = AIProvider.gpt {
-        didSet { if provider != oldValue { invalidateApproval() } }
+        didSet { if provider != oldValue { cancelGeneration(); clearGeneratedContent() } }
     }
     @Published var language = "auto" {
-        didSet { if language != oldValue { invalidateApproval() } }
+        didSet { if language != oldValue { cancelGeneration(); clearGeneratedContent() } }
     }
     @Published private(set) var blocks: [CodeBlock] = []
     @Published private(set) var selectedBlockID: UUID?
@@ -47,7 +56,7 @@ final class ClientModel: ObservableObject {
     @Published private(set) var approval: ApprovedCode?
     @Published private(set) var phase = TransferPhase.idle
     @Published private(set) var isGenerating = false
-    @Published private(set) var generationStatus = "질문을 입력하고 코드 생성을 누르세요."
+    @Published private(set) var generationStatus = "원하는 작업을 설명하고 계획 제안을 요청하세요."
     @Published private(set) var generationError: String?
     @Published private(set) var generationFailureID: UUID?
     @Published private(set) var isBusy = false
@@ -83,7 +92,10 @@ final class ClientModel: ObservableObject {
     var generationBlockReason: String? {
         if isGenerating { return "코드 생성이 진행 중입니다." }
         if phase.isActive { return "키보드 전송을 마치거나 중단한 뒤 생성하세요." }
-        if prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "먼저 원하는 코드를 질문에 입력하세요." }
+        if prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "먼저 원하는 작업을 질문에 입력하세요." }
+        if generationKind == .taskPlan && (connectionMode != .subscription || provider != .gpt) {
+            return "작업 계획은 ChatGPT 구독 연결에서 지원합니다. 기존 API 서버는 코드 생성 모드를 선택하세요."
+        }
         if connectionMode == .subscription {
             if provider != .gpt { return "구독 OAuth에서는 GPT를 선택하세요. Claude 구독 로그인은 제공하지 않습니다." }
             if auth.isBusy { return "ChatGPT 계정 연결 작업이 끝날 때까지 기다려 주세요." }
@@ -124,6 +136,20 @@ final class ClientModel: ObservableObject {
 
     func loadMockPreview() {
         guard !isGenerating, !phase.isActive else { return }
+        clearGeneratedContent()
+        if generationKind == .taskPlan {
+            let json = #"{"version":1,"summary":"예제 작업 계획: 인사 함수를 두 단계로 작성합니다. AI를 호출하지 않으며 키보드로 전송하지 않습니다.","steps":[{"id":"greet","title":"인사 함수 작성","preconditions":["빈 Python 편집기를 열었다고 가정합니다.","예제는 화면 확인용이며 실제 입력하지 않습니다."],"action":"type_text","text":"def greet(name):\n\treturn f\"Hello, {name}!\"\n"},{"id":"example","title":"호출 예제 작성","preconditions":["함수 아래에 커서가 있다고 가정합니다.","실제 작업에서는 편집기와 입력 위치를 직접 확인해야 합니다."],"action":"type_text","text":"greeting = greet(\"World\")\n"}]}"#
+            do {
+                let plan = try TaskPlanParser.parse([CodeBlock(language: "json", code: json)])
+                applyParsedPlan(plan, demo: true, source: "예제 작업 계획 · AI 호출 없음")
+            } catch {
+                generationError = ClientError.userMessage(for: error)
+                generationStatus = generationError ?? "예제를 열지 못했습니다."
+                message = generationStatus
+            }
+            return
+        }
+        taskPlan = nil
         invalidateApproval()
         isMockPreview = true
         blocks = [CodeBlock(language: "python", code: "def greet(name):\n\treturn f\"Hello, {name}!\"\n")]
@@ -138,7 +164,7 @@ final class ClientModel: ObservableObject {
 
     func generate() {
         guard !isGenerating, !phase.isActive else { return }
-        invalidateApproval()
+        clearGeneratedContent()
         if let reason = generationBlockReason {
             generationError = reason
             generationStatus = reason
@@ -151,11 +177,12 @@ final class ClientModel: ObservableObject {
         let selectedLanguage = language
         let selectedMode = connectionMode
         let accountID = auth.selectedAccountID
+        let selectedKind = generationKind
         let question = prompt
         generationError = nil
         generationCancellationReason = "코드 생성을 취소했습니다. 승인하거나 전송한 내용은 없습니다."
         isGenerating = true
-        message = selectedMode == .subscription ? "ChatGPT 구독으로 코드 생성을 요청하고 있습니다…" : "서버에 코드 생성을 요청하고 있습니다…"
+        message = selectedKind == .taskPlan ? "ChatGPT에 작업 계획을 요청하고 있습니다…" : selectedMode == .subscription ? "ChatGPT 구독으로 코드 생성을 요청하고 있습니다…" : "서버에 코드 생성을 요청하고 있습니다…"
         generationStatus = message
         generationTask = Task { [weak self] in
             guard let self else { return }
@@ -171,14 +198,14 @@ final class ClientModel: ObservableObject {
                     let model = self.auth.selectedModel
                     guard !model.isEmpty else { throw ClientError.invalid("ChatGPT 계정의 모델을 먼저 불러와 선택하세요.") }
                     result = try await ChatGPTClient.generate(accessToken: accessToken, model: model,
-                                                             prompt: question, language: selectedLanguage)
+                                                             prompt: question, language: selectedLanguage, kind: selectedKind)
                 } else {
                     result = try await RelayClient().generate(baseURL: origin, provider: selectedProvider,
                                                               prompt: question, language: selectedLanguage)
                 }
                 try Task.checkCancellation()
                 guard self.provider == selectedProvider, self.language == selectedLanguage,
-                      self.connectionMode == selectedMode else {
+                      self.connectionMode == selectedMode, self.generationKind == selectedKind else {
                     throw ClientError.invalid("AI나 언어 선택이 바뀌었습니다. 현재 설정으로 코드를 다시 생성하세요.")
                 }
                 if selectedMode == .subscription {
@@ -186,7 +213,8 @@ final class ClientModel: ObservableObject {
                         throw ClientError.invalid("생성 중 ChatGPT 계정 연결이 바뀌었습니다. 새 계정으로 다시 요청하세요.")
                     }
                 }
-                try self.acceptGeneratedResponse(result)
+                if selectedKind == .taskPlan { try self.acceptGeneratedPlan(result) }
+                else { try self.acceptGeneratedResponse(result) }
             } catch is CancellationError {
                 self.message = self.generationCancellationReason
                 self.generationStatus = self.message
@@ -212,7 +240,7 @@ final class ClientModel: ObservableObject {
 
     func authenticationChanged() {
         cancelGeneration()
-        invalidateApproval()
+        clearGeneratedContent()
     }
 
     // This is the same response consumer used by the real relay path; it performs
@@ -223,6 +251,7 @@ final class ClientModel: ObservableObject {
         }
         invalidateApproval()
         isMockPreview = result.demo == true
+        taskPlan = nil
         blocks = result.blocks
         selectedBlockID = result.blocks.first?.id
         preview = result.blocks.first?.code ?? ""
@@ -233,6 +262,37 @@ final class ClientModel: ObservableObject {
             : "코드 블록만 표시했습니다. 하나를 선택해 검토·수정하고 PC 편집기 설정을 확인한 뒤 승인하세요."
         generationError = nil
         generationStatus = message
+    }
+
+    private func clearGeneratedContent() {
+        invalidateApproval()
+        taskPlan = nil
+        blocks = []
+        selectedBlockID = nil
+        preview = ""
+    }
+
+    func acceptGeneratedPlan(_ result: GenerationResponse) throws {
+        guard !phase.isActive else { throw ClientError.invalid("현재 입력을 마치거나 중단하세요.") }
+        clearGeneratedContent()
+        guard generationKind == .taskPlan, connectionMode == .subscription, provider == .gpt, result.provider == provider else { throw ClientError.invalid("현재 AI 요청과 일치하지 않는 계획입니다.") }
+        let plan = try TaskPlanParser.parse(result.blocks)
+        applyParsedPlan(plan, demo: result.demo == true, source: "\(result.provider.title) / \(result.model)")
+    }
+
+    private func applyParsedPlan(_ plan: TaskPlan, demo: Bool, source: String) {
+        taskPlan = plan
+        blocks = plan.steps.map { CodeBlock(language: "text", code: $0.text) }
+        selectedBlockID = blocks.first?.id
+        preview = blocks.first?.code ?? ""
+        isMockPreview = demo
+        modelName = source
+        phase = .idle
+        generationError = nil
+        generationStatus = demo
+            ? "예제 작업 계획입니다. AI 호출·키보드 전송 없이 단계 선택과 편집을 체험하세요. 승인할 수 없습니다."
+            : "GPT의 계획을 검토하고 한 단계씩 승인하세요. 다음 단계는 자동 실행하지 않습니다."
+        message = generationStatus
     }
 
     func approve() {

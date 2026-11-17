@@ -25,7 +25,7 @@ final class KoreanInterfaceTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        let empty = app.staticTexts["아직 생성된 코드가 없습니다."]
+        let empty = app.staticTexts["아직 제안된 작업 계획이 없습니다."]
         for _ in 0..<15 {
             if empty.isHittable { break }
             app.swipeUp()
@@ -49,6 +49,12 @@ final class KoreanInterfaceTests: XCTestCase {
         mode.tap()
         app.buttons["기존 API 서버"].tap()
         app.buttons["closeSettingsButton"].tap()
+        let kind = app.segmentedControls["generationKindPicker"]
+        for _ in 0..<12 {
+            if kind.isHittable { break }
+            app.swipeUp()
+        }
+        kind.buttons["코드 생성"].tap()
         let prompt = app.textViews["AI에 보낼 질문"]
         for _ in 0..<15 {
             if prompt.isHittable { break }
@@ -101,6 +107,17 @@ final class KoreanInterfaceTests: XCTestCase {
         app.buttons["offlineSampleButton"].tap()
         XCTAssertTrue(app.otherElements["offlinePreviewStatus"].exists
                       || app.staticTexts["미리보기 전용 · 키보드 전송 안 함"].exists)
+        XCTAssertTrue(app.staticTexts["taskPlanSummary"].exists)
+        XCTAssertTrue(app.buttons["inputStepButton-1"].exists)
+        let secondStep = app.buttons["inputStepButton-2"]
+        for _ in 0..<8 {
+            if secondStep.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(secondStep.isHittable)
+        secondStep.tap()
+        XCTAssertEqual(secondStep.value as? String, "선택됨")
+        attach(app, name: "13-Offline-task-plan-two-steps")
         let approve = app.buttons["approveCodeButton"]
         for _ in 0..<12 {
             if approve.isHittable { break }
@@ -155,15 +172,46 @@ final class KoreanInterfaceTests: XCTestCase {
     func testDarkAppearanceAndLargeTextKeepEmergencyActionVisible() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-AppleInterfaceStyle", "Dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launchArguments += ["-keyboardAppearance", "dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         XCTAssertTrue(app.buttons["emergencyStopButton"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["emergencyStopButton"].isHittable)
         XCTAssertTrue(app.buttons["settingsButton"].isHittable)
+        XCTAssertTrue(app.staticTexts["accessibleIntroduction"].isHittable)
+        XCTAssertFalse(app.staticTexts["GPT와 작업을 정하고,\n키보드로 실행하세요."].exists)
         attach(app, name: "09-Dark-large-text-home")
         app.buttons["settingsButton"].tap()
         XCTAssertTrue(app.buttons["closeSettingsButton"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(identifier: "emergencyStopButton").allElementsBoundByIndex.contains { $0.isHittable && $0.isEnabled })
         attach(app, name: "10-Dark-large-text-settings")
+    }
+
+    func testAppearanceSelectionPersistsAfterRelaunch() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        // Restore the real preference even if an assertion fails, without test-only state hooks.
+        addTeardownBlock {
+            app.terminate()
+            app.launch()
+            app.buttons["settingsButton"].tap()
+            app.buttons["appearancePicker"].tap()
+            app.buttons["시스템"].tap()
+        }
+        app.buttons["settingsButton"].tap()
+        app.buttons["appearancePicker"].tap()
+        app.buttons["다크"].tap()
+        XCTAssertEqual(app.buttons["appearancePicker"].value as? String, "다크")
+        app.buttons["closeSettingsButton"].tap()
+        attach(app, name: "11-Selected-dark-home")
+        app.terminate()
+        app.launch()
+        app.buttons["settingsButton"].tap()
+        XCTAssertEqual(app.buttons["appearancePicker"].value as? String, "다크")
+        app.buttons["appearancePicker"].tap()
+        app.buttons["라이트"].tap()
+        XCTAssertEqual(app.buttons["appearancePicker"].value as? String, "라이트")
+        app.buttons["closeSettingsButton"].tap()
+        attach(app, name: "12-Selected-light-home")
     }
 }

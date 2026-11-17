@@ -86,7 +86,7 @@ jobs:
               assert info['CFBundlePackageType']=='APPL'
               assert info['CFBundleDisplayName']=='코드 키보드'
               assert info['CFBundleDevelopmentRegion']=='ko'
-              assert info['CFBundleShortVersionString']=='0.3.0'
+              assert info['CFBundleShortVersionString']=='0.4.0'
               assert prefix+info['CFBundleExecutable'] in z.namelist()
               assert info['NSBluetoothAlwaysUsageDescription']
               assert not info['NSAppTransportSecurity']['NSAllowsArbitraryLoads']

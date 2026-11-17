@@ -37,13 +37,13 @@ enum ChatGPTClient {
         return models
     }
 
-    static func request(accessToken: String, model: String, prompt: String, language: String) throws -> URLRequest {
+    static func request(accessToken: String, model: String, prompt: String, language: String, kind: GenerationKind = .code) throws -> URLRequest {
         guard !accessToken.isEmpty, !accessToken.contains("\r"), !accessToken.contains("\n"),
               !model.isEmpty, model.count <= 200 else { throw ClientError.invalid("ChatGPT 로그인과 모델 선택을 먼저 완료하세요.") }
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, prompt.utf8.count <= 12000 else {
             throw ClientError.invalid("질문을 입력하세요. 질문은 12,000바이트 이내로 작성하세요.")
         }
-        let instruction = "Return code only inside complete fenced code blocks. Do not call tools. Keep explanations outside code blocks. Requested language: " + language
+        let instruction = kind == .taskPlan ? TaskPlanParser.instructions + "\nRequested programming language: " + language : "Return code only inside complete fenced code blocks. Do not call tools. Keep explanations outside code blocks. Requested language: " + language
         var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!)
         request.httpMethod = "POST"
         request.timeoutInterval = 120
@@ -58,8 +58,8 @@ enum ChatGPTClient {
     }
 
     static func generate(accessToken: String, model: String, prompt: String, language: String,
-                         transport: URLSession? = nil) async throws -> GenerationResponse {
-        let req = try request(accessToken: accessToken, model: model, prompt: prompt, language: language)
+                         transport: URLSession? = nil, kind: GenerationKind = .code) async throws -> GenerationResponse {
+        let req = try request(accessToken: accessToken, model: model, prompt: prompt, language: language, kind: kind)
         let session = transport ?? OpenAIHTTP.session()
         defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: req)

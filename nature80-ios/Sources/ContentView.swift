@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var showsSettings = false
     @State private var copiedCode = false
     @AppStorage("chatgptPlanWelcomeShown") private var welcomeShown = false
+    @AppStorage("keyboardAppearance") private var keyboardAppearance = "system"
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsPlanWelcome = false
     @State private var showsGenerationError = false
     @FocusState private var promptIsFocused: Bool
@@ -83,16 +85,42 @@ struct ContentView: View {
                 Text("지원되는 AI 요청은 연결한 ChatGPT 계정의 사용량을 사용합니다. ChatGPT 설정의 ‘사용량’에서 앱 권한과 한도를 관리할 수 있습니다.")
             }
         }
+        .preferredColorScheme(selectedColorScheme)
     }
 
+    private var selectedColorScheme: ColorScheme? {
+        switch keyboardAppearance {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
+    private var appearanceName: String {
+        switch keyboardAppearance {
+        case "light": return "라이트"
+        case "dark": return "다크"
+        default: return "시스템"
+        }
+    }
+    private var appVersionLabel: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        return "앱 버전 \(version) (\(build))"
+    }
     private func dismissKeyboard() { promptIsFocused = false; codeIsFocused = false }
     private var introduction: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if dynamicTypeSize.isAccessibilitySize {
+                Text("GPT의 작업 계획을 확인하고 키보드로 입력하세요.")
+                    .font(.body).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("accessibleIntroduction")
+            } else {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("코드는 휴대폰에서,\n입력은 키보드로.").font(.title2.weight(.semibold))
+                    Text("GPT와 작업을 정하고,\n키보드로 실행하세요.").font(.title2.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("만들고 검토한 코드만 보내세요.").font(.subheadline).foregroundStyle(.secondary)
+                    Text("계획을 확인하고 한 단계씩 입력하세요.").font(.subheadline).foregroundStyle(KeyboardPalette.secondaryInk)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Group {
                     if let art = UIImage(named: "KeyboardHero") {
@@ -103,21 +131,22 @@ struct ContentView: View {
                     }
                 }.frame(width: 104, height: 88).accessibilityHidden(true)
             }
+            }
             Label(transport.isReady ? "수신 키보드 연결됨" : "키보드 연결 전", systemImage: transport.isReady ? "checkmark.circle.fill" : "keyboard")
-                .font(.subheadline.weight(.medium)).foregroundStyle(transport.isReady ? KeyboardPalette.accent : .secondary)
+                .font(.subheadline.weight(.medium)).foregroundStyle(transport.isReady ? KeyboardPalette.accent : KeyboardPalette.secondaryInk)
                 .accessibilityIdentifier("keyboardConnectionSummary")
             Button { dismissKeyboard(); model.loadMockPreview() } label: {
                 Label("오프라인 예제 보기", systemImage: "doc.text.magnifyingglass")
             }.buttonStyle(KeyboardActionStyle()).accessibilityIdentifier("offlineSampleButton")
                 .disabled(model.isGenerating || model.phase.isActive)
             if model.isGenerating || model.phase.isActive {
-                Text("현재 작업을 마치거나 중단한 뒤 예제를 열 수 있습니다.").font(.footnote).foregroundStyle(.secondary)
+                Text("현재 작업을 마치거나 중단한 뒤 예제를 열 수 있습니다.").font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
             }
         }.padding(.horizontal, 4)
     }
 
     private var accountSummary: some View {
-        KeyboardSection(number: 1, title: "AI 계정 연결", subtitle: "코드 생성에 사용할 연결을 준비하세요") {
+        KeyboardSection(number: 1, title: "AI 계정 연결", subtitle: "작업을 제안할 GPT 계정을 연결하세요") {
             Label(model.connectionMode == .relay ? "기존 API 서버 방식" : auth.isConnected ? "ChatGPT 계정 연결됨" : "ChatGPT 로그인 전",
                   systemImage: auth.isConnected && model.connectionMode == .subscription ? "checkmark.shield" : "person.crop.circle")
                 .font(.subheadline.weight(.medium))
@@ -126,15 +155,30 @@ struct ContentView: View {
             }.buttonStyle(KeyboardActionStyle(primary: !auth.isConnected))
                 .accessibilityIdentifier("openAISettingsButton")
             Text("계정 로그인·모델 선택·API 서버 설정을 한곳에서 관리합니다.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
         }
     }
 
     private var settingsSheet: some View {
         NavigationStack {
             Form {
+                Section("화면") {
+                    Picker("화면 모드", selection: $keyboardAppearance) {
+                        Text("시스템").tag("system")
+                        Text("라이트").tag("light")
+                        Text("다크").tag("dark")
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("appearancePicker")
+                    .accessibilityValue(appearanceName)
+                }
                 authenticationSection
                 if model.connectionMode == .relay { relaySection }
+                Section {
+                    Text(appVersionLabel).font(.footnote)
+                        .foregroundStyle(KeyboardPalette.secondaryInk)
+                        .accessibilityIdentifier("appVersionLabel")
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { emergencyBar }
             .navigationTitle("계정 및 연결 설정").navigationBarTitleDisplayMode(.inline)
@@ -171,7 +215,7 @@ struct ContentView: View {
             }
             DisclosureGroup("Nature80 연결 전에 확인") {
                 Text("기존 Aura 보드의 수신 펌웨어를 준비하고 USB로 PC에 연결해야 합니다. 일반 블루투스 페어링만으로는 앱의 코드를 받을 수 없습니다. 현재 원보드 이식은 진행 중입니다. 준비된 펌웨어의 물리 등록 절차를 따라 연결하세요.")
-                    .font(.footnote).foregroundStyle(.secondary).padding(.top, 8)
+                    .font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk).padding(.top, 8)
             }.font(.subheadline)
             Button("연결 끊기", role: .destructive) {
                 model.stop(reason: "사용자가 연결을 끊었습니다. 승인을 취소했습니다. 이미 입력된 내용은 직접 확인하세요.")
@@ -180,7 +224,11 @@ struct ContentView: View {
     }
 
     private var generationSection: some View {
-        KeyboardSection(number: 3, title: "AI로 코드 만들기", subtitle: "원하는 작업을 한글로 설명하세요") {
+        KeyboardSection(number: 3, title: "GPT에 작업 요청", subtitle: "원하는 작업을 한글로 설명하세요") {
+            Picker("요청 방식", selection: $model.generationKind) {
+                ForEach(GenerationKind.allCases) { Text($0.rawValue).tag($0) }
+            }.pickerStyle(.segmented).disabled(model.isGenerating || model.phase.isActive)
+                .accessibilityIdentifier("generationKindPicker")
             Picker("AI 선택", selection: $model.provider) {
                 ForEach(AIProvider.allCases) { Text($0.title).tag($0) }
             }.pickerStyle(.segmented).disabled(model.isGenerating || model.phase.isActive)
@@ -195,17 +243,17 @@ struct ContentView: View {
                         .buttonStyle(KeyboardActionStyle()).accessibilityIdentifier("loadGenerationModelsButton")
                         .disabled(auth.isBusy || model.isGenerating || model.phase.isActive)
                 } else {
-                    Picker("코드 생성 모델", selection: $auth.selectedModel) {
+                    Picker("GPT 모델", selection: $auth.selectedModel) {
                         ForEach(auth.models) { Text($0.displayName).tag($0.slug) }
                     }.disabled(model.isGenerating || model.phase.isActive || auth.isBusy)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("어떤 코드를 만들까요?").font(.subheadline.weight(.medium))
+                Text(model.generationKind == .taskPlan ? "어떤 작업을 할까요?" : "어떤 코드를 만들까요?").font(.subheadline.weight(.medium))
                 ZStack(alignment: .topLeading) {
                     if model.prompt.isEmpty {
                         Text("예: 숫자 목록을 정렬하는 Python 함수를 만들어줘")
-                            .font(.body).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 16)
+                            .font(.body).foregroundStyle(KeyboardPalette.secondaryInk).padding(.horizontal, 12).padding(.vertical, 16)
                             .allowsHitTesting(false).accessibilityHidden(true)
                     }
                     TextEditor(text: $model.prompt).scrollContentBackground(.hidden)
@@ -214,11 +262,11 @@ struct ContentView: View {
                 }.background(KeyboardPalette.inset, in: RoundedRectangle(cornerRadius: 10))
             }
             Button { dismissKeyboard(); model.generate() } label: {
-                Label(model.isGenerating ? "코드 생성 중…" : "코드 생성", systemImage: "curlybraces")
+                Label(model.isGenerating ? "응답을 기다리는 중…" : model.generationKind == .taskPlan ? "작업 계획 제안받기" : "코드 생성", systemImage: model.generationKind == .taskPlan ? "list.bullet.rectangle" : "curlybraces")
             }.buttonStyle(KeyboardActionStyle(primary: true))
                 .accessibilityIdentifier("generateCodeButton").disabled(!model.canGenerate)
             if model.isGenerating {
-                ProgressView("완료된 코드 응답을 기다리고 있습니다")
+                ProgressView("완료된 AI 응답을 기다리고 있습니다")
                 Button("생성 취소", role: .destructive) { model.cancelGeneration() }.frame(minHeight: 44)
             } else if let reason = model.generationBlockReason {
                 KeyboardNotice(text: reason, symbol: "info.circle")
@@ -228,12 +276,12 @@ struct ContentView: View {
                 KeyboardNotice(text: error, symbol: "exclamationmark.circle", error: true)
                     .textSelection(.enabled).accessibilityIdentifier("generationErrorMessage")
             } else {
-                Text(model.generationStatus).font(.footnote).foregroundStyle(.secondary)
+                Text(model.generationStatus).font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
                     .textSelection(.enabled).accessibilityIdentifier("generationStatusMessage")
             }
-            if !model.modelName.isEmpty { Text(model.modelName).font(.caption).foregroundStyle(.secondary) }
+            if !model.modelName.isEmpty { Text(model.modelName).font(.caption).foregroundStyle(KeyboardPalette.secondaryInk) }
         }
-        .alert("코드 생성 실패", isPresented: $showsGenerationError) {
+        .alert(model.generationKind == .taskPlan ? "작업 계획 요청 실패" : "코드 생성 실패", isPresented: $showsGenerationError) {
             Button("확인") { }
         } message: { Text(model.generationError ?? model.generationStatus) }
     }
@@ -244,17 +292,22 @@ struct ContentView: View {
         if model.canApprove { return nil }
         if model.isMockPreview { return "오프라인 예제는 미리보기 전용입니다. 승인하거나 전송할 수 없습니다." }
         if model.isGenerating || model.isBusy || model.phase.isActive { return "현재 작업을 마치거나 중단한 뒤 승인하세요." }
-        if model.selectedBlockID == nil { return "생성된 코드 블록을 먼저 선택하세요." }
+        if model.selectedBlockID == nil { return "입력할 단계나 코드 블록을 먼저 선택하세요." }
         if let validation = model.validationMessage { return validation }
-        return "아래 확인 항목을 체크한 뒤 이 코드를 승인하세요."
+        return "사전 조건과 아래 확인 항목을 검토한 뒤 입력을 승인하세요."
     }
     private var previewSection: some View {
-        KeyboardSection(number: 4, title: "코드 검토·승인", subtitle: "선택하고 수정한 최종 코드를 확인하세요") {
+        KeyboardSection(number: 4, title: "계획 검토·입력 승인", subtitle: "한 단계씩 내용을 확인하고 입력합니다") {
+            if let plan = model.taskPlan {
+                Text(plan.summary).font(.headline).textSelection(.enabled)
+                    .accessibilityIdentifier("taskPlanSummary")
+                KeyboardNotice(text: "PC 화면은 읽지 않습니다. 입력 위치와 결과를 직접 확인하세요. 다음 단계는 자동 실행하지 않습니다.")
+            }
             if model.blocks.isEmpty && model.preview.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("아직 생성된 코드가 없습니다.", systemImage: "doc.text").font(.headline)
-                    Text("코드를 생성하거나 오프라인 예제를 열어 편집기를 사용하세요.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    Label(model.generationKind == .taskPlan ? "아직 제안된 작업 계획이 없습니다." : "아직 생성된 코드가 없습니다.", systemImage: "doc.text").font(.headline)
+                    Text("작업 계획을 요청하거나 오프라인 예제로 입력 화면을 확인하세요.")
+                        .font(.subheadline).foregroundStyle(KeyboardPalette.secondaryInk)
                 }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     .background(KeyboardPalette.inset, in: RoundedRectangle(cornerRadius: 10))
             }
@@ -266,17 +319,30 @@ struct ContentView: View {
                 Button { model.selectBlock(block.id) } label: {
                     HStack(alignment: .top) {
                         Image(systemName: model.selectedBlockID == block.id ? "checkmark.circle.fill" : "circle")
-                        Text("코드 \(index + 1) · \(block.language)").frame(maxWidth: .infinity, alignment: .leading)
+                        Text(model.taskPlan.map { "\(index + 1). " + $0.steps[index].title } ?? "코드 \(index + 1) · \(block.language)").frame(maxWidth: .infinity, alignment: .leading)
                         Text("\(block.code.utf8.count) B").font(.caption.monospacedDigit())
                     }
                 }.buttonStyle(KeyboardActionStyle()).disabled(model.phase.isActive || model.isGenerating)
                     .accessibilityValue(model.selectedBlockID == block.id ? "선택됨" : "선택 안 됨")
+                    .accessibilityIdentifier("inputStepButton-\(index + 1)")
+            }
+            if let step = model.selectedTaskStep {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("이 단계의 사전 조건").font(.subheadline.weight(.semibold))
+                    ForEach(Array(step.preconditions.enumerated()), id: \.offset) { _, condition in
+                        Label(condition, systemImage: "square").font(.body)
+                    }
+                    if model.selectedStepWasEdited {
+                        Text("사용자 수정 내용 · GPT 원문과 다릅니다").font(.footnote)
+                            .foregroundStyle(KeyboardPalette.secondaryInk)
+                    }
+                }.accessibilityIdentifier("taskStepPreconditions")
             }
             if !model.preview.isEmpty || !model.blocks.isEmpty {
                 VStack(spacing: 0) {
                     HStack {
                         Text("\(codeLineCount)줄 · \(model.preview.utf8.count) / 16,384 B")
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .font(.caption.monospacedDigit()).foregroundStyle(KeyboardPalette.secondaryInk)
                         Spacer(minLength: 8)
                         Button { UIPasteboard.general.string = model.preview; copiedCode = true } label: {
                             Label(copiedCode ? "복사됨" : "복사", systemImage: copiedCode ? "checkmark" : "doc.on.doc")
@@ -290,17 +356,17 @@ struct ContentView: View {
                         .accessibilityLabel("전송 전 확인할 코드").disabled(model.phase.isActive || model.isGenerating)
                 }.background(KeyboardPalette.inset, in: RoundedRectangle(cornerRadius: 10))
             }
-            Text("영문 ASCII·줄바꿈·탭을 지원합니다. 수정하거나 선택을 바꾸면 승인이 취소됩니다.")
-                .font(.footnote).foregroundStyle(.secondary)
+            Text("영문 ASCII·줄바꿈·탭만 입력합니다. 줄바꿈과 탭은 실제 Enter·Tab 키입니다. 터미널에서는 명령이 실행될 수 있으니 대상 편집기와 커서를 확인하세요. 수정·단계 전환 시 승인이 취소됩니다.")
+                .font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
             DisclosureGroup("PC 입력 준비 확인") {
                 Text("입력 언어: 영어(미국)\n한글 입력과 Caps Lock: 꺼짐\n편집기: 커서 위치 확인, 자동 괄호·들여쓰기·서식 꺼짐\n입력 후에는 원문과 직접 비교하세요.")
                     .font(.subheadline).padding(.top, 8)
             }.font(.subheadline)
             Toggle(isOn: $model.reviewedSetup) {
-                Text("코드·커서·영문 입력·Caps Lock 꺼짐·편집기 설정을 확인했습니다").font(.subheadline)
+                Text("단계의 사전 조건·입력 내용·커서·영문 입력·Caps Lock 꺼짐·편집기 설정을 확인했습니다").font(.subheadline)
             }.disabled(model.phase.isActive || model.isGenerating || model.isMockPreview)
             Button { dismissKeyboard(); model.approve() } label: {
-                Label(model.approval == nil ? "이 코드 전송 승인" : "코드 승인됨", systemImage: "checkmark.shield")
+                Label(model.approval == nil ? "이 내용 입력 승인" : "입력 승인됨", systemImage: "checkmark.shield")
             }.buttonStyle(KeyboardActionStyle(primary: true))
                 .accessibilityIdentifier("approveCodeButton").disabled(!model.canApprove)
             if let reason = approvalReason {
@@ -313,19 +379,19 @@ struct ContentView: View {
     }
 
     private var transferSection: some View {
-        KeyboardSection(number: 5, title: "전송·입력", subtitle: "코드 전송 후 물리 확인으로 입력을 시작합니다") {
+        KeyboardSection(number: 5, title: "전송·입력", subtitle: "승인한 내용 전송 후 물리 확인으로 입력합니다") {
             Text(model.phase.rawValue).font(.headline).accessibilityIdentifier("transferPhaseStatus")
             ProgressView("코드 전송  \(model.sentBytes) / \(model.totalBytes) B", value: Double(model.sentBytes), total: Double(max(1, model.totalBytes)))
             ProgressView("키 입력  \(model.typedBytes) / \(model.totalBytes) B", value: Double(model.typedBytes), total: Double(max(1, model.totalBytes)))
             Button { dismissKeyboard(); model.bufferApprovedCode() } label: {
-                Label("승인한 코드를 장치로 전송", systemImage: "arrow.up.doc")
+                Label("승인한 내용을 장치로 전송", systemImage: "arrow.up.doc")
             }.buttonStyle(KeyboardActionStyle(primary: true)).disabled(!model.canBuffer)
                 .accessibilityIdentifier("sendApprovedCodeButton")
             if !model.canBuffer && !model.phase.isActive {
-                KeyboardNotice(text: model.isMockPreview ? "예제는 전송할 수 없습니다." : !transport.isReady ? "수신 펌웨어가 준비된 키보드를 먼저 연결하세요." : model.isBusy || model.isGenerating || transport.hasPendingExchange ? "현재 작업이 끝날 때까지 기다려 주세요." : "최종 코드를 검토하고 전송을 승인하세요.")
+                KeyboardNotice(text: model.isMockPreview ? "예제는 전송할 수 없습니다." : !transport.isReady ? "수신 펌웨어가 준비된 키보드를 먼저 연결하세요." : model.isBusy || model.isGenerating || transport.hasPendingExchange ? "현재 작업이 끝날 때까지 기다려 주세요." : "실제 입력 내용을 검토하고 승인을 완료하세요.")
                     .accessibilityIdentifier("transferBlockReason")
             }
-            Text("전송만으로 타이핑하지 않습니다. 장치가 코드를 저장·검증한 뒤 별도로 시작합니다.").font(.footnote).foregroundStyle(.secondary)
+            Text("전송만으로 타이핑하지 않습니다. 장치가 코드를 저장·검증한 뒤 별도로 시작합니다.").font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
             if model.phase == .armed || model.phase == .starting {
                 KeyboardNotice(text: "키보드의 물리 확인 절차 후 5초 안에 입력을 시작하세요. 준비 상태에서 15초간 동작이 없으면 중단됩니다.", symbol: "hand.tap")
                 Button("입력 시작") { model.start() }.buttonStyle(KeyboardActionStyle(primary: true))
@@ -343,7 +409,7 @@ struct ContentView: View {
             }
             DisclosureGroup("중단하면 어떻게 되나요?") {
                 Text("앱을 벗어나거나 연결이 끊기거나 오류가 발생하면 전송과 승인을 취소합니다. 일부 입력은 남을 수 있으므로 직접 확인하세요. 자동 재시작하지 않습니다.")
-                    .font(.footnote).foregroundStyle(.secondary).padding(.top, 8)
+                    .font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk).padding(.top, 8)
             }.font(.subheadline)
         }
     }
