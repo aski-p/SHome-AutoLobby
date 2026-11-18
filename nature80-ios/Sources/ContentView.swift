@@ -8,6 +8,8 @@ struct ContentView: View {
     @State private var relayToken = ""
     @State private var tokenMessage = ""
     @State private var showsUsageGuide = false
+    @State private var showsMacroRehearsal = false
+    @State private var rehearsalCode: String?
     @State private var showsSettings = false
     @State private var copiedCode = false
     @AppStorage("chatgptPlanWelcomeShown") private var welcomeShown = false
@@ -26,6 +28,7 @@ struct ContentView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         introduction
+                        macroRehearsalEntry
                         accountSummary
                         receiverSection
                         generationSection
@@ -70,6 +73,9 @@ struct ContentView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { emergencyBar }
             .sheet(isPresented: $showsUsageGuide) { UsageGuideView(onStop: { model.abort() }) }
+            .sheet(isPresented: $showsMacroRehearsal, onDismiss: { rehearsalCode = nil }) {
+                MacroRehearsalView(selectedCode: rehearsalCode)
+            }
             .sheet(isPresented: $showsSettings) { settingsSheet }
             .task { await auth.restoreModelsIfNeeded() }
             .onChange(of: auth.selectedAccountID) { _, _ in model.authenticationChanged() }
@@ -143,6 +149,36 @@ struct ContentView: View {
                 Text("현재 작업을 마치거나 중단한 뒤 예제를 열 수 있습니다.").font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
             }
         }.padding(.horizontal, 4)
+    }
+
+    private var macroRehearsalEntry: some View {
+        Button {
+            dismissKeyboard()
+            rehearsalCode = model.approval.map { String(decoding: $0.bytes, as: UTF8.self) }
+            showsMacroRehearsal = true
+        } label: {
+            HStack(spacing: 14) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image("AuraMacroHero").resizable().scaledToFill()
+                        .frame(width: 78, height: 72).clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 10)).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Aura 매크로 연습").font(.headline)
+                    Text("아이폰에서 BLE 저장과 USB 입력 재현")
+                        .font(.footnote).foregroundStyle(KeyboardPalette.secondaryInk)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold))
+                    .foregroundStyle(KeyboardPalette.accent).accessibilityHidden(true)
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(KeyboardPalette.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(KeyboardPalette.accent.opacity(0.18)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityIdentifier("openMacroRehearsal")
+        .disabled(model.phase.isActive || model.isBusy)
     }
 
     private var accountSummary: some View {

@@ -440,17 +440,22 @@ final class ClientModel: ObservableObject {
     func sceneChanged(_ scene: ClientSceneState) {
         if scene == .active {
             isSceneActive = true
+            transport.setSceneActive(true)
             return // Never reconnect, restore approval, or resume automatically.
         }
         // Decide from the original approval/work state, before clearing anything.
         let keepSetup = BLESetupPolicy.mayKeepConnection(scene: scene,
             connecting: transport.isPreparingConnection, ready: transport.isReady,
             pending: transport.pendingRequest, hasApproval: approval != nil || reviewedSetup || resumeConsent,
-            hasTransfer: phase.isActive, busy: isBusy, generating: isGenerating)
+            hasTransfer: phase.isActive, busy: isBusy, generating: isGenerating,
+            awaitingFirstScanAuthorization: transport.isAwaitingFirstScanAuthorization)
         isSceneActive = false
+        transport.setSceneActive(false)
         if keepSetup {
             invalidateApproval()
-            message = "연결 설정만 기다리고 있습니다. 앱 화면으로 돌아온 뒤 내용을 검토·승인하세요."
+            message = transport.isAwaitingFirstScanAuthorization
+                ? "블루투스 권한을 확인하고 있습니다. 앱으로 돌아오면 장치를 검색합니다."
+                : "연결 설정만 기다리고 있습니다. 앱 화면으로 돌아온 뒤 내용을 검토·승인하세요."
         } else {
             becameInactive()
         }
@@ -459,6 +464,7 @@ final class ClientModel: ObservableObject {
     // Hard stop for disappearance/background and every non-setup interruption.
     func becameInactive() {
         isSceneActive = false
+        transport.setSceneActive(false)
         if isGenerating {
             generationCancellationReason = "앱이 비활성화되어 코드 생성을 취소했습니다. 앱 화면을 열어 둔 상태에서 다시 생성하세요."
         }

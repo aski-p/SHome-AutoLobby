@@ -27,7 +27,8 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     private var peripheral: CBPeripheral?
     private var rx: CBCharacteristic?
     private var tx: CBCharacteristic?
-    private var scanRequested = false
+    private var scanRequest = BLEScanRequest()
+    private var sceneActive = true
     private var decoder = FrameDecoder()
     private var setupTimeout: Task<Void, Never>?
     private var setupWindow = BLESetupWindow()
@@ -56,16 +57,21 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
 
     var hasPendingExchange: Bool { pending != nil }
     var isPreparingConnection: Bool { peripheral != nil && !isReady && setupWindow.attempt != nil }
+    var isAwaitingFirstScanAuthorization: Bool { scanRequest.awaitingFirstAuthorization }
     var pendingRequest: BLEFrame? { pending?.request }
 
+    func setSceneActive(_ active: Bool) {
+        sceneActive = active
+        if active { startScanIfReady() }
+    }
+
     func scan() {
-        guard peripheral == nil else { return }
+        guard sceneActive, peripheral == nil, !isScanning, scanRequest == .idle else { return }
         devices = []
         discovered = [:]
-        scanRequested = true
+        scanRequest.begin(needsAuthorization: CBManager.authorization == .notDetermined)
         if let central {
-            if central.state == .poweredOn { startScan() }
-            else { centralManagerDidUpdateState(central) }
+            centralManagerDidUpdateState(central)
         } else {
             status = "블루투스 사용 가능 여부를 확인하고 있습니다…"
             central = CBCentralManager(delegate: self, queue: .main,
@@ -73,8 +79,9 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         }
     }
 
-    private func startScan() {
-        guard scanRequested, let central, central.state == .poweredOn else { return }
+    private func startScanIfReady() {
+        guard let central, scanRequest.takeIfReady(sceneActive: sceneActive, poweredOn: central.state == .poweredOn,
+                                                  authorized: CBManager.authorization == .allowedAlways) else { return }
         isScanning = true
         status = "앱 전용 수신 장치를 찾고 있습니다…"
         // Never scan HID services, retrieve a known Nature80, or connect by product name.
@@ -86,16 +93,15 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
             guard let self, self.isScanning else { return }
             self.central?.stopScan()
             self.isScanning = false
-            self.scanRequested = false
             self.status = "검색을 마쳤습니다. 등록한 수신 장치를 선택하거나 다시 검색하세요."
         }
     }
 
     func connect(id: UUID) {
-        guard let central, central.state == .poweredOn, let device = discovered[id], peripheral == nil else { return }
+        guard sceneActive, let central, central.state == .poweredOn, let device = discovered[id], peripheral == nil else { return }
         setupTimeout?.cancel()
         central.stopScan()
-        scanRequested = false
+        scanRequest.cancel()
         isScanning = false
         peripheral = device
         device.delegate = self
@@ -115,7 +121,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
         setupTimeout = nil
         setupWindow.cancel()
         central?.stopScan()
-        scanRequested = false
+        scanRequest.cancel()
         isScanning = false
         isReady = false
         let device = peripheral
@@ -181,7 +187,7 @@ final class BLETransport: NSObject, ObservableObject, CBCentralManagerDelegate, 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
         case .poweredOn:
-            if scanRequested { startScan() }
+            startScanIfReady()
         case .unknown, .resetting:
             if peripheral != nil { disconnect(reason: "블루투스 상태가 바뀌어 전송 승인을 취소했습니다.") }
             else { status = "블루투스를 준비하고 있습니다…" }

@@ -19,6 +19,44 @@ final class BLESetupPolicyTests: XCTestCase {
         XCTAssertFalse(window.expired(attempt: current, now: 64))
         XCTAssertTrue(window.expired(attempt: current, now: 65))
     }
+    func testFirstAuthorizationWaitAllowsOnlyUnapprovedSearchIntentDuringInactive() throws {
+        func keepScan(_ scene: ClientSceneState = .inactive, approval: Bool = false, transfer: Bool = false,
+                      busy: Bool = false, generating: Bool = false, pending: BLEFrame? = nil) -> Bool {
+            BLESetupPolicy.mayKeepConnection(scene: scene, connecting: false, ready: false, pending: pending,
+                hasApproval: approval, hasTransfer: transfer, busy: busy, generating: generating,
+                awaitingFirstScanAuthorization: true)
+        }
+        XCTAssertTrue(keepScan())
+        XCTAssertFalse(keepScan(.background))
+        XCTAssertFalse(keepScan(approval: true))
+        XCTAssertFalse(keepScan(transfer: true))
+        XCTAssertFalse(keepScan(busy: true))
+        XCTAssertFalse(keepScan(generating: true))
+        XCTAssertFalse(keepScan(pending: try BLEFrame(opcode: .hello)))
+    }
+    func testForegroundAndAuthorizationInEitherOrderStartRequestedScanOnce() {
+        for activeFirst in [false, true] {
+            var request = BLEScanRequest()
+            request.begin(needsAuthorization: true)
+            XCTAssertTrue(request.awaitingFirstAuthorization)
+            XCTAssertFalse(request.takeIfReady(sceneActive: activeFirst, poweredOn: true, authorized: !activeFirst))
+            XCTAssertTrue(request.awaitingFirstAuthorization)
+            XCTAssertFalse(request.takeIfReady(sceneActive: true, poweredOn: false, authorized: true))
+            XCTAssertTrue(request.takeIfReady(sceneActive: true, poweredOn: true, authorized: true))
+            XCTAssertFalse(request.awaitingFirstAuthorization)
+            XCTAssertFalse(request.takeIfReady(sceneActive: true, poweredOn: true, authorized: true))
+        }
+    }
+    func testCancelledPermissionRequestCannotStartLaterAndOrdinaryScanHasNoPermissionException() {
+        var request = BLEScanRequest()
+        request.begin(needsAuthorization: true)
+        request.cancel()
+        XCTAssertFalse(request.awaitingFirstAuthorization)
+        XCTAssertFalse(request.takeIfReady(sceneActive: true, poweredOn: true, authorized: true))
+        request.begin(needsAuthorization: false)
+        XCTAssertFalse(request.awaitingFirstAuthorization)
+        XCTAssertTrue(request.takeIfReady(sceneActive: true, poweredOn: true, authorized: true))
+    }
     private func keep(_ scene: ClientSceneState = .inactive, pending: BLEFrame? = nil,
                       connecting: Bool = true, ready: Bool = false, approval: Bool = false,
                       transfer: Bool = false, busy: Bool = false, generating: Bool = false) -> Bool {
@@ -35,7 +73,7 @@ final class BLESetupPolicyTests: XCTestCase {
         }
         XCTAssertFalse(keep(.background))
         XCTAssertFalse(keep(.active))
-        XCTAssertFalse(keep(connecting: false)) // scan / permission prompt excluded
+        XCTAssertFalse(keep(connecting: false)) // ordinary scan has no inactive exception
         XCTAssertFalse(keep(ready: true))
         XCTAssertFalse(keep(approval: true))
         XCTAssertFalse(keep(transfer: true))

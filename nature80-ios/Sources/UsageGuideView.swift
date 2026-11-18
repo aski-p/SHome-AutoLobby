@@ -15,6 +15,7 @@ struct UsageGuideView: View {
                     }.padding(4)
                     KeyboardSection(number: 1, title: "오프라인 예제", subtitle: "로그인 없이 편집 화면부터 확인") {
                         Text("사용법을 닫고 ‘오프라인 예제 보기’를 누르세요. 예제 코드를 선택하고 수정하거나 복사할 수 있습니다.")
+                        Text("‘Aura 매크로 연습’에서는 원문을 가상 키보드에 저장한 뒤 USB 전환을 선택하세요. 가상 매크로 키를 누르면 아이폰 화면에서 입력 결과를 확인할 수 있습니다. 실제 Aura와 PC에는 데이터가 전송되지 않습니다.")
                         KeyboardNotice(text: "예제는 미리보기 전용입니다. 전송 승인과 키보드 입력은 사용할 수 없습니다.", symbol: "eye")
                     }
                     KeyboardSection(number: 2, title: "GPT에 작업 요청", subtitle: "계정 연결 후 질문을 작성") {

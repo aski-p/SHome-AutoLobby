@@ -1,6 +1,39 @@
 import XCTest
 
 final class KoreanInterfaceTests: XCTestCase {
+    func testMacroRehearsalRequiresManualKeyAndMatchesWithoutDevice() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let open = app.buttons["openMacroRehearsal"]
+        for _ in 0..<6 {
+            if open.isHittable { break }
+            app.swipeUp()
+        }
+        open.tap()
+        let action = app.buttons["macroNextAction"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        XCTAssertEqual(action.label, "가상 키보드에 저장")
+        action.tap()
+        XCTAssertEqual(action.label, "USB 전환 시뮬레이션")
+        action.tap()
+        XCTAssertEqual(action.label, "가상 매크로 키 누르기")
+        XCTAssertFalse(app.staticTexts["macroExactMatch"].exists)
+        action.tap()
+        let completed = NSPredicate(format: "label == %@", "새 연습 시작")
+        expectation(for: completed, evaluatedWith: action)
+        waitForExpectations(timeout: 5)
+        let match = app.descendants(matching: .any)["macroExactMatch"].firstMatch
+        for _ in 0..<6 {
+            if match.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(match.exists)
+        attach(app, name: "Aura-Macro-Exact-Local-Replay")
+        app.buttons["closeMacroRehearsal"].tap()
+        XCTAssertTrue(app.buttons["emergencyStopButton"].exists)
+    }
+
     func testDisabledGenerationExplainsMissingPrerequisiteAfterPromptEntry() {
         continueAfterFailure = false
         let app = XCUIApplication()
