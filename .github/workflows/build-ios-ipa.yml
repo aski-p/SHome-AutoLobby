@@ -1,9 +1,8 @@
 name: Build AutoLobby v6 IPA
+# Owner 2026-11-20: GitHub Actions minutes at 100% (macOS minutes count ten times on a private repo) and the app needs
+# no more changes for now, so the IPA builds only when run by hand.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["ios/**", ".github/workflows/build-ios-ipa.yml"]
 permissions:
   contents: read
 concurrency:
