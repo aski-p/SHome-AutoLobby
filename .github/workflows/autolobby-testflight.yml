@@ -34,7 +34,7 @@ jobs:
           app=build/AutoLobby.xcarchive/Products/Applications/AutoLobby.app
           plutil -lint "$app/Info.plist" "$app/PrivacyInfo.xcprivacy"
           test -s "$app/Assets.car"
-          xcrun lipo -verify_arch arm64 "$app/AutoLobby"
+          xcrun lipo "$app/AutoLobby" -verify_arch arm64
           python3 - "$app" <<'PY'
           import plistlib, sys
           from pathlib import Path
