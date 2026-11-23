@@ -27,6 +27,12 @@ jobs:
           test "${sdk_version%%.*}" -ge 27
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
+      - name: Run AutoLobby protocol tests
+        run: |
+          set -euo pipefail
+          test_bin="$RUNNER_TEMP/autolobby-protocol-tests"
+          swiftc AutoLobby/LobbyProtocol.swift Tests/ProtocolTests.swift -o "$test_bin"
+          "$test_bin"
       - name: Archive and verify iOS app
         run: |
           set -euo pipefail
@@ -44,8 +50,11 @@ jobs:
           info = plistlib.loads((app / 'Info.plist').read_bytes())
           privacy = plistlib.loads((app / 'PrivacyInfo.xcprivacy').read_bytes())
           assert info["CFBundleIdentifier"] == "com.aski.autolobby"
-          assert info["CFBundleShortVersionString"] == "1.0"
-          assert info["CFBundleVersion"] == "4"
+          assert info["CFBundleShortVersionString"] == "6.3"
+          assert info["CFBundleVersion"] == "631"
+          assert "bluetooth-central" in info["UIBackgroundModes"]
+          assert all(info[k] for k in ("NSCameraUsageDescription", "NSBluetoothAlwaysUsageDescription",
+                                       "NSLocationWhenInUseUsageDescription", "NSLocationAlwaysAndWhenInUseUsageDescription"))
           assert int(info["DTSDKName"].removeprefix("iphoneos").split(".")[0]) >= 27
           assert info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "AppIcon"
           assert privacy["NSPrivacyAccessedAPITypes"] == [{
@@ -132,7 +141,8 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER='AutoLobby TestFlight CI'
           signed_app=build/AutoLobby-Signed.xcarchive/Products/Applications/AutoLobby.app
           codesign --verify --strict "$signed_app"
-          test "$("$plist" -c 'Print :CFBundleVersion' "$signed_app/Info.plist")" = '4'
+          test "$("$plist" -c 'Print :CFBundleShortVersionString' "$signed_app/Info.plist")" = '6.3'
+          test "$("$plist" -c 'Print :CFBundleVersion' "$signed_app/Info.plist")" = '631'
           signed_sdk="$("$plist" -c 'Print :DTSDKName' "$signed_app/Info.plist")"
           signed_sdk="${signed_sdk#iphoneos}"
           test "${signed_sdk%%.*}" -ge 27

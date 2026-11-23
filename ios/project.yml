@@ -14,17 +14,22 @@ targets:
         CFBundleDisplayName: AutoLobby
         CFBundleName: AutoLobby
         CFBundlePackageType: APPL
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "4"
-        NSBluetoothAlwaysUsageDescription: "공동현관 로비폰을 감지하기 위해 Bluetooth를 사용합니다."
+        CFBundleShortVersionString: "6.3"
+        CFBundleVersion: "631"
+        NSBluetoothAlwaysUsageDescription: "등록된 공동현관 로비폰에 연결하여 본인의 QR 인증정보를 전송합니다."
+        NSCameraUsageDescription: "본인에게 발급된 로비폰 등록 QR을 읽습니다."
+        NSLocationWhenInUseUsageDescription: "등록된 로비폰의 비콘과 근접 신호를 확인합니다."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "아이폰 화면이 잠겼을 때도 등록 로비폰에 접근한 사실을 감지합니다."
         UIBackgroundModes:
           - bluetooth-central
         UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aski.autolobby
         PRODUCT_NAME: AutoLobby
-        SWIFT_VERSION: 5.0
+        SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
