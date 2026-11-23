@@ -63,22 +63,74 @@ jobs:
           ASC_KEY: ${{ secrets.AUTOLOBBY_ASC_KEY }}
           ASC_KEY_ID: ${{ secrets.AUTOLOBBY_ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.AUTOLOBBY_ASC_ISSUER_ID }}
+          DIST_P12: ${{ secrets.AUTOLOBBY_DIST_P12_B64 }}
+          DIST_PASSWORD: ${{ secrets.AUTOLOBBY_DIST_P12_PASSWORD }}
+          DIST_PROFILE: ${{ secrets.AUTOLOBBY_DIST_PROFILE_B64 }}
         run: |
           set -euo pipefail
-          if [[ -z "${ASC_KEY:-}" || -z "${ASC_KEY_ID:-}" || -z "${ASC_ISSUER_ID:-}" ]]; then
-            echo 'AutoLobby TestFlight signing credentials are not configured.' >&2
-            exit 1
-          fi
+          for name in ASC_KEY ASC_KEY_ID ASC_ISSUER_ID DIST_P12 DIST_PASSWORD DIST_PROFILE; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing AutoLobby signing input: $name" >&2
+              exit 1
+            fi
+          done
           [[ "$ASC_KEY_ID" =~ ^[A-Z0-9]+$ ]]
           [[ "$ASC_ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
           umask 077
           signing_dir="$(mktemp -d "$RUNNER_TEMP/autolobby-signing.XXXXXXXX")"
           key_path="$signing_dir/AuthKey_${ASC_KEY_ID}.p8"
           options_path="$signing_dir/ExportOptions.plist"
-          trap 'rm -f -- "$key_path" "$options_path"; rmdir -- "$signing_dir"' EXIT
+          keychain_path="$signing_dir/autolobby.keychain-db"
+          certificate_path="$signing_dir/AutoLobby.p12"
+          profile_path="$signing_dir/AutoLobby.mobileprovision"
+          profile_xml="$signing_dir/profile.plist"
+          installed_profile=""
+          cleanup() {
+            if [[ -n "$installed_profile" ]]; then rm -f -- "$installed_profile"; fi
+            security delete-keychain "$keychain_path" >/dev/null 2>&1 || true
+            rm -f -- "$key_path" "$options_path" "$certificate_path" "$profile_path" "$profile_xml"
+            rmdir -- "$signing_dir" || true
+          }
+          trap cleanup EXIT
+
           printf '%s\n' "$ASC_KEY" > "$key_path"
-          unset ASC_KEY
+          printf '%s' "$DIST_P12" | base64 -D > "$certificate_path"
+          printf '%s' "$DIST_PROFILE" | base64 -D > "$profile_path"
+          unset ASC_KEY DIST_P12 DIST_PROFILE
           openssl pkey -in "$key_path" -noout
+          security cms -D -i "$profile_path" > "$profile_xml"
+          plist=/usr/libexec/PlistBuddy
+          profile_id="$("$plist" -c 'Print :UUID' "$profile_xml")"
+          [[ "$profile_id" =~ ^[0-9a-fA-F-]{36}$ ]]
+          test "$("$plist" -c 'Print :Name' "$profile_xml")" = 'AutoLobby TestFlight CI'
+          test "$("$plist" -c 'Print :TeamIdentifier:0' "$profile_xml")" = 'C4Y54Y9346'
+          test "$("$plist" -c 'Print :Entitlements:application-identifier' "$profile_xml")" = 'C4Y54Y9346.com.aski.autolobby'
+          test "$("$plist" -c 'Print :Entitlements:get-task-allow' "$profile_xml")" = 'false'
+          profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profile_dir"
+          installed_profile="$profile_dir/$profile_id.mobileprovision"
+          cp "$profile_path" "$installed_profile"
+
+          keychain_password="$(openssl rand -hex 32)"
+          security create-keychain -p "$keychain_password" "$keychain_path"
+          security set-keychain-settings -lut 21600 "$keychain_path"
+          security unlock-keychain -p "$keychain_password" "$keychain_path"
+          security import "$certificate_path" -P "$DIST_PASSWORD" -k "$keychain_path" -T /usr/bin/codesign
+          unset DIST_PASSWORD
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain_path"
+          unset keychain_password
+          security list-keychains -d user -s "$keychain_path"
+          security find-identity -v -p codesigning "$keychain_path" | grep 'Apple Distribution'
+
+          xcodebuild archive -project AutoLobby.xcodeproj -scheme AutoLobby \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/AutoLobby-Signed.xcarchive DEVELOPMENT_TEAM=C4Y54Y9346 \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' \
+            PROVISIONING_PROFILE_SPECIFIER='AutoLobby TestFlight CI'
+          signed_app=build/AutoLobby-Signed.xcarchive/Products/Applications/AutoLobby.app
+          codesign --verify --strict "$signed_app"
+          test "$("$plist" -c 'Print :CFBundleVersion' "$signed_app/Info.plist")" = '3'
+
           cat > "$options_path" <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -87,14 +139,17 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
             <key>teamID</key><string>C4Y54Y9346</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>com.aski.autolobby</key><string>AutoLobby TestFlight CI</string></dict>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>testFlightInternalTestingOnly</key><true/>
           </dict>
           </plist>
           PLIST
           plutil -lint "$options_path"
-          xcodebuild -exportArchive -archivePath build/AutoLobby.xcarchive \
+          xcodebuild -exportArchive -archivePath build/AutoLobby-Signed.xcarchive \
             -exportPath build/TestFlight -exportOptionsPlist "$options_path" \
-            -allowProvisioningUpdates -authenticationKeyPath "$key_path" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyPath "$key_path" -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
