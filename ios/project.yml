@@ -15,7 +15,8 @@ targets:
         CFBundleName: AutoLobby
         CFBundlePackageType: APPL
         CFBundleShortVersionString: "6.3"
-        CFBundleVersion: "631"
+        CFBundleVersion: "632"
+        ITSAppUsesNonExemptEncryption: false
         NSBluetoothAlwaysUsageDescription: "등록된 공동현관 로비폰에 연결하여 본인의 QR 인증정보를 전송합니다."
         NSCameraUsageDescription: "본인에게 발급된 로비폰 등록 QR을 읽습니다."
         NSLocationWhenInUseUsageDescription: "등록된 로비폰의 비콘과 근접 신호를 확인합니다."
