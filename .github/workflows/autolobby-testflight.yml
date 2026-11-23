@@ -10,7 +10,9 @@ permissions:
   contents: read
 jobs:
   archive:
-    runs-on: macos-latest
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     timeout-minutes: 20
     defaults:
       run:
@@ -22,7 +24,7 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
-          test "${sdk_version%%.*}" -ge 26
+          test "${sdk_version%%.*}" -ge 27
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
       - name: Archive and verify iOS app
@@ -43,7 +45,8 @@ jobs:
           privacy = plistlib.loads((app / 'PrivacyInfo.xcprivacy').read_bytes())
           assert info["CFBundleIdentifier"] == "com.aski.autolobby"
           assert info["CFBundleShortVersionString"] == "1.0"
-          assert info["CFBundleVersion"] == "3"
+          assert info["CFBundleVersion"] == "4"
+          assert int(info["DTSDKName"].removeprefix("iphoneos").split(".")[0]) >= 27
           assert info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "AppIcon"
           assert privacy["NSPrivacyAccessedAPITypes"] == [{
               "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
@@ -129,7 +132,10 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER='AutoLobby TestFlight CI'
           signed_app=build/AutoLobby-Signed.xcarchive/Products/Applications/AutoLobby.app
           codesign --verify --strict "$signed_app"
-          test "$("$plist" -c 'Print :CFBundleVersion' "$signed_app/Info.plist")" = '3'
+          test "$("$plist" -c 'Print :CFBundleVersion' "$signed_app/Info.plist")" = '4'
+          signed_sdk="$("$plist" -c 'Print :DTSDKName' "$signed_app/Info.plist")"
+          signed_sdk="${signed_sdk#iphoneos}"
+          test "${signed_sdk%%.*}" -ge 27
 
           cat > "$options_path" <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>

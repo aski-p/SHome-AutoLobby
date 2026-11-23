@@ -15,7 +15,7 @@ targets:
         CFBundleName: AutoLobby
         CFBundlePackageType: APPL
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "3"
+        CFBundleVersion: "4"
         NSBluetoothAlwaysUsageDescription: "공동현관 로비폰을 감지하기 위해 Bluetooth를 사용합니다."
         UIBackgroundModes:
           - bluetooth-central
