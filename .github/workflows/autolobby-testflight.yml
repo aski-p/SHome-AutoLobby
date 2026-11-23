@@ -57,3 +57,44 @@ jobs:
           path: ios/build/AutoLobby-testflight-unsigned.xcarchive.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Sign and upload to internal TestFlight
+        if: github.ref == 'refs/heads/codex/autolobby-testflight'
+        env:
+          ASC_KEY: ${{ secrets.AUTOLOBBY_ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.AUTOLOBBY_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.AUTOLOBBY_ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ASC_KEY:-}" || -z "${ASC_KEY_ID:-}" || -z "${ASC_ISSUER_ID:-}" ]]; then
+            echo 'AutoLobby TestFlight signing credentials are not configured.' >&2
+            exit 1
+          fi
+          [[ "$ASC_KEY_ID" =~ ^[A-Z0-9]+$ ]]
+          [[ "$ASC_ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+          umask 077
+          signing_dir="$(mktemp -d "$RUNNER_TEMP/autolobby-signing.XXXXXXXX")"
+          key_path="$signing_dir/AuthKey_${ASC_KEY_ID}.p8"
+          options_path="$signing_dir/ExportOptions.plist"
+          trap 'rm -f -- "$key_path" "$options_path"; rmdir -- "$signing_dir"' EXIT
+          printf '%s\n' "$ASC_KEY" > "$key_path"
+          unset ASC_KEY
+          openssl pkey -in "$key_path" -noout
+          cat > "$options_path" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>C4Y54Y9346</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$options_path"
+          xcodebuild -exportArchive -archivePath build/AutoLobby.xcarchive \
+            -exportPath build/TestFlight -exportOptionsPlist "$options_path" \
+            -allowProvisioningUpdates -authenticationKeyPath "$key_path" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
