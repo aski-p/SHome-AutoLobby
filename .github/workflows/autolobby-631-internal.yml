@@ -1,0 +1,99 @@
+name: Verify and distribute AutoLobby 6.3 to internal TestFlight
+on:
+  push:
+    branches: [codex/autolobby-631-internal]
+    paths: ['.github/workflows/autolobby-631-internal.yml']
+permissions: {}
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Assign verified build 631 to the existing internal group
+        env:
+          ASC_KEY: ${{ secrets.AUTOLOBBY_ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.AUTOLOBBY_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.AUTOLOBBY_ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import { createPrivateKey, sign } from 'node:crypto'
+          import { setTimeout as wait } from 'node:timers/promises'
+          
+          const appId = '6838391289'
+          const groupId = '3a111abe-63f7-4a35-b179-16001b039a61'
+          const key = createPrivateKey(process.env.ASC_KEY)
+          const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url')
+          const header = encode({ alg: 'ES256', kid: process.env.ASC_KEY_ID, typ: 'JWT' })
+          const token = () => {
+            const now = Math.floor(Date.now() / 1000)
+            const payload = encode({ iss: process.env.ASC_ISSUER_ID, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' })
+            const message = header + '.' + payload
+            const signature = sign('sha256', Buffer.from(message), { key, dsaEncoding: 'ieee-p1363' })
+            return message + '.' + signature.toString('base64url')
+          }
+          
+          async function api(method, path, body) {
+            const response = await fetch('https://api.appstoreconnect.apple.com/v1/' + path, {
+              method,
+              headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+              body: body === undefined ? undefined : JSON.stringify(body),
+              redirect: 'error',
+              signal: AbortSignal.timeout(15000),
+            })
+            const document = response.status === 204 ? null : await response.json().catch(() => null)
+            if (!response.ok) {
+              const code = document?.errors?.[0]?.code ?? 'UNKNOWN'
+              throw new Error(method + ' ' + path.split('?')[0] + ' returned HTTP ' + response.status + ' (' + code + ')')
+            }
+            return document
+          }
+          
+          const query = new URLSearchParams({ 'filter[app]': appId, 'filter[version]': '631', include: 'preReleaseVersion' })
+          let build
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const result = await api('GET', 'builds?' + query)
+            const matches = result.data.filter(record => {
+              const releaseId = record.relationships?.preReleaseVersion?.data?.id
+              return record.attributes.version === '631' && result.included?.some(release =>
+                release.id === releaseId && release.type === 'preReleaseVersions' &&
+                release.attributes.version === '6.3' && release.attributes.platform === 'IOS')
+            })
+            if (matches.length > 1) throw new Error('More than one iOS 6.3 (631) build matched')
+            build = matches[0]
+            const state = build?.attributes.processingState ?? 'NOT_LISTED'
+            console.log('AutoLobby 6.3 (631) processing state: ' + state)
+            if (state === 'VALID') break
+            if (state !== 'PROCESSING' && state !== 'NOT_LISTED') throw new Error('Apple could not process the build')
+            if (attempt < 7) await wait(15000)
+          }
+          
+          if (build?.attributes.processingState !== 'VALID' || build.attributes.expired) throw new Error('Build is not ready')
+          if (!/^[0-9a-f-]{36}$/i.test(build.id)) throw new Error('Unexpected build ID')
+          const group = (await api('GET', 'betaGroups/' + groupId + '?include=app')).data
+          if (group.attributes.name !== 'AutoLobby Internal' || group.attributes.isInternalGroup !== true ||
+              group.relationships?.app?.data?.id !== appId) throw new Error('Internal beta group does not match')
+          
+          if (build.attributes.usesNonExemptEncryption === true) throw new Error('Apple already marked this build as non-exempt')
+          if (build.attributes.usesNonExemptEncryption !== false) {
+            const update = await api('PATCH', 'builds/' + build.id, {
+              data: { type: 'builds', id: build.id, attributes: { usesNonExemptEncryption: false } },
+            })
+            if (update.data.attributes.usesNonExemptEncryption !== false) throw new Error('Could not verify Apple encryption classification')
+            console.log('Recorded Apple OS encryption classification for 631')
+          }
+          
+          const groupBuilds = 'betaGroups/' + groupId + '/builds?limit=200'
+          const isAssigned = async () => (await api('GET', groupBuilds)).data.some(record => record.id === build.id)
+          if (!await isAssigned()) {
+            await api('POST', 'betaGroups/' + groupId + '/relationships/builds', {
+              data: [{ type: 'builds', id: build.id }],
+            })
+          }
+          if (!await isAssigned()) {
+            await wait(3000)
+            if (!await isAssigned()) throw new Error('Could not verify group assignment')
+          }
+          const beta = await api('GET', 'builds/' + build.id + '/buildBetaDetail')
+          console.log('Verified AutoLobby 6.3 (631) in AutoLobby Internal. State: ' + beta.data.attributes.internalBuildState)
+          JS
